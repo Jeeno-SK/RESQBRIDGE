@@ -1,0 +1,85 @@
+# Development status
+
+**DRAFT — PENDING ARCHITECTURE APPROVAL**
+
+## Historical documentation preparation
+
+The proposed baseline covers M00–M19. All five ADRs await approval. No module implementation, dependency lock, database migration, generated contract or application test result is recorded. M00 has not started.
+
+Step 2.4.2 prepared 20 draft specifications and 153 proposed requirement / acceptance / test mappings. The proposed single-owner inventory and operations await approval. No runtime verification has occurred.
+
+## Unresolved decision register
+
+| ID | Area | Decision needed |
+|---|---|---|
+| D01 | Modules | Specify exclusions and service interfaces, including M09 victim management and M15 handover. Identify M19 scenario prerequisites. |
+| D02 | Safety | Define workflow transitions, bilingual status wording, human review authority and approved M10 content. |
+| D03 | Isolation | Define separate configuration and storage, safe failure behavior and verification before M16 or M17 can communicate. |
+| D04 | Security | Define actors, organization assignment, permissions, anonymous receipt protection, session expiry, audit scope and retention. |
+| D05 | Data | Assign each entity one owner. Specify UIR representation, fields, relationships, constraints and reversible link history. |
+| D06 | Contracts | Assign operations, define payloads, errors, event delivery and consumer behavior, including duplicate processing. |
+| D07 | Offline | Define expiry, retry limits, conflict resolution, UUID deduplication scope, reauthorization and local deletion. |
+| D08 | AI | Specify approved providers, data exposure, reviewer responsibilities and fallback behavior. |
+| D09 | Environment | Verify proposed versions and lock dependencies in M00. Define deployment, recovery and rollback. |
+| D10 | Verification | Specify module acceptance criteria, non-functional targets, test mappings and research evidence. |
+| D11 | Governance | Record ADR evaluations, approval authority and revision history. |
+
+## Integration risks
+
+The owner approved deferring D09 and the runtime verification portion of D10 to mandatory M00 acceptance gates. Their [measurable criteria](deployment/COMPATIBILITY.md) remain unexecuted. This deferral leaves architecture choices and non-runtime D10 decisions pending.
+
+M08 precedes M06 and must work without it. M19 runs last in the proposed order, while isolation is required throughout. Offline retries may cross session expiry. Coordinate D04 and D07 before defining receipt access. M00 outbox delivery and M16 communication outcomes need distinct meanings under D06.
+
+## Decision options awaiting approval
+
+These entries extend the register above. Options and review roles are proposed. No approval is recorded.
+
+| ID | Modules | Proposed options | Dependencies | Risk | Required approval |
+|---|---|---|---|---|---|
+| D01 | M00–M19 | Approve owner services and selectors, compare partial scenario prerequisites with the full M00–M18 set for M19 | Registry and scenario catalog | Hidden imports and cycles | Architecture |
+| D02 | M03, M06–M16 | Review bilingual transitions and static content together or by workflow | D01 and content review | Misleading emergency status | Safety and product |
+| D03 | M00, M11–M17, M19 | Evaluate separate stores versus separately provisioned simulation environments, both with fail-closed outbound restrictions | Deployment boundaries | Unintended contact or reset | Security and infrastructure |
+| D04 | M01–M19 | Compare scoped receipt proof with session-bound access for eligible flows. Review actor rules and retention separately | Actor inventory and privacy review | Disclosure or lockout | Security and privacy |
+| D05 | M00–M17, M19 | Review single-owner inventory and M07 identity. Compare immutable link history with versioned associations | D01 | Loss of provenance | Data architecture |
+| D06 | M00–M19 | Evaluate owner commands versus idempotent event notification per operation | D01, D05 | Duplicate effects or false acknowledgement | API and domain owners |
+| D07 | M03–M05, M10 | Compare manual resume and authorized retry after reauthentication. Specify expiry and local cleanup | D04, D05, D06 | Lost drafts or replay | Privacy and reporting |
+| D08 | M03, M06, M08 | Keep disabled or use approved mocks pending provider review | D02, D04 | Unreviewed output | Safety and privacy |
+| D09 | M00, M17, M19 | Evaluate isolated Compose builds and CI parity, recovery and rollback checks | D03 and stack verification | Environment drift | Infrastructure |
+| D10 | M00–M19 | Review fixture-based checks per module alongside system scenarios | D01, D02, D06 | Unsupported success claims | Quality and domain reviewers |
+| D11 | M00–M19 | Evaluate approval by ADR or by versioned baseline with recorded sign-off | Decision records | Ambiguous authority | Project governance |
+
+## Proposed clarifications
+
+- D01 and D05 — M07 anchors the UIR. Source records stay with their owners. M19 would require M00–M18 for full-system runs only.
+- D05 and D07 — M03 protects original report uniqueness independently. M05 later owns retry records. Specify atomic duplicate handling across the two owners.
+- D02 and D06 — distinguish M15 recipient acknowledgement from M16 message acknowledgement and M00 event persistence.
+- D03 — require M00 isolation before communication-capable modules. M19 may reset only scoped simulation state.
+
+## Step 2.4.3 — database proposal
+
+Database documentation drafted for 45 original tables and two proposed additions. No migration, implementation or runtime testing. [SC-01 through SC-10](database/SCHEMA_CHANGE_REGISTER.md) extend D01–D11 without approving them. D05 now has a proposed inventory, history and fields. D07 has a replay proposal. M00 compatibility and D04/D08 security approval remain outstanding.
+
+## Steps 2.4.4–2.4.6
+
+Draft API, defensive security and quality/deployment artifacts prepared. Runtime tests **NOT EXECUTED**. D01–D11 remain open. See [security decisions](security/DECISIONS.md) and [proposed quality targets](testing/INVENTORY.md). Architecture audit and owner approval are separate gates.
+
+## Owner-approved design directions
+
+Synthetic emergency coordination only. Deny by default using role and object checks. Anonymous intake uses server-controlled organization assignment. Handover access is narrowly scoped within one organization. Receipt proof is generated by the client and stored only as a verifier. Separate simulation databases and credentials use mock-only adapters. AI is optional and human reviewed. M00 owns the shared outbox and isolation safeguards, M07 owns the UIR and M16 owns simulated communications. D09 and runtime D10 remain mandatory M00 gates. Final baseline approval, E46/E47 and remaining detailed decisions are separate.
+
+## v1.0.0-architecture candidate
+
+The [draft baseline](ARCHITECTURE_BASELINE.md) records owner decisions on facility eligibility, proof loss, E46 and E47. SC-11 facility-grant storage awaits explicit approval. The event catalog and operation-level acceptance assertions are synchronized. Final architecture approval remains pending. D09 and runtime D10 remain mandatory M00 gates.
+
+
+## Final architecture approval
+
+The owner approved [v1.0.0-architecture](ARCHITECTURE_BASELINE.md), including E46, E47 and E48. SC-11 passed documentation validation and is closed. Earlier draft entries above are historical. D09 and runtime D10 remain mandatory M00 gates. No implementation, runtime tests or Git execution occurred.
+
+## Approved SC-12 corrections
+
+Current status remains owner-approved v1.0.0-architecture. SC-12 resolves provisioning and exact grant administration, and separates recipient-scoped reads from acknowledgement. 48 entities, 90 REST operations and 326 test specifications. Step 4-B is pending. Runtime tests are NOT EXECUTED. D09 and runtime D10 remain M00 gates.
+
+## Corrected baseline approval
+
+The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 and runtime D10 remain mandatory M00 acceptance gates.

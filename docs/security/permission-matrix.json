@@ -1,0 +1,1535 @@
+{
+  "status": "DRAFT — PENDING ARCHITECTURE APPROVAL",
+  "default": "deny",
+  "actors": [
+    "anonymous",
+    "reporter",
+    "dispatcher",
+    "responder",
+    "hospital",
+    "volunteer",
+    "admin",
+    "auditor",
+    "operator",
+    "receipt_holder"
+  ],
+  "grants": [
+    {
+      "operation": "API-001",
+      "method": "GET",
+      "path": "/api/v1/health/live/",
+      "resource": "/api/v1/health/live/",
+      "allow": [
+        "anonymous",
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment"
+      ]
+    },
+    {
+      "operation": "API-002",
+      "method": "GET",
+      "path": "/api/v1/health/ready/",
+      "resource": "/api/v1/health/ready/",
+      "allow": [
+        "anonymous",
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment"
+      ]
+    },
+    {
+      "operation": "API-003",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf/",
+      "resource": "users",
+      "allow": [
+        "anonymous",
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment"
+      ]
+    },
+    {
+      "operation": "API-004",
+      "method": "POST",
+      "path": "/api/v1/auth/session/",
+      "resource": "users",
+      "allow": [
+        "anonymous",
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-005",
+      "method": "GET",
+      "path": "/api/v1/auth/session/",
+      "resource": "users",
+      "allow": [
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate"
+      ]
+    },
+    {
+      "operation": "API-006",
+      "method": "DELETE",
+      "path": "/api/v1/auth/session/",
+      "resource": "users",
+      "allow": [
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-007",
+      "method": "GET",
+      "path": "/api/v1/organizations/",
+      "resource": "organizations",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-008",
+      "method": "POST",
+      "path": "/api/v1/organizations/",
+      "resource": "organizations",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-009",
+      "method": "GET",
+      "path": "/api/v1/memberships/",
+      "resource": "memberships",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-010",
+      "method": "POST",
+      "path": "/api/v1/memberships/",
+      "resource": "memberships",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-011",
+      "method": "PATCH",
+      "path": "/api/v1/memberships/{id}/",
+      "resource": "memberships",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-012",
+      "method": "PATCH",
+      "path": "/api/v1/accounts/{id}/",
+      "resource": "users",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-013",
+      "method": "GET",
+      "path": "/api/v1/audit-events/",
+      "resource": "audit_events",
+      "allow": [
+        "auditor"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-014",
+      "method": "GET",
+      "path": "/api/v1/security-events/",
+      "resource": "security_events",
+      "allow": [
+        "auditor"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-015",
+      "method": "POST",
+      "path": "/api/v1/reports/",
+      "resource": "reports",
+      "allow": [
+        "anonymous",
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "serverSelectedScope",
+        "csrf",
+        "anonymousClientProof",
+        "canonicalReplayMatch"
+      ]
+    },
+    {
+      "operation": "API-016",
+      "method": "POST",
+      "path": "/api/v1/reports/{id}/receipt/access/",
+      "resource": "report_receipts",
+      "allow": [
+        "receipt_holder",
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "serverSelectedScope",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-017",
+      "method": "POST",
+      "path": "/api/v1/reports/{id}/receipt/rotate/",
+      "resource": "report_receipts",
+      "allow": [
+        "receipt_holder"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "serverSelectedScope",
+        "csrf",
+        "currentReceiptProof",
+        "replacementClientProof",
+        "lockedRotation"
+      ]
+    },
+    {
+      "operation": "API-018",
+      "method": "POST",
+      "path": "/api/v1/reports/{id}/addenda/",
+      "resource": "report_addenda",
+      "allow": [
+        "receipt_holder",
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "serverSelectedScope",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-019",
+      "method": "POST",
+      "path": "/api/v1/reports/{id}/attachments/",
+      "resource": "attachments",
+      "allow": [
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-020",
+      "method": "POST",
+      "path": "/api/v1/location-observations/",
+      "resource": "location_observations",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-021",
+      "method": "GET",
+      "path": "/api/v1/location-observations/{id}/",
+      "resource": "location_observations",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-022",
+      "method": "POST",
+      "path": "/api/v1/location-observations/{id}/resolutions/",
+      "resource": "location_resolutions",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-023",
+      "method": "POST",
+      "path": "/api/v1/ai-jobs/",
+      "resource": "ai_jobs",
+      "allow": [
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-024",
+      "method": "GET",
+      "path": "/api/v1/ai-jobs/{id}/",
+      "resource": "ai_jobs",
+      "allow": [
+        "reporter"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-025",
+      "method": "GET",
+      "path": "/api/v1/ai-jobs/{id}/suggestions/",
+      "resource": "ai_jobs",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-026",
+      "method": "PATCH",
+      "path": "/api/v1/ai-suggestions/{id}/",
+      "resource": "ai_suggestions",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-027",
+      "method": "POST",
+      "path": "/api/v1/incidents/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-028",
+      "method": "GET",
+      "path": "/api/v1/incidents/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-029",
+      "method": "GET",
+      "path": "/api/v1/incidents/{id}/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-030",
+      "method": "GET",
+      "path": "/api/v1/incidents/{id}/match-candidates/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-031",
+      "method": "PATCH",
+      "path": "/api/v1/match-candidates/{id}/",
+      "resource": "match_candidates",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-032",
+      "method": "POST",
+      "path": "/api/v1/incidents/{id}/report-links/",
+      "resource": "incident_reports",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-033",
+      "method": "POST",
+      "path": "/api/v1/incident-reports/{id}/unlink/",
+      "resource": "incident_reports",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-034",
+      "method": "PATCH",
+      "path": "/api/v1/incidents/{id}/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-035",
+      "method": "POST",
+      "path": "/api/v1/hazard-observations/",
+      "resource": "hazard_observations",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-036",
+      "method": "GET",
+      "path": "/api/v1/hazard-observations/",
+      "resource": "hazard_observations",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-037",
+      "method": "PATCH",
+      "path": "/api/v1/hazard-observations/{id}/",
+      "resource": "hazard_observations",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-038",
+      "method": "POST",
+      "path": "/api/v1/victims/",
+      "resource": "victims",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-039",
+      "method": "GET",
+      "path": "/api/v1/victims/{id}/",
+      "resource": "victims",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-040",
+      "method": "POST",
+      "path": "/api/v1/victims/{id}/observations/",
+      "resource": "victim_observations",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-041",
+      "method": "GET",
+      "path": "/api/v1/victims/{id}/observations/",
+      "resource": "victim_observations",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-042",
+      "method": "GET",
+      "path": "/api/v1/guidance/",
+      "resource": "guidance_versions",
+      "allow": [
+        "anonymous",
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment"
+      ]
+    },
+    {
+      "operation": "API-043",
+      "method": "GET",
+      "path": "/api/v1/guidance-versions/",
+      "resource": "guidance_versions",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-044",
+      "method": "POST",
+      "path": "/api/v1/guidance-articles/",
+      "resource": "guidance_articles",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-045",
+      "method": "POST",
+      "path": "/api/v1/guidance-articles/{id}/versions/",
+      "resource": "guidance_versions",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-046",
+      "method": "PATCH",
+      "path": "/api/v1/guidance-versions/{id}/",
+      "resource": "guidance_versions",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-047",
+      "method": "POST",
+      "path": "/api/v1/volunteer-profiles/",
+      "resource": "volunteer_profiles",
+      "allow": [
+        "volunteer"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-048",
+      "method": "POST",
+      "path": "/api/v1/volunteer-profiles/{id}/qualifications/",
+      "resource": "volunteer_profiles",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-049",
+      "method": "PATCH",
+      "path": "/api/v1/volunteer-profiles/{id}/verification/",
+      "resource": "volunteer_profiles",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-050",
+      "method": "PATCH",
+      "path": "/api/v1/volunteer-profiles/{id}/availability/",
+      "resource": "volunteer_profiles",
+      "allow": [
+        "volunteer"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-051",
+      "method": "POST",
+      "path": "/api/v1/volunteer-tasks/",
+      "resource": "volunteer_tasks",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-052",
+      "method": "POST",
+      "path": "/api/v1/volunteer-tasks/{id}/acknowledge/",
+      "resource": "volunteer_tasks",
+      "allow": [
+        "volunteer"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-053",
+      "method": "POST",
+      "path": "/api/v1/volunteer-tasks/{id}/cancel/",
+      "resource": "volunteer_tasks",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-054",
+      "method": "GET",
+      "path": "/api/v1/dispatch/queue/",
+      "resource": "dispatch_decisions",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-055",
+      "method": "GET",
+      "path": "/api/v1/incidents/{id}/timeline/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-056",
+      "method": "GET",
+      "path": "/api/v1/incidents/{id}/provenance/",
+      "resource": "incidents",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-057",
+      "method": "POST",
+      "path": "/api/v1/incidents/{id}/decisions/",
+      "resource": "dispatch_decisions",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-058",
+      "method": "POST",
+      "path": "/api/v1/resources/",
+      "resource": "resources",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-059",
+      "method": "GET",
+      "path": "/api/v1/resources/",
+      "resource": "resources",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-060",
+      "method": "PATCH",
+      "path": "/api/v1/resources/{id}/",
+      "resource": "resources",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-061",
+      "method": "GET",
+      "path": "/api/v1/resources/{id}/history/",
+      "resource": "resources",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-062",
+      "method": "POST",
+      "path": "/api/v1/assignments/",
+      "resource": "assignments",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-063",
+      "method": "PATCH",
+      "path": "/api/v1/assignments/{id}/",
+      "resource": "assignments",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-064",
+      "method": "POST",
+      "path": "/api/v1/hospitals/",
+      "resource": "hospitals",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "activeMembership",
+        "authorizedOrganizationAdmin",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-065",
+      "method": "POST",
+      "path": "/api/v1/hospitals/{id}/capabilities/",
+      "resource": "hospital_capabilities",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "authorizedCoordinatorRole",
+        "exactFacilityGrant"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-066",
+      "method": "POST",
+      "path": "/api/v1/hospitals/{id}/readiness/",
+      "resource": "readiness_snapshots",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "authorizedCoordinatorRole",
+        "exactFacilityGrant"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-067",
+      "method": "GET",
+      "path": "/api/v1/hospitals/{id}/readiness/",
+      "resource": "readiness_snapshots",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "authorizedCoordinatorRole",
+        "exactFacilityGrant"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-068",
+      "method": "GET",
+      "path": "/api/v1/hospitals/{id}/readiness/history/",
+      "resource": "readiness_snapshots",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "authorizedCoordinatorRole",
+        "exactFacilityGrant"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-069",
+      "method": "POST",
+      "path": "/api/v1/handovers/",
+      "resource": "handovers",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-070",
+      "method": "GET",
+      "path": "/api/v1/handovers/{id}/",
+      "resource": "handovers",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "exactFacilityGrant",
+        "authorizedCoordinatorRole",
+        "authorizedRecipientScope"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-071",
+      "method": "POST",
+      "path": "/api/v1/handovers/{id}/versions/",
+      "resource": "handover_versions",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-072",
+      "method": "POST",
+      "path": "/api/v1/handover-versions/{id}/send/",
+      "resource": "handover_versions",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-073",
+      "method": "POST",
+      "path": "/api/v1/handover-versions/{id}/acknowledge/",
+      "resource": "handover_versions",
+      "allow": [
+        "hospital"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion",
+        "exactFacilityGrant",
+        "currentHandoverVersion",
+        "intendedDeliveredRecipient",
+        "authorizedCoordinatorRole",
+        "authorizedRecipientScope"
+      ],
+      "facilityGrantSource": "M14 hospital_access_grants"
+    },
+    {
+      "operation": "API-074",
+      "method": "POST",
+      "path": "/api/v1/handovers/{id}/cancel/",
+      "resource": "handovers",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-075",
+      "method": "POST",
+      "path": "/api/v1/messages/",
+      "resource": "messages",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-076",
+      "method": "GET",
+      "path": "/api/v1/messages/{id}/attempts/",
+      "resource": "delivery_attempts",
+      "allow": [
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-077",
+      "method": "POST",
+      "path": "/api/v1/messages/{id}/retry/",
+      "resource": "messages",
+      "allow": [
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-078",
+      "method": "POST",
+      "path": "/api/v1/messages/{id}/acknowledge/",
+      "resource": "messages",
+      "allow": [
+        "reporter",
+        "dispatcher",
+        "responder",
+        "hospital",
+        "volunteer",
+        "admin",
+        "auditor",
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-079",
+      "method": "GET",
+      "path": "/api/v1/integrations/health/",
+      "resource": "integration_configs",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-080",
+      "method": "POST",
+      "path": "/api/v1/integration-configs/",
+      "resource": "integration_configs",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-081",
+      "method": "PATCH",
+      "path": "/api/v1/integration-configs/{id}/",
+      "resource": "integration_configs",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-082",
+      "method": "POST",
+      "path": "/api/v1/integration-configs/{id}/mock-attempts/",
+      "resource": "integration_attempts",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-083",
+      "method": "GET",
+      "path": "/api/v1/integration-attempts/{id}/",
+      "resource": "integration_attempts",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-084",
+      "method": "GET",
+      "path": "/api/v1/analytics/metrics/",
+      "resource": "/api/v1/analytics/metrics/",
+      "allow": [
+        "auditor"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-085",
+      "method": "POST",
+      "path": "/api/v1/scenario-definitions/",
+      "resource": "scenario_definitions",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-086",
+      "method": "POST",
+      "path": "/api/v1/simulation-runs/",
+      "resource": "simulation_runs",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf"
+      ]
+    },
+    {
+      "operation": "API-087",
+      "method": "GET",
+      "path": "/api/v1/simulation-runs/{id}/results/",
+      "resource": "simulation_results",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-088",
+      "method": "POST",
+      "path": "/api/v1/simulation-runs/{id}/reset/",
+      "resource": "simulation_runs",
+      "allow": [
+        "operator"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization",
+        "csrf",
+        "currentVersion"
+      ]
+    },
+    {
+      "operation": "API-089",
+      "method": "POST",
+      "path": "/api/v1/hospitals/{id}/access-grants/",
+      "resource": "hospital_access_grants",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "activeMembership",
+        "authorizedOrganizationAdmin",
+        "sameOrganization",
+        "csrf",
+        "hospitalScope",
+        "activeCoordinatorMembership"
+      ]
+    },
+    {
+      "operation": "API-090",
+      "method": "POST",
+      "path": "/api/v1/hospitals/{id}/access-grants/{grant_id}/revoke/",
+      "resource": "hospital_access_grants",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "activeMembership",
+        "authorizedOrganizationAdmin",
+        "sameOrganization",
+        "csrf",
+        "hospitalScope",
+        "grantBelongsToHospital"
+      ]
+    }
+  ]
+}

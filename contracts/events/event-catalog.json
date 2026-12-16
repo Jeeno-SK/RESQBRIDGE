@@ -1,0 +1,737 @@
+{
+  "status": "DRAFT — PENDING ARCHITECTURE APPROVAL",
+  "envelope": {
+    "required": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "aggregate_id",
+      "aggregate_type",
+      "correlation_id",
+      "created_at",
+      "payload"
+    ],
+    "optional": [
+      "scope_org"
+    ],
+    "uuid": [
+      "event_id",
+      "aggregate_id",
+      "correlation_id",
+      "scope_org"
+    ]
+  },
+  "events": [
+    {
+      "name": "MembershipChanged",
+      "version": 1,
+      "owner": "M01",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "membership_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "membership_id"
+        ]
+      },
+      "aggregateType": "memberships",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "AccountDeactivated",
+      "version": 1,
+      "owner": "M01",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      },
+      "aggregateType": "users",
+      "organizationScope": "global; omit scope_org",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ReportReceived",
+      "version": 1,
+      "owner": "M03",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "report_id"
+        ]
+      },
+      "aggregateType": "reports",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "AddendumRecorded",
+      "version": 1,
+      "owner": "M03",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "addendum_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "addendum_id"
+        ]
+      },
+      "aggregateType": "report_addenda",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "LocationObserved",
+      "version": 1,
+      "owner": "M04",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "observation_id"
+        ]
+      },
+      "aggregateType": "location_observations",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "LocationReviewed",
+      "version": 1,
+      "owner": "M04",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resolution_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "resolution_id"
+        ]
+      },
+      "aggregateType": "location_resolutions",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "SuggestionReady",
+      "version": 1,
+      "owner": "M06",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "suggestion_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "suggestion_id"
+        ]
+      },
+      "aggregateType": "ai_suggestions",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "SuggestionReviewed",
+      "version": 1,
+      "owner": "M06",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "suggestion_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "suggestion_id"
+        ]
+      },
+      "aggregateType": "ai_suggestions",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ReportLinked",
+      "version": 1,
+      "owner": "M07",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "association_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "association_id"
+        ]
+      },
+      "aggregateType": "incident_reports",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ReportUnlinked",
+      "version": 1,
+      "owner": "M07",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "association_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "association_id"
+        ]
+      },
+      "aggregateType": "incident_reports",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "IncidentChanged",
+      "version": 1,
+      "owner": "M07",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      },
+      "aggregateType": "incidents",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "HazardReported",
+      "version": 1,
+      "owner": "M08",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hazard_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "hazard_id"
+        ]
+      },
+      "aggregateType": "hazard_observations",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "HazardReviewed",
+      "version": 1,
+      "owner": "M08",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hazard_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "hazard_id"
+        ]
+      },
+      "aggregateType": "hazard_observations",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "VictimRecorded",
+      "version": 1,
+      "owner": "M09",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "victim_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "victim_id"
+        ]
+      },
+      "aggregateType": "victims",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ObservationAdded",
+      "version": 1,
+      "owner": "M09",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "observation_id"
+        ]
+      },
+      "aggregateType": "victim_observations",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "GuidanceVersionApproved",
+      "version": 1,
+      "owner": "M10",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "guidance_version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "guidance_version_id"
+        ]
+      },
+      "aggregateType": "guidance_versions",
+      "organizationScope": "global; omit scope_org",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "EligibilityChanged",
+      "version": 1,
+      "owner": "M11",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "volunteer_profile_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "volunteer_profile_id"
+        ]
+      },
+      "aggregateType": "volunteer_profiles",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "VolunteerTaskChanged",
+      "version": 1,
+      "owner": "M11",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "volunteer_task_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "volunteer_task_id"
+        ]
+      },
+      "aggregateType": "volunteer_tasks",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "DispatchDecisionRecorded",
+      "version": 1,
+      "owner": "M12",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dispatch_decision_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "dispatch_decision_id"
+        ]
+      },
+      "aggregateType": "dispatch_decisions",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ResourceReserved",
+      "version": 1,
+      "owner": "M13",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assignment_id"
+        ]
+      },
+      "aggregateType": "assignments",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "AssignmentChanged",
+      "version": 1,
+      "owner": "M13",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assignment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assignment_id"
+        ]
+      },
+      "aggregateType": "assignments",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "ReadinessUpdated",
+      "version": 1,
+      "owner": "M14",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "readiness_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "readiness_snapshot_id"
+        ]
+      },
+      "aggregateType": "readiness_snapshots",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "HandoverPrepared",
+      "version": 1,
+      "owner": "M15",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "handover_version_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "handover_version_id"
+        ]
+      },
+      "aggregateType": "handover_versions",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "HandoverAcknowledged",
+      "version": 1,
+      "owner": "M15",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "handover_acknowledgement_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "handover_acknowledgement_id"
+        ]
+      },
+      "aggregateType": "handover_acknowledgements",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "MessageDeliveryChanged",
+      "version": 1,
+      "owner": "M16",
+      "consumerModules": [
+        "M15"
+      ],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "delivery_state": {
+            "enum": [
+              "queued",
+              "sent",
+              "delivered",
+              "acknowledged",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "message_id",
+          "delivery_state"
+        ]
+      },
+      "aggregateType": "messages",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": [
+        "M15"
+      ]
+    },
+    {
+      "name": "MessageAcknowledged",
+      "version": 1,
+      "owner": "M16",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message_acknowledgement_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "message_acknowledgement_id"
+        ]
+      },
+      "aggregateType": "message_acknowledgements",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "MockAttemptRecorded",
+      "version": 1,
+      "owner": "M17",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "integration_attempt_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "integration_attempt_id"
+        ]
+      },
+      "aggregateType": "integration_attempts",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "SimulationStarted",
+      "version": 1,
+      "owner": "M19",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "simulation_run_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "simulation_run_id"
+        ]
+      },
+      "aggregateType": "simulation_runs",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "SimulationCompleted",
+      "version": 1,
+      "owner": "M19",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "simulation_run_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "simulation_run_id"
+        ]
+      },
+      "aggregateType": "simulation_runs",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    },
+    {
+      "name": "SimulationAborted",
+      "version": 1,
+      "owner": "M19",
+      "consumerModules": [],
+      "payloadSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "simulation_run_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "simulation_run_id"
+        ]
+      },
+      "aggregateType": "simulation_runs",
+      "organizationScope": "required",
+      "correlationId": "required UUID inherited from originating command",
+      "authorizedConsumers": []
+    }
+  ],
+  "deliveryPolicy": {
+    "mode": "at-least-once",
+    "replay": "Authorized operator only. Preserve original event UUID, schema version and organization scope. Audit reason and outcome. Never clear a completed consumer receipt to force a rerun.",
+    "retry": "Reclaim expired leases, apply bounded backoff and quarantine exhausted or incompatible work.",
+    "ledger": "A unique event and consumer pair protects transactional local effects. Commit the effect and receipt together where possible. Otherwise require a stable idempotency key and reconciliation before acknowledging.",
+    "network": "Synthetic and mock only."
+  }
+}

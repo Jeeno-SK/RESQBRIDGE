@@ -1,0 +1,14 @@
+# Security decisions for owner review
+
+**DRAFT — PENDING ARCHITECTURE APPROVAL**
+
+| ID | Decision | Draft position and alternative | Approval needed |
+|---|---|---|---|
+| SEC-D01 | D04 anonymous recovery | Client-generated proof supports recovery after response loss. Lost proof fails closed. Separate anonymous recovery is excluded | Security and product |
+| SEC-D02 | D04 organization access | Same-tenant only. A dedicated intake tenant cannot share incident records. Consider explicit referral grant with expiry and audit | Architecture, privacy and security |
+| SEC-D03 | D04 hospital authority | Require active membership, coordinator role and explicit facility grant. SC-11 and E48 owner approved | Security and hospital workflow |
+| SEC-D04 | D05 receipt and outbox additions | Owner approved E46 receipt verifier and E47 consumer ledger | Data architecture |
+| SEC-D05 | D03 isolation | Four independently credentialed environments with explicit egress denial. Evaluate separate infrastructure for simulation | Infrastructure and security |
+| SEC-D06 | D04/D08 retention and providers | Expiry and approval-based cleanup. Default mock or disabled providers and no retained audio | Privacy and safety |
+
+Owner approved client-generated proof, strict tenant isolation and narrow handover authorization, isolated databases and mock adapters, optional human-reviewed AI, and D09/runtime D10 deferral. Detailed choices remain pending where identified. A lost creation response can be recovered using retained original proof. Session expiry pauses offline operations. Require the same scoped account to resume. Partition local stores by scope, minimize drafts, clear protected data on logout or expiry and never persist proof or privileged dashboards.

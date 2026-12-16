@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.next/
+.nuxt/
+.vite/
+.turbo/
+.parcel-cache/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local environments and secrets
+.env
+.env.*
+*.env
+!.env.example
+.envrc
+.direnv/
+.secrets/
+secrets/
+secrets.json
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+
+# Generated files
+.cache/
+*.log
+coverage/
+build/
+dist/
+out/
+tmp/
+
+# Keep dependency lockfiles
+!uv.lock
+!poetry.lock
+!Pipfile.lock
+!pdm.lock
+!package-lock.json
+!npm-shrinkwrap.json
+!pnpm-lock.yaml
+!yarn.lock
+!bun.lock
+!bun.lockb
+
+
+# Local credentials and generated test/build outputs
+.aws/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.dump
+
+# Ignore nested npm configuration. Review the root project file for credentials.
+.npmrc
+!/.npmrc
