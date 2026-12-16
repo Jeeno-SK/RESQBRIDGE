@@ -267,4 +267,4 @@ API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / A
 
 ## M00 execution evidence
 
-[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. No requirement or contract identifier changed. TC-M00-006 has local evidence and awaits a hosted CI run.
+[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation.

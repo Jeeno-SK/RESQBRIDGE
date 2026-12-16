@@ -14,7 +14,7 @@ Use synthetic data and simulated emergency workflows. No real emergency service 
 
 Start with the [blueprint](docs/MASTER_BLUEPRINT.md), [module registry](docs/MODULE_REGISTRY.md) and [development status and decision history](docs/DEVELOPMENT_STATUS.md). The [engineering instructions](AGENTS.md) govern implementation.
 
-Step 4-B is complete. M00 has local runtime evidence and pending hosted CI verification.
+Step 4-B is complete. M00 has passing local runtime and hosted CI acceptance evidence.
 
 ## Repository layout
 
@@ -29,4 +29,4 @@ Only a reviewed, credential-free root project .npmrc may be committed. Keep auth
 
 ## M00 local infrastructure
 
-The M00 foundation is implemented in the worktree. See the [local runbook](docs/deployment/M00_RUNBOOK.md) and [acceptance evidence](docs/deployment/M00_ACCEPTANCE.md). These results do not authorize M01.
+The M00 foundation is implemented on `m00/ci-verification`. See the [local runbook](docs/deployment/M00_RUNBOOK.md) and [acceptance evidence](docs/deployment/M00_ACCEPTANCE.md).

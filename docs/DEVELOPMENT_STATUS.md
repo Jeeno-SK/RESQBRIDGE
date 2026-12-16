@@ -86,4 +86,4 @@ The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 
 
 ## M00 implementation evidence
 
-M00 infrastructure is implemented in the uncommitted worktree. D09 and local runtime D10 checks passed. TC-M00-006 passed its local lint, build and test commands and the negative lint sentinel. Hosted GitHub Actions execution is NOT EXECUTED. See [evidence](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.
+M00 infrastructure is implemented on `m00/ci-verification`. D09 and local runtime D10 checks passed. Hosted GitHub Actions passed on the clean tree, failed at Ruff for the isolated unused import, and passed again after removal. All ten M00 acceptance cases have passing evidence. See the [acceptance report](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.
