@@ -1,0 +1,12 @@
+from django.urls import path
+
+from common import health
+
+urlpatterns = [
+    path("api/v1/health/live/", health.live),
+    path("api/v1/health/ready/", health.ready),
+]
+handler400 = "common.errors.bad_request"
+handler403 = "common.errors.forbidden"
+handler404 = "common.errors.not_found"
+handler500 = "common.errors.server_error"

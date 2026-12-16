@@ -264,3 +264,7 @@ The [operation acceptance assertions](api/API_TESTS.md#operation-acceptance-asse
 DB-TC-073 extends FR-M14-005 / AC-M14-005 / TC-M14-005 and API-TC-070 / API-TC-073 with grant issuance, concurrency, revocation and fail-closed cases. NOT EXECUTED.
 
 API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / AC-M14-001. API-089/API-TC-089 and API-090/API-TC-090 map to FR-M14-005 / AC-M14-005 and complement DB-TC-073. API-TC-070 verifies facility and recipient-scoped reads. API-TC-073 additionally verifies current version and intended delivered recipient. All NOT EXECUTED.
+
+## M00 execution evidence
+
+[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation. TC-M00-007 verifies client-triggered validation and redacted request correlation. TC-M00-008 verifies durable visibility after commit and absence after rollback from a fresh database connection.

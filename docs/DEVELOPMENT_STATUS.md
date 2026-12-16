@@ -83,3 +83,7 @@ Current status remains owner-approved v1.0.0-architecture. SC-12 resolves provis
 ## Corrected baseline approval
 
 The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 and runtime D10 remain mandatory M00 acceptance gates.
+
+## M00 complete
+
+All ten M00 acceptance cases and the mandatory D09 and runtime D10 gates passed. The acceptance rerun verified structured validation errors and durable outbox visibility after commit. Hosted GitHub Actions passed on the clean tree, failed at Ruff for the isolated unused import, and passed again after removal. See the [acceptance report](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.
