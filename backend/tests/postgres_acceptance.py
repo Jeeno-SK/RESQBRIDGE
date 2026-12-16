@@ -89,8 +89,13 @@ def run():
     # Exercise a real commit independently of the rollback fixture.
     with transaction.atomic():
         persisted = append_outbox(**args)
-    assert OutboxEvent.objects.filter(id=persisted.id).exists()
-    OutboxEvent.objects.filter(id=persisted.id).delete()
+    try:
+        connection.close()
+        with transaction.atomic():
+            assert OutboxEvent.objects.filter(id=persisted.id).exists()
+            assert not OutboxEvent.objects.filter(id=rolled_back.id).exists()
+    finally:
+        OutboxEvent.objects.filter(id=persisted.id).delete()
     print(
         "PASS: PostgreSQL 17/PostGIS, spatial fixture, invalid coordinate rejection, commit, rollback and replay"
     )

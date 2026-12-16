@@ -29,4 +29,4 @@ Only a reviewed, credential-free root project .npmrc may be committed. Keep auth
 
 ## M00 local infrastructure
 
-The M00 foundation is implemented on `m00/ci-verification`. See the [local runbook](docs/deployment/M00_RUNBOOK.md) and [acceptance evidence](docs/deployment/M00_ACCEPTANCE.md).
+M00 infrastructure is complete. See the [local runbook](docs/deployment/M00_RUNBOOK.md) and [acceptance evidence](docs/deployment/M00_ACCEPTANCE.md).

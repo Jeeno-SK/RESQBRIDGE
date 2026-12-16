@@ -12,8 +12,8 @@ Baseline `b23b45dc741472c37b1b5751c50140337c3500bc`. Local Windows Docker Deskto
 | TC-M00-004 | PASS. PostgreSQL 17.5 and PostGIS 3.5.2. The SRID 4326 proximity fixture passed and the test migration role rejected raw longitude 181 using an isolated fixture constraint. The fixture does not implement the future location module. |
 | TC-M00-005 | PASS. A wrong database name and real-adapter configuration independently prevented startup. The valid targets reached readiness. |
 | TC-M00-006 | PASS. Ruff lint and format, migration drift, pytest, TypeScript build, ESLint and Vitest passed locally and in hosted CI on the clean tree. Hosted Ruff rejected the isolated unused import. CI passed again after removal. |
-| TC-M00-007 | PASS. A structured 404 had the same UUID in its body, response header and redacted log. The proof marker in the query did not appear in the captured log. |
-| TC-M00-008 | PASS. A PostgreSQL write survives commit and the aborted outbox write disappears. Reusing a consumer receipt prevents a duplicate effect. Unit tests also verify denial of unauthorized consumers, effect rollback and controlled replay. |
+| TC-M00-007 | PASS. A test-only client request exceeded Django's query field limit and returned a structured 400. The same UUID appeared in the body, response header and application log. The proof marker was absent from the log. The structured 404 regression also passed. |
+| TC-M00-008 | PASS. After the write transaction committed, a fresh PostgreSQL connection read the committed outbox event and confirmed that the rolled-back event was absent. The fixture cleaned up its committed row. Reusing a consumer receipt prevented a duplicate effect. Unit tests also verified denial of unauthorized consumers, effect rollback and controlled replay. |
 | TC-M00-009 | PASS. Real delivery is refused before startup. The backend uses an internal network and could not reach the controlled cross-environment sentinel. No live emergency service was contacted during testing. |
 | TC-M00-010 | PASS. Stopping the test database left liveness at 200 and readiness at 503. Restart restored readiness. |
 
@@ -35,6 +35,12 @@ The `M00 checks` workflow ran on `m00/ci-verification`. The initial clean and re
 | Restored clean tree | `7f3f16d8c0dd72e826ff58b345335a21c2a1811a` | [Run 49840526030](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/49840526030) | PASS. The tree SHA matches the initial clean tree. |
 
 All ten M00 acceptance cases have passing evidence. The deliberate failure satisfies the negative assertion in AC-M00-006.
+
+## Integration regression
+
+The final M00 regression run passed Ruff lint and formatting, Django migration drift, 19 backend tests, the frontend build and lint, 3 frontend unit tests, and Chromium 160.0.8195.19 and Firefox 162.0 smoke tests. The PostgreSQL acceptance fixture passed with the fresh-connection commit and rollback assertions.
+
+The four-environment runtime check passed for readiness, distinct database identities, fail-closed settings, cross-environment isolation, dependency failure and recovery, snapshot restore, and API rollback. The restored fixture matched one row and checksum `d845b2b5af8e8b12372ed57a5ce40e9f`. All four environment sentinels remained unchanged after restore and rollback.
 
 ## Reproduce
 

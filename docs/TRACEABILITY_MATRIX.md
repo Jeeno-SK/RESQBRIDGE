@@ -267,4 +267,4 @@ API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / A
 
 ## M00 execution evidence
 
-[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation.
+[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation. TC-M00-007 verifies client-triggered validation and redacted request correlation. TC-M00-008 verifies durable visibility after commit and absence after rollback from a fresh database connection.
