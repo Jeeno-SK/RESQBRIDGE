@@ -1,0 +1,33 @@
+{
+  "name": "resqbridge-m00",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-health.mjs",
+    "build": "npm run generate && tsc --noEmit && vite build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "e2e": "node scripts/browser-smoke.mjs",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.0",
+    "vite": "^6.3.0",
+    "typescript": "~5.8.0",
+    "vitest": "^3.1.0",
+    "eslint": "^9.0.0",
+    "typescript-eslint": "^8.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/node": "^22.0.0",
+    "@playwright/test": "^1.51.0"
+  }
+}

@@ -83,3 +83,7 @@ Current status remains owner-approved v1.0.0-architecture. SC-12 resolves provis
 ## Corrected baseline approval
 
 The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 and runtime D10 remain mandatory M00 acceptance gates.
+
+## M00 implementation evidence
+
+M00 infrastructure is implemented in the uncommitted worktree. D09 and local runtime D10 checks passed. TC-M00-006 passed its local lint, build and test commands and the negative lint sentinel. Hosted GitHub Actions execution is NOT EXECUTED. See [evidence](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.

@@ -1,0 +1,85 @@
+x-backend: &backend
+  image: resqbridge-m00-backend:local
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  networks: [isolated]
+
+x-backend-environment: &backend-environment
+  RESQ_ENV: ${RESQ_ENV:?Select an isolated environment}
+  RESQ_DB_NAME: ${RESQ_DB_NAME:?Set the matching database name}
+  RESQ_DB_HOST: db
+  RESQ_DELIVERY_MODE: ${RESQ_DELIVERY_MODE:?Set mock mode}
+  RESQ_SYNTHETIC_ONLY: ${RESQ_SYNTHETIC_ONLY:?Enable synthetic data only}
+  RESQ_SECRET_KEY: ${RESQ_SECRET_KEY:?Generate a secret}
+  RESQ_ALLOWED_HOSTS: localhost,127.0.0.1,api
+
+name: resqbridge-${RESQ_ENV:?Select an isolated environment}
+services:
+  db:
+    image: postgis/postgis:17-3.5@sha256:01a6a70e41e6c4467c8f55f6063555ed72db2d6662cd0d571040d42eadaeb6f6
+    environment:
+      POSTGRES_DB: ${RESQ_DB_NAME:?Set the matching database name}
+      POSTGRES_USER: bootstrap
+      POSTGRES_PASSWORD: ${RESQ_BOOTSTRAP_PASSWORD:?Generate bootstrap password}
+      RESQ_MIGRATION_PASSWORD: ${RESQ_MIGRATION_PASSWORD:?Generate migration password}
+      RESQ_RUNTIME_PASSWORD: ${RESQ_RUNTIME_PASSWORD:?Generate runtime password}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./infra/postgres/10-roles.sh:/docker-entrypoint-initdb.d/20-resq-roles.sh:ro
+    networks: [isolated]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  migrate:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      RESQ_DB_PURPOSE: migration
+      RESQ_DB_USER: ${RESQ_DB_NAME}_migration
+      RESQ_DB_PASSWORD: ${RESQ_MIGRATION_PASSWORD}
+    command: [".venv/bin/python", "manage.py", "bootstrap_m00"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      RESQ_DB_PURPOSE: runtime
+      RESQ_DB_USER: ${RESQ_DB_NAME}_runtime
+      RESQ_DB_PASSWORD: ${RESQ_RUNTIME_PASSWORD}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready/', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    image: resqbridge-m00-frontend:local
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      RESQ_API_UPSTREAM: http://api:8000
+    ports:
+      - "127.0.0.1:${RESQ_WEB_PORT:-5173}:4173"
+    networks: [isolated, ingress]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/v1/health/ready/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  database:
+networks:
+  isolated:
+    internal: true
+  ingress: {}
