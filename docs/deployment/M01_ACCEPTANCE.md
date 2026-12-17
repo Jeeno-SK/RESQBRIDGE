@@ -61,6 +61,13 @@ expiry and version checks, tenant scoping, PostgreSQL privilege restrictions,
 the provisioning transaction, generated frontend contracts and M00
 compatibility. Operator evidence stays with M01 under SC-13.
 
+## Hosted CI and integration
+
+GitHub Actions passed the backend and frontend checks for implementation
+commit `baf2a47` on both the [feature push](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50018436397)
+and the [pull request](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50018519526).
+Review and integration are tracked in [PR #2](https://github.com/Jeeno-SK/RESQBRIDGE/pull/2).
+
 ## Change inventory
 
 Dependencies and lockfiles are unchanged.
