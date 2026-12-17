@@ -1,5 +1,6 @@
 import os
 
+from apps.security_audit.policy import load_allowed_hosts, load_policy
 from common.simulation import UnsafeEnvironment, validate_environment
 
 from .base import *
@@ -10,7 +11,7 @@ password = os.environ.get("RESQ_DB_PASSWORD", "")
 host = os.environ.get("RESQ_DB_HOST", "")
 if len(SECRET_KEY) < 32 or not password or not host:
     raise UnsafeEnvironment("Required deployment secrets or database host are missing.")
-ALLOWED_HOSTS = os.environ.get("RESQ_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = load_allowed_hosts(os.environ)
 DATABASES = {
     "default": {
         "ENGINE": "common.database",
@@ -22,3 +23,5 @@ DATABASES = {
         "OPTIONS": {"connect_timeout": 3},
     }
 }
+
+REQUEST_PROTECTION = load_policy(os.environ)

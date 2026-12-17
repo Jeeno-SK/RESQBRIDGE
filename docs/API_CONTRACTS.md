@@ -72,3 +72,8 @@ when multiple administrator scopes exist. The server validates the selection.
 API-010 requires an existing non-revoked membership association. First enrollment
 uses the operator command outside HTTP. API-008 checks explicit platform
 provisioning. API-011 and API-012 require a quoted numeric If-Match version.
+
+M02 history uses the existing API-013 and API-014 result envelopes and
+scope-bound cursors. `X-Organization-ID` selects a verified auditor scope.
+Session results may include the caller's active auditor organization IDs.
+Neither history endpoint exposes stored actor IDs, targets or metadata.

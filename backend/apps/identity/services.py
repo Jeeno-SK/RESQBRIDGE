@@ -1,5 +1,6 @@
 from django.db import transaction
 
+from common.audit import record_audit
 from common.outbox.services import append_outbox
 
 from .models import TRANSITIONS, Membership, Organization, PlatformGrant, User
@@ -41,6 +42,13 @@ def create_organization(user, code, display_name, request_id):
     )
     emit(membership, request_id)
     bump_account_version(user)
+    record_audit(
+        action="organization_created",
+        target_id=org.pk,
+        actor_id=user.pk,
+        org_id=org.pk,
+        correlation_id=request_id,
+    )
     return org, user
 
 
@@ -124,6 +132,13 @@ def change_membership(actor, org, identifier, changes, request_id, *, version=No
         row.version += 1
         row.save(update_fields=["state", "role", "version"])
     emit(row, request_id)
+    record_audit(
+        action="membership_created" if version is None else "membership_changed",
+        target_id=row.pk,
+        actor_id=actor.pk,
+        org_id=org,
+        correlation_id=request_id,
+    )
     row.user = target
     return row
 
@@ -158,4 +173,11 @@ def change_account(actor, org, identifier, active, version, request_id):
     user.save(update_fields=["is_active", "version"])
     if not active:
         emit(user, request_id, account=True)
+    record_audit(
+        action="account_activated" if active else "account_deactivated",
+        target_id=user.pk,
+        actor_id=actor.pk,
+        org_id=org,
+        correlation_id=request_id,
+    )
     return user

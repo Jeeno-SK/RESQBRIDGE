@@ -8,10 +8,18 @@ from django.core.management import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 
+from common.audit import AuditUnavailable, record_audit
 from common.simulation import verify_database_identity
 
 from ...models import ROLES, Enrollment, Membership, Organization, PlatformGrant, User
 from ...services import bump_account_version, emit
+
+
+def audit_provisioning(**event):
+    try:
+        record_audit(**event)
+    except AuditUnavailable:
+        raise CommandError("Mandatory audit recording unavailable.") from None
 
 
 class Command(BaseCommand):
@@ -96,7 +104,15 @@ class Command(BaseCommand):
             Enrollment.objects.create(
                 membership=membership, verified_by=actor, evidence_id=evidence
             )
-            emit(membership, uuid4())
+            correlation_id = uuid4()
+            emit(membership, correlation_id)
+            audit_provisioning(
+                action="membership_enrolled",
+                target_id=membership.pk,
+                actor_id=actor.pk,
+                org_id=org.pk,
+                correlation_id=correlation_id,
+            )
         else:
             grant = PlatformGrant.objects.filter(
                 user=target, revoked_at__isnull=True
@@ -106,7 +122,7 @@ class Command(BaseCommand):
                     raise CommandError(
                         "The recipient already holds an active platform grant."
                     )
-                PlatformGrant.objects.create(user=target, provisioned_by=actor)
+                grant = PlatformGrant.objects.create(user=target, provisioned_by=actor)
             else:
                 if grant is None:
                     raise CommandError("The recipient has no active platform grant.")
@@ -115,4 +131,13 @@ class Command(BaseCommand):
                 grant.version += 1
                 grant.save(update_fields=["revoked_at", "revoked_by", "version"])
             bump_account_version(target)
+            audit_provisioning(
+                action="platform_grant_issued"
+                if action == "grant"
+                else "platform_grant_revoked",
+                target_id=grant.pk,
+                actor_id=actor.pk,
+                org_id=None,
+                correlation_id=uuid4(),
+            )
         self.stdout.write("Identity provisioning recorded.")

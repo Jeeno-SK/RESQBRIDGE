@@ -11,4 +11,4 @@ class Command(BaseCommand):
             raise CommandError("M01 bootstrap requires the migration role.")
         call_command("bootstrap_m00")
         call_command("migrate", "identity", interactive=False)
-        call_command("migrate", interactive=False)
+        call_command("migrate", "auth", interactive=False)

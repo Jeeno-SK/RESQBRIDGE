@@ -40,3 +40,22 @@ issuance timestamp, revocation timestamp and revoking operator. Grant status is
 derived from the revocation fields. The runtime role can read these records for
 authorization and cannot modify them. Centralized audit remains owned by M02.
 See [SC-13](../database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance).
+
+## D04 M02 amendment
+
+The owner approved mandatory synchronous audit evidence for M01 organization
+bootstrap, membership creation and changes, account status changes, verified
+enrollment, and platform grant issuance and revocation. Evidence joins the owner
+transaction through the common audit interface. Failed mandatory persistence
+rolls back the mutation and returns a safe service error. A separately recorded
+security denial keeps its original outcome on evidence failure and emits a
+redacted operational alert. M01 retains identity and provenance ownership.
+M02 retains centralized evidence. Existing M01 outbox contracts and consumer
+authorizations remain unchanged.
+
+The owner approved shared atomic counters and validated deployment budgets by
+route, source, actor, and applicable organization. Recover the peer address
+from forwarded data only for explicit trusted proxies. Return 429 with
+Retry-After for excess and 503 when enforcement is unavailable. Independently
+verify expiry, concurrency, scope isolation and dependency failure. See
+[SC-14](../database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters).

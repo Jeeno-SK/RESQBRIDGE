@@ -2318,6 +2318,16 @@
               "maximum": 100,
               "default": 25
             }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active auditor organization. Required when multiple auditor scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -2512,6 +2522,16 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active auditor organization. Required when multiple auditor scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -17762,6 +17782,13 @@
           },
           "can_create_organization": {
             "type": "boolean"
+          },
+          "audit_organizations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
@@ -17783,6 +17810,13 @@
           },
           "can_create_organization": {
             "type": "boolean"
+          },
+          "audit_organizations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [

@@ -278,3 +278,14 @@ API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / A
 | Exclusive account status and last administrator protection | FR-M01-004, FR-M01-005 | TC-M01-004, TC-M01-005 | API and PostgreSQL concurrency checks passed. |
 
 | SC-13 protected grant and enrollment provenance | FR-M01-003, FR-M01-004 | TC-M01-003, TC-M01-004, DB-TC-004 | PostgreSQL privilege, provenance and rollback checks passed |
+
+### M02 runtime verification
+
+| Requirements | Evidence |
+|---|---|
+| FR-M02-001, FR-M02-006 | TC-M02-001/006, DB-TC-006 and redacted denial response and outage checks |
+| FR-M02-002, FR-M02-003 | TC-M02-002/003, DB-TC-005/060 and transactional M01 evidence and replay checks |
+| FR-M02-004, FR-M02-005, FR-M02-008 | TC-M02-004/005/008 and SC-14 body, shared counter, proxy and configuration checks |
+| FR-M02-007 | TC-M02-007, API-TC-013/014 and live auditor history checks |
+
+See the [M02 acceptance report](deployment/M02_ACCEPTANCE.md).

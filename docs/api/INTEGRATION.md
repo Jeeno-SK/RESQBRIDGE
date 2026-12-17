@@ -83,3 +83,8 @@ The event catalog assigns each versioned event an owning aggregate, typed minima
 M14 allows an active authorized organization administrator to provision a synthetic hospital in the server-resolved organization without a pre-existing facility grant. API-089 issues and API-090 revokes audited grants. Issue requires an active coordinator membership in the same organization and rejects a duplicate active pair. Revoke checks that the grant belongs to the path hospital and returns existing revocation without another mutation on authorized replay.
 
 [Synthetic report example](../../contracts/examples/report.json) is the JSON body only. Anonymous submission also requires X-Receipt-Proof and CSRF. Generate fresh synthetic proof in tests. Never commit reusable credential material.
+
+M01 sends synchronous business evidence through `common.audit.record_audit`;
+the registered M02 owner implementation persists it on the same transaction.
+Stable evidence IDs deduplicate replays without changing history. Persistence
+failure aborts the owner mutation. Existing M01 outbox events stay independent.

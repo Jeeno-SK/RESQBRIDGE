@@ -13,6 +13,9 @@ x-backend-environment: &backend-environment
   RESQ_SYNTHETIC_ONLY: ${RESQ_SYNTHETIC_ONLY:?Enable synthetic data only}
   RESQ_SECRET_KEY: ${RESQ_SECRET_KEY:?Generate a secret}
   RESQ_ALLOWED_HOSTS: localhost,127.0.0.1,api
+  RESQ_RATE_BUDGETS:
+  RESQ_RATE_WINDOW_SECONDS: "${RESQ_RATE_WINDOW_SECONDS:-60}"
+  RESQ_TRUSTED_PROXIES: "${RESQ_TRUSTED_PROXIES:-}"
 
 name: resqbridge-${RESQ_ENV:?Select an isolated environment}
 services:
@@ -40,7 +43,7 @@ services:
       RESQ_DB_PURPOSE: migration
       RESQ_DB_USER: ${RESQ_DB_NAME}_migration
       RESQ_DB_PASSWORD: ${RESQ_MIGRATION_PASSWORD}
-    command: [".venv/bin/python", "manage.py", "bootstrap_m01"]
+    command: [".venv/bin/python", "manage.py", "bootstrap_m02"]
     depends_on:
       db:
         condition: service_healthy

@@ -12,6 +12,7 @@ from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.utils.dateparse import parse_datetime
 
+from common.audit import AuditUnavailable
 from common.errors import api_error
 
 from .models import ROLES, TRANSITIONS, Membership, PlatformGrant
@@ -58,6 +59,10 @@ def endpoint(methods, public=()):
             except RequestDataTooBig:
                 return api_error(
                     request, 413, "request_too_large", "Request body is too large."
+                )
+            except AuditUnavailable:
+                return api_error(
+                    request, 503, "audit_unavailable", "Service unavailable."
                 )
             except IntegrityError:
                 return api_error(
@@ -181,18 +186,18 @@ def page(request, queryset, identity, serialize):
     )
 
 
-def scope(request, user):
+def scope(request, user, *, role="admin"):
     selected = request.headers.get("X-Organization-ID")
     if selected:
         org = parse_id(selected)
-        if not check_access(user, org, "admin"):
+        if not check_access(user, org, role):
             raise Rejected(403, "forbidden")
+        request.audit_scope = org
         return org
-    organization_ids = list(
-        visible_orgs(user, "admin").values_list("pk", flat=True)[:2]
-    )
+    organization_ids = list(visible_orgs(user, role).values_list("pk", flat=True)[:2])
     if len(organization_ids) != 1:
         raise Rejected(403, "scope_required")
+    request.audit_scope = organization_ids[0]
     return organization_ids[0]
 
 
@@ -214,6 +219,10 @@ def session(request, user):
         return HttpResponse(status=204)
     result = {
         "user_id": str(user.pk),
+        "audit_organizations": [
+            str(org)
+            for org in visible_orgs(user, "auditor").values_list("pk", flat=True)
+        ],
         "can_create_organization": PlatformGrant.objects.filter(
             user=user,
             revoked_at__isnull=True,

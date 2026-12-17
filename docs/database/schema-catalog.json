@@ -22510,5 +22510,28 @@
     "M18",
     "M19"
   ],
-  "unapprovedProposals": []
+  "unapprovedProposals": [],
+  "runtimeAdjuncts": [
+    {
+      "table": "security_rate_counters",
+      "owner": "M02",
+      "decision": "SC-14",
+      "fields": {
+        "key": {
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "meaning": "Keyed route and scope digest"
+        },
+        "window_end": {
+          "type": "bigint",
+          "indexed": true,
+          "meaning": "UTC epoch expiration"
+        },
+        "count": {
+          "type": "positive integer",
+          "meaning": "Admitted requests in the current window"
+        }
+      }
+    }
+  ]
 }
