@@ -37,3 +37,10 @@ M01 rechecks active organization and membership. M06 binds source attachment to 
 M14 owns issuance and revocation. Require an authorized organization administrator, validate active coordinator membership and matching hospital organization, and commit the grant change and redacted M02 audit through owner services in one transaction. Serialize concurrent changes and allow one active hospital/membership pair. Revoke once without deleting history. Hospital-side operations check current membership, coordinator role, same organization and exact active grant, then deny when any condition fails.
 
 M14 allows an active authorized organization administrator to provision a synthetic hospital in the server-resolved organization without a pre-existing facility grant. API-089 issues and API-090 revokes audited grants. Issue requires an active coordinator membership in the same organization and rejects a duplicate active pair. Revoke checks that the grant belongs to the path hospital and returns existing revocation without another mutation on authorized replay. Commit the grant mutation and redacted audit in the same transaction.
+
+SC-13 enrollment commits the initial membership, protected evidence reference
+and MembershipChanged outbox row together. Organization creation commits the
+organization, creator's active administrator membership and outbox row together.
+Membership and global account writes serialize against their organization.
+Account locks serialize against provisioning in other organizations and platform
+grant issuance or revocation.

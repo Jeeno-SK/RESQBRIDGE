@@ -1,0 +1,33 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { readAll, requestIdentity } from "./api";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("M01 identity API", () => {
+  it("returns an expired form submission to the sign-in flow without replaying it", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ csrf_token: "fixture-token" }))
+      .mockResolvedValueOnce(Response.json({ code: "authentication_required" }, { status: 401 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(requestIdentity("API-011", {
+      method: "PATCH", id: "membership", scope: "organization", version: 2, body: { state: "active" },
+    })).rejects.toMatchObject({ status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [, options] = fetch.mock.calls[1];
+    expect(options.headers.get("X-CSRFToken")).toBe("fixture-token");
+    expect(options.headers.get("X-Organization-ID")).toBe("organization");
+    expect(options.headers.get("If-Match")).toBe('"2"');
+  });
+
+  it("keeps pagination requests bound to the selected organization", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ items: [{ id: "first" }], next_cursor: "opaque+cursor" }))
+      .mockResolvedValueOnce(Response.json({ items: [{ id: "second" }], next_cursor: null }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await readAll("API-009", { scope: "organization" })).toEqual([{ id: "first" }, { id: "second" }]);
+    const [url, options] = fetch.mock.calls[1];
+    expect(url).toBe("/api/v1/memberships/?cursor=opaque%2Bcursor");
+    expect(options.headers.get("X-Organization-ID")).toBe("organization");
+  });
+});

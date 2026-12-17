@@ -12,3 +12,31 @@
 | SEC-D06 | D04/D08 retention and providers | Expiry and approval-based cleanup. Default mock or disabled providers and no retained audio | Privacy and safety |
 
 Owner approved client-generated proof, strict tenant isolation and narrow handover authorization, isolated databases and mock adapters, optional human-reviewed AI, and D09/runtime D10 deferral. Detailed choices remain pending where identified. A lost creation response can be recovered using retained original proof. Session expiry pauses offline operations. Require the same scoped account to resume. Partition local stores by scope, minimize drafts, clear protected data on logout or expiry and never persist proof or privileged dashboards.
+
+
+## D04 M01 amendment
+
+The owner approved server enforcement of a 30-minute idle timeout and an 8-hour
+absolute session lifetime. Organization creation requires an explicit platform
+administrator grant. Provision the organization and its initial administrator
+membership in one transaction. Public organization registration is prohibited.
+The platform creation grant conveys no unrestricted cross-organization access.
+
+The owner approved the creating platform administrator as the initial organization
+administrator. Authorized operators explicitly provision platform grants, record
+each issuance for audit and cannot self-assign. Global account status changes
+require authority over the account's exclusive organization. A shared account
+can be managed through its scoped memberships. Prevent privilege escalation and
+reject changes that would remove or deactivate the last active administrator.
+
+The owner approved transactional first enrollment by an authorized operator
+after verifying an account's association with the organization. The enrollment
+records the actor, time and evidence reference. API-010 retains its scoped
+target requirement. Arbitrary account IDs cannot establish scope.
+
+The owner approved protected M01 platform-grant issuance and revocation
+provenance through an operator-only command. Retain recipient, issuing operator,
+issuance timestamp, revocation timestamp and revoking operator. Grant status is
+derived from the revocation fields. The runtime role can read these records for
+authorization and cannot modify them. Centralized audit remains owned by M02.
+See [SC-13](../database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance).

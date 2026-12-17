@@ -13,7 +13,7 @@
 | API-005 | M01 | GET `/api/v1/auth/session/` | users | session |
 | API-006 | M01 | DELETE `/api/v1/auth/session/` | users | session |
 | API-007 | M01 | GET `/api/v1/organizations/` | organizations | admin |
-| API-008 | M01 | POST `/api/v1/organizations/` | organizations | admin |
+| API-008 | M01 | POST `/api/v1/organizations/` | organizations | platform administrator |
 | API-009 | M01 | GET `/api/v1/memberships/` | memberships | admin |
 | API-010 | M01 | POST `/api/v1/memberships/` | memberships | admin |
 | API-011 | M01 | PATCH `/api/v1/memberships/{id}/` | memberships | admin |
