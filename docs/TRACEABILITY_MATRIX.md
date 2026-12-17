@@ -268,3 +268,13 @@ API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / A
 ## M00 execution evidence
 
 [Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation. TC-M00-007 verifies client-triggered validation and redacted request correlation. TC-M00-008 verifies durable visibility after commit and absence after rollback from a fresh database connection.
+
+### D04 M01 amendment
+
+| Decision | Requirements | Acceptance cases | Evidence |
+|---|---|---|---|
+| Idle and absolute session limits | FR-M01-002, FR-M01-007 | TC-M01-002, TC-M01-007 | Backend expiry and browser fixture passed |
+| Audited platform grants and atomic bootstrap | FR-M01-003, FR-M01-004 | TC-M01-003, TC-M01-004 | API, PostgreSQL operator and live browser checks passed. |
+| Exclusive account status and last administrator protection | FR-M01-004, FR-M01-005 | TC-M01-004, TC-M01-005 | API and PostgreSQL concurrency checks passed. |
+
+| SC-13 protected grant and enrollment provenance | FR-M01-003, FR-M01-004 | TC-M01-003, TC-M01-004, DB-TC-004 | PostgreSQL privilege, provenance and rollback checks passed |

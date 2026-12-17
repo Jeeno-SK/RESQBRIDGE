@@ -1257,7 +1257,7 @@
       "post": {
         "operationId": "API-008",
         "x-owner": "M01",
-        "x-role": "admin",
+        "x-role": "platform_admin",
         "x-tables": [
           "organizations"
         ],
@@ -1472,6 +1472,16 @@
               "maximum": 100,
               "default": 25
             }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1654,6 +1664,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -1859,6 +1879,16 @@
             "schema": {
               "type": "string",
               "pattern": "^\"[0-9]+\"$"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -2072,6 +2102,16 @@
             "schema": {
               "type": "string",
               "pattern": "^\"[0-9]+\"$"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -17683,7 +17723,9 @@
             "type": "string"
           }
         },
-        "required": []
+        "required": [
+          "csrf_token"
+        ]
       },
       "API-004Request": {
         "type": "object",
@@ -17717,9 +17759,15 @@
           "organization_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "can_create_organization": {
+            "type": "boolean"
           }
         },
-        "required": []
+        "required": [
+          "user_id",
+          "can_create_organization"
+        ]
       },
       "API-005Result": {
         "type": "object",
@@ -17732,9 +17780,15 @@
           "organization_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "can_create_organization": {
+            "type": "boolean"
           }
         },
-        "required": []
+        "required": [
+          "user_id",
+          "can_create_organization"
+        ]
       },
       "API-006Result": {
         "type": "object",
@@ -17895,10 +17949,22 @@
                     "number",
                     "null"
                   ]
+                },
+                "user_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "account_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "account_active": {
+                  "type": "boolean"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "user_id"
               ]
             }
           },
@@ -17962,10 +18028,22 @@
               "number",
               "null"
             ]
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "account_active": {
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "user_id"
         ]
       },
       "API-011Request": {
@@ -18018,10 +18096,22 @@
               "number",
               "null"
             ]
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "account_active": {
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "user_id"
         ]
       },
       "API-012Request": {

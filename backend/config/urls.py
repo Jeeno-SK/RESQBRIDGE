@@ -1,8 +1,9 @@
-from django.urls import path
+from django.urls import include, path
 
 from common import health
 
 urlpatterns = [
+    path("api/v1/", include("apps.identity.urls")),
     path("api/v1/health/live/", health.live),
     path("api/v1/health/ready/", health.ready),
 ]

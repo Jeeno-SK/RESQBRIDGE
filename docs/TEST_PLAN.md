@@ -183,3 +183,12 @@ See [database suites](database/DATABASE_TEST_SPECIFICATIONS.md) for parameterize
 ## Steps 2.4.4–2.4.6
 
 [Consolidated inventory and targets](testing/INVENTORY.md) and [synthetic scenarios](testing/SCENARIOS.md). All 326 existing and proposed module, database, REST and security cases are **NOT EXECUTED**.
+
+### M01 authorization amendment
+
+- TC-M01-003 verifies that an explicitly granted administrator becomes the
+  initial administrator and that membership failure rolls back organization creation.
+- TC-M01-004 checks attributable grant issuance and denial of self-assignment,
+  creation by organization administrators and access outside active memberships.
+- TC-M01-005 checks shared-account denial and concurrent administrator changes.
+  A write that would leave the organization without an active administrator fails.

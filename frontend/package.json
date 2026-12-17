@@ -7,7 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "generate": "node scripts/generate-health.mjs",
+    "generate": "node scripts/generate-health.mjs && node scripts/generate-identity.mjs",
     "build": "npm run generate && tsc --noEmit && vite build",
     "test": "vitest run",
     "lint": "eslint .",

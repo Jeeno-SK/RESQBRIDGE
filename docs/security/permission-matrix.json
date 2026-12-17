@@ -11,7 +11,8 @@
     "admin",
     "auditor",
     "operator",
-    "receipt_holder"
+    "receipt_holder",
+    "platform_admin"
   ],
   "grants": [
     {
@@ -28,7 +29,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment"
@@ -48,7 +50,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment"
@@ -68,7 +71,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment"
@@ -88,7 +92,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment",
@@ -108,7 +113,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment",
@@ -128,7 +134,8 @@
         "volunteer",
         "admin",
         "auditor",
-        "operator"
+        "operator",
+        "platform_admin"
       ],
       "require": [
         "environment",
@@ -157,13 +164,12 @@
       "path": "/api/v1/organizations/",
       "resource": "organizations",
       "allow": [
-        "admin"
+        "platform_admin"
       ],
       "require": [
         "environment",
         "objectPredicate",
-        "activeMembership",
-        "sameOrganization",
+        "explicitPlatformGrant",
         "csrf"
       ]
     },
@@ -195,7 +201,8 @@
         "objectPredicate",
         "activeMembership",
         "sameOrganization",
-        "csrf"
+        "csrf",
+        "existingVerifiedScope"
       ]
     },
     {
@@ -212,7 +219,8 @@
         "activeMembership",
         "sameOrganization",
         "csrf",
-        "currentVersion"
+        "currentVersion",
+        "preserveLastActiveAdministrator"
       ]
     },
     {
@@ -229,7 +237,9 @@
         "activeMembership",
         "sameOrganization",
         "csrf",
-        "currentVersion"
+        "currentVersion",
+        "exclusiveAccount",
+        "preserveLastActiveAdministrator"
       ]
     },
     {

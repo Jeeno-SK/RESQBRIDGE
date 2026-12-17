@@ -15,3 +15,15 @@ Hospital access requires an active organization membership, authorized hospital 
 M14 owns issuance and revocation. Require an authorized organization administrator, validate active coordinator membership and matching hospital organization, and commit the grant change and redacted M02 audit through owner services in one transaction. Serialize concurrent changes and allow one active hospital/membership pair. Revoke once without deleting history. Hospital-side operations check current membership, coordinator role, same organization and exact active grant, then deny when any condition fails.
 
 M14 allows an active authorized organization administrator to provision a synthetic hospital in the server-resolved organization without a pre-existing facility grant. API-089 issues and API-090 revokes audited grants. Issue requires an active coordinator membership in the same organization and rejects a duplicate active pair. Revoke checks that the grant belongs to the path hospital and returns existing revocation without another mutation on authorized replay.
+
+API-008 requires an active identity with an explicit platform grant. The creator
+becomes the initial administrator in the same transaction. The grant conveys
+creation authority only. Authorized operators audit issuance and cannot grant
+themselves access. API-011 and API-012 preserve the last active organization
+administrator. API-012 requires an exclusive scoped account. Manage shared
+accounts through their scoped memberships.
+
+The restricted identity provisioning command uses an authenticated, explicitly
+authorized operator. It records first enrollment only after verification.
+API-010 requires an existing non-revoked association in the selected organization.
+The PostgreSQL runtime role cannot write operator provenance.

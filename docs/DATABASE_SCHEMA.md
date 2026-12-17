@@ -81,3 +81,8 @@ Review the [Django custom user migration constraint](https://docs.djangoproject.
 [REST projection mappings](api/OPERATIONS.md) reference the existing schema proposal. Receipt recovery and relationship changes remain pending in [security decisions](security/DECISIONS.md).
 
 E48 hospital_access_grants is owner-approved and owned by M14.
+
+M01 applies [SC-13](database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance).
+The protected provisioning tables retain operator attribution. Apply identity's
+custom account in its first migration. Apply database sessions before identity
+runtime privilege restrictions.

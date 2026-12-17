@@ -2,7 +2,7 @@
 
 **DRAFT — PENDING ARCHITECTURE APPROVAL**
 
-Enforce TLS at ingress, secure HttpOnly session cookies with SameSite=Lax, explicit allowed hosts and same-origin CSRF checks for unsafe requests including login. Use Django password hashing and rotate sessions at login or privilege change. Revoke sessions on account disable and recheck membership on every protected operation. Proposed idle timeout 30 minutes and absolute lifetime 8 hours await approval. Privileged reauthentication policy remains D04.
+Enforce TLS at ingress, secure HttpOnly session cookies with SameSite=Lax, explicit allowed hosts and same-origin CSRF checks for unsafe requests including login. Use Django password hashing and rotate sessions at login or privilege change. Revoke sessions on account disable and recheck membership on every protected operation. Enforce a 30-minute idle timeout and an 8-hour absolute lifetime on the server. Privileged reauthentication policy remains D04.
 
 Validate fields, types, enums and scoped keys server-side. Apply proposed 1 MiB decoded synthetic attachment cap, allow PNG and JPEG only after type and signature agreement, re-encode and strip metadata, store privately, quarantine failed checks and serve only through authorized access. Limit request bodies at ingress and app. Propose per route, actor and source budgets with 429 and Retry-After. Avoid exposing whether accounts or receipt records exist.
 

@@ -87,3 +87,16 @@ The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 
 ## M00 complete
 
 All ten M00 acceptance cases and the mandatory D09 and runtime D10 gates passed. The acceptance rerun verified structured validation errors and durable outbox visibility after commit. Hosted GitHub Actions passed on the clean tree, failed at Ruff for the isolated unused import, and passed again after removal. See the [acceptance report](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.
+
+
+## M01 local acceptance passed
+
+The owner approved the [D04 M01 amendment](security/DECISIONS.md#d04-m01-amendment).
+Local develop advanced to the fetched M00 baseline 6271ff0. The M01 branch starts
+at that revision. The preserved M00 integration branch has the same tree.
+The owner approved the remaining provisioning and provenance decisions. See the
+[M01 acceptance report](deployment/M01_ACCEPTANCE.md) for implementation evidence.
+
+M01 models, migrations, operator workflows, HTTP endpoints and browser
+integration are implemented on `m01/identity-access`. PostgreSQL, browser and M00 runtime acceptance passed. GitHub CI and
+integration into develop remain the release gates.

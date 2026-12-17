@@ -19,3 +19,9 @@ The [module registry](MODULE_REGISTRY.md), [schema catalog](database/schema-cata
 [D09 and runtime D10](deployment/COMPATIBILITY.md) require M00 acceptance evidence. Later-module checks run during their authorized phases. Tests are NOT EXECUTED. Record material changes in the relevant decision register with linked requirements, contracts and tests. Obtain explicit owner authorization and repeat targeted validation before including changes in the baseline. Git execution and each implementation phase require separate authorization.
 
 SC-12 approves synthetic hospital provisioning by organization administrators, audited M14 grant issuance and revocation, and separate read and acknowledgement predicates. The owner approved the corrected manifest.
+
+
+The owner approved the [D04 M01 amendment](security/DECISIONS.md#d04-m01-amendment)
+covering session limits and organization provisioning. The owner also approved [SC-13](database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance)
+for verified enrollment and local grant provenance. The v1.0.0 manifest records
+the original approved snapshot.

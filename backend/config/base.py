@@ -1,10 +1,22 @@
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
-INSTALLED_APPS = ["common.outbox"]
+INSTALLED_APPS = [
+    "common.outbox",
+    "apps.identity",
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "django.contrib.sessions",
+]
+AUTH_USER_MODEL = "identity.User"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
 MIDDLEWARE = [
     "common.errors.RequestContext",
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
 ]
 DEBUG = False
 USE_TZ = True
@@ -30,5 +42,6 @@ LOGGING = {
             "propagate": False,
         },
         "django.request": {"handlers": ["discard"], "propagate": False},
+        "django.security.csrf": {"handlers": ["discard"], "propagate": False},
     },
 }

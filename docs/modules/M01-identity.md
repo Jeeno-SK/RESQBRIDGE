@@ -119,3 +119,17 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 
 Baseline [REST operations](../api/OPERATIONS.md) API-003, API-004, API-005, API-006, API-007, API-008, API-009, API-010, API-011, API-012 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).
+
+
+## Approved M01 amendment
+
+Apply the [D04 M01 amendment](../security/DECISIONS.md#d04-m01-amendment).
+Enforce both approved session limits on the server. Require an explicit platform
+administrator grant for organization creation and atomically provision the
+organization and initial administrator membership. Other access remains scoped.
+API-008's current organization-admin rule is superseded by this amendment.
+
+An authorized operator provisions a first pending membership after verifying
+the association. API-010 accepts accounts already associated with its organization.
+M01 owns protected provisioning provenance and M02 retains centralized audit.
+See the [operator runbook](../deployment/M01_RUNBOOK.md).
