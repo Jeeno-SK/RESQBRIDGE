@@ -1,6 +1,6 @@
 # M01 — Identity and Access Management
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved under the architecture baseline and the D04 M01 amendment.**
 
 ## 1. Module identifier and name
 
@@ -30,7 +30,7 @@ A valid login alone says nothing about object access.
 
 Do not assign unrestricted access merely because a user is authenticated.
 
-Detailed permission matrices remain pending security specification.
+The [permission matrix](../security/permission-matrix.json) defines operation-level authorization.
 
 ## 6. Actors and authorized users
 
@@ -102,7 +102,7 @@ Clear expired access and require fresh authentication before another protected o
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). See the [acceptance evidence](../deployment/M01_ACCEPTANCE.md).
 
 - **TC-M01-001** (FR-M01-001) — Sign in with valid and invalid fixtures then log out. **AC-M01-001** — Only the valid login creates access and logout removes it.
 - **TC-M01-002** (FR-M01-002) — Expire a session before a protected read. **AC-M01-002** — The read exposes no protected data.
@@ -112,11 +112,11 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 - **TC-M01-006** (FR-M01-006) — Submit a session write without valid CSRF proof. **AC-M01-006** — The server rejects it before persistence.
 - **TC-M01-007** (FR-M01-007) — Expire a session during a form submission. **AC-M01-007** — The client requests renewed access without reporting success.
 
-## 20. Completion checklist and unresolved decisions
+## 20. Completion checklist
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D04, D06.
-- [ ] Verify prerequisites, owner access and Session workflow against approved contracts.
-- [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
+- [x] Approve the service boundary and relevant D04 and D06 decisions.
+- [x] Verify prerequisites, owner access and the session workflow against the approved contracts.
+- [x] Run mapped acceptance and regression checks and record the evidence.
 
 Baseline [REST operations](../api/OPERATIONS.md) API-003, API-004, API-005, API-006, API-007, API-008, API-009, API-010, API-011, API-012 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).
 
