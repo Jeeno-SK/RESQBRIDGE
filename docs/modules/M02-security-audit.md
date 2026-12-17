@@ -115,8 +115,8 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). See the
 
 ## 20. Completion checklist
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D04, D06.
-- [ ] Verify prerequisites, owner access and AuditHistory workflow against approved contracts.
-- [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
+- [x] Approve the service boundary and relevant D04 and D06 decisions.
+- [x] Verify prerequisites, scoped owner access and history against approved contracts.
+- [x] Pass the mapped acceptance and regression checks and verify post-merge CI.
 
 Baseline [REST operations](../api/OPERATIONS.md) API-013, API-014 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).
