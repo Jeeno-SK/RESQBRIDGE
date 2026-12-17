@@ -100,3 +100,15 @@ The owner approved the remaining provisioning and provenance decisions. See the
 M01 models, migrations, operator workflows, HTTP endpoints and browser
 integration are implemented on `m01/identity-access`. PostgreSQL, browser and M00 runtime acceptance passed. Hosted backend and frontend CI passed on the implementation.
 Integration and its checks are tracked in [PR #2](https://github.com/Jeeno-SK/RESQBRIDGE/pull/2).
+
+## M02 local acceptance passed
+
+The M02 feature branch starts at develop commit `da91a0d`. M00 and M01
+acceptance records are present, M01 post-merge CI passed on that commit, and
+Docker Desktop reported engine 29.8.1. The approved architecture baseline
+governs the M02 module, API-013/API-014 and E05/E06 despite historical draft
+labels.
+
+The owner approved the D04 M02 amendment and shared counter support. All M02
+local acceptance and M00/M01 regressions passed. Hosted CI, integration and
+post-merge verification remain open. See the [acceptance report](deployment/M02_ACCEPTANCE.md).

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AuditHistory } from "../security-audit/AuditHistory";
 import { IdentityError, readAll, requestIdentity } from "./api";
 import type { API005Result, API007Result, API009Result } from "./contract.generated";
 
@@ -121,6 +122,11 @@ export function Session({ language }: { language: keyof typeof messages }) {
               await requestIdentity("API-006", { method: "DELETE" });
               clear();
             })}>{text.signOut}</button>
+            {!!session.audit_organizations?.length && (
+              <AuditHistory key={session.user_id + session.audit_organizations.join(",")}
+                organizations={session.audit_organizations} language={language}
+                onExpired={() => { clear(); setError("expired"); }} />
+            )}
             {session.can_create_organization && (
               <form onSubmit={(event) => submit(event, async (fields) => {
                 const result = await requestIdentity<Organization>("API-008", {

@@ -1,8 +1,11 @@
+from apps.security_audit.policy import load_policy
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 INSTALLED_APPS = [
     "common.outbox",
     "apps.identity",
+    "apps.security_audit",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -17,6 +20,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.security_audit.middleware.RequestProtection",
 ]
 DEBUG = False
 USE_TZ = True
@@ -42,6 +46,14 @@ LOGGING = {
             "propagate": False,
         },
         "django.request": {"handlers": ["discard"], "propagate": False},
+        "resqbridge.security": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "django.security": {"handlers": ["discard"], "propagate": False},
         "django.security.csrf": {"handlers": ["discard"], "propagate": False},
     },
 }
+
+REQUEST_PROTECTION = load_policy({})

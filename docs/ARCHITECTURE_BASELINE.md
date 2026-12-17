@@ -25,3 +25,7 @@ The owner approved the [D04 M01 amendment](security/DECISIONS.md#d04-m01-amendme
 covering session limits and organization provisioning. The owner also approved [SC-13](database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance)
 for verified enrollment and local grant provenance. The v1.0.0 manifest records
 the original approved snapshot.
+
+The owner approved the [D04 M02 amendment](security/DECISIONS.md#d04-m02-amendment)
+and [SC-14](database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters)
+for transactional identity audit and shared request protection.

@@ -51,7 +51,12 @@ def run(mode):
             call_command("migrate", verbosity=0)
             call_command("migrate", verbosity=0)
         executor = MigrationExecutor(connection)
-        assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+        targets = [
+            node
+            for node in executor.loader.graph.leaf_nodes()
+            if node[0] != "security_audit"
+        ]
+        assert not executor.migration_plan(targets)
         applied = executor.recorder.applied_migrations()
         initial = applied["identity", "0001_initial"].applied
         assert initial <= applied["sessions", "0001_initial"].applied

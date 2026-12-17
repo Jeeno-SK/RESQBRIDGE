@@ -22,7 +22,7 @@ def authenticate_session(request, login_name, password):
     return user
 
 
-def current_user(request):
+def current_user(request, *, refresh=True):
     user = request.user
     issued = request.session.get("issued")
     seen = request.session.get("seen")
@@ -36,11 +36,12 @@ def current_user(request):
         or now - seen >= IDLE_SECONDS
         or now - issued >= ABSOLUTE_SECONDS
     ):
-        if request.session.session_key:
+        if refresh and request.session.session_key:
             logout(request)
         return None
-    request.session["seen"] = now
-    request.session.set_expiry(min(IDLE_SECONDS, ABSOLUTE_SECONDS - (now - issued)))
+    if refresh:
+        request.session["seen"] = now
+        request.session.set_expiry(min(IDLE_SECONDS, ABSOLUTE_SECONDS - (now - issued)))
     return user
 
 

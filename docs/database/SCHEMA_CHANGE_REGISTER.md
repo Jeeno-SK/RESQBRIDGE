@@ -50,3 +50,12 @@ paired revocation fields and at most one active grant per recipient.
 `identity_enrollments` records one protected membership link, verifying operator,
 verification timestamp and evidence UUID. Both use protected foreign keys.
 The runtime database role has no write access. Centralized audit remains M02.
+
+## SC-14 M02 shared request counters
+
+Owner approved. M02 owns a separate ephemeral `security_rate_counters` table.
+A single digest key identifies each route and budget dimension. The table holds
+the window end and count, with an index for expiry maintenance. Atomic upserts
+share budgets across API workers. Counters contain no raw source or subject
+identifiers. Only the migration role removes expired counters. E05 and E06
+retain their approved fields and deny runtime modification and deletion.

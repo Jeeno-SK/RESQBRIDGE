@@ -5,7 +5,7 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if (number >= 3 && number <= 12) operations[operation.operationId] = path;
+    if (number >= 3 && number <= 14) operations[operation.operationId] = path;
   }
 }
 

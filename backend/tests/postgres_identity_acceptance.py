@@ -146,8 +146,10 @@ def run():
             == 1
         )
     finally:
+        from apps.security_audit.models import AuditEvent
         from common.outbox.models import OutboxEvent
 
+        AuditEvent.objects.filter(org=org).delete()
         OutboxEvent.objects.filter(
             event_type="AccountDeactivated", aggregate_id__in=[u.pk for u in users]
         ).delete()

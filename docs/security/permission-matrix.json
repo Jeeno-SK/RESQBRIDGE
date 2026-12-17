@@ -254,7 +254,8 @@
         "environment",
         "objectPredicate",
         "activeMembership",
-        "sameOrganization"
+        "sameOrganization",
+        "serverSelectedScope"
       ]
     },
     {
@@ -269,7 +270,8 @@
         "environment",
         "objectPredicate",
         "activeMembership",
-        "sameOrganization"
+        "sameOrganization",
+        "serverSelectedScope"
       ]
     },
     {

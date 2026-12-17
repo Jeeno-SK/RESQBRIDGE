@@ -27,3 +27,8 @@ The restricted identity provisioning command uses an authenticated, explicitly
 authorized operator. It records first enrollment only after verification.
 API-010 requires an existing non-revoked association in the selected organization.
 The PostgreSQL runtime role cannot write operator provenance.
+
+API-013 and API-014 require a live auditor membership in the selected active
+organization. Use `X-Organization-ID` when several auditor scopes exist.
+Platform-wide events are outside tenant auditor scope. Runtime access may
+append evidence and may read it through the scoped services.
