@@ -58,6 +58,18 @@ The stock Compose proxy uses its observed peer budget unless ingress trust is
 explicitly configured. Production evidence retention and lifecycle changes
 remain outside the synthetic prototype acceptance.
 
+## Hosted integration
+
+Implementation commit `a9c9ae2ecde4627ae452100ecae64f6ed41d8118` passed the
+[feature push](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50023322036)
+and [PR checks](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50023390762).
+[PR #3](https://github.com/Jeeno-SK/RESQBRIDGE/pull/3) merged the reviewed tree
+into develop at `4f114d08f1653c505f4d85ef165feb5c53fd64a9`.
+The [post-merge backend and frontend CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50023701763)
+passed on that exact revision. Git verified the merged tree matched the
+reviewed feature tree. Hosted CI emitted inherited GitHub Action runtime
+deprecation warnings and both jobs succeeded.
+
 ## Change inventory
 
 ### Modified
