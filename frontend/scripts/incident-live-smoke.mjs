@@ -97,6 +97,53 @@ for (const engine of [chromium, firefox]) {
     });
     assert.equal(closed.status, 409);
     assert.equal(closed.body.code, "assignment_check_unavailable");
+    if (process.env.RESQ_VERIFY_M12 === "1") {
+      const dashboard = page.getByRole("region", { name: "Dispatcher command center" });
+      const search = dashboard.getByLabel("Incident ID", { exact: true });
+      const apply = dashboard.getByRole("button", { name: "Apply", exact: true });
+      await search.fill(randomUUID());
+      await apply.click();
+      await expect(dashboard.getByText("No matching incidents.")).toBeVisible();
+      await page.route("**/api/v1/dispatch/queue/**", (route) => route.abort(), { times: 1 });
+      await dashboard.getByRole("button", { name: "Refresh", exact: true }).click();
+      await expect(dashboard.getByRole("alert")).toHaveText("The request failed. Check the connection and retry.");
+      await search.fill(incidentId);
+      await apply.click();
+      await dashboard.getByRole("navigation", { name: "Incident queue" }).getByRole("button", { name: new RegExp(incidentId) }).click();
+      await expect(dashboard.getByRole("heading", { name: "Unified Incident Record" })).toBeVisible();
+      await expect(dashboard.getByText("Synthetic road B", { exact: true })).toBeVisible();
+      await expect(dashboard.getByRole("checkbox", { name: /Reviewed/ })).toBeChecked();
+      await dashboard.getByRole("checkbox", { name: /Reviewed/ }).uncheck();
+      await expect(dashboard.locator(".dispatch-marker")).toHaveCount(2);
+      await dashboard.getByLabel("Decision", { exact: true }).fill("Compare synthetic routes");
+      await dashboard.getByLabel("Rationale", { exact: true }).fill("Preserve both reported observations.");
+      let attemptedOperation;
+      await page.route("**/decisions/", async (route) => {
+        attemptedOperation = route.request().postDataJSON().operation_id;
+        await route.fulfill({ status: 503, json: { code: "synthetic_unavailable" } });
+      }, { times: 1 });
+      await dashboard.getByRole("button", { name: "Record simulated decision" }).click();
+      await expect(dashboard.getByRole("alert")).toHaveText("The request failed. Check the connection and retry.");
+      await expect(dashboard.getByText("No decisions recorded.")).toBeVisible();
+      const saved = page.waitForResponse((response) => response.url().endsWith("/decisions/") && response.request().method() === "POST", { timeout: 5000 });
+      await dashboard.getByRole("button", { name: "Record simulated decision" }).click();
+      const response = await saved.catch((error) => { throw new Error(`Decision request missing. Browser errors: ${errors.join(", ")}`, { cause: error }); });
+      assert.equal(response.status(), 201, JSON.stringify(await response.json()));
+      assert.equal(response.request().postDataJSON().operation_id, attemptedOperation);
+      await expect(dashboard.getByText(/Preserve both reported observations/)).toBeVisible();
+      await page.reload();
+      await expect(dashboard.getByRole("checkbox", { name: /Reviewed/ })).toBeChecked();
+      await expect(dashboard.getByText(/Preserve both reported observations/)).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(dashboard.getByRole("navigation", { name: "Incident queue" })).toBeVisible();
+      assert.ok(await dashboard.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
+      const timeline = await page.request.get(`/api/v1/incidents/${incidentId}/timeline/`);
+      const result = await timeline.json();
+      assert.equal(result.decisions[0].decision, "Compare synthetic routes");
+      assert.equal(result.decisions[0].simulated, true);
+      assert.ok(result.decisions[0].actor_id);
+      console.log("PASS M12", engine.name(), browser.version(), "queue, evidence layers, simulated decision, actor and reload");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS M07", engine.name(), browser.version(), "review, conflict, explicit link, unlink, reload and closure");
   } finally {

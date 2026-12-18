@@ -295,3 +295,7 @@ API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / A
 | FR-M02-007 | TC-M02-007, API-TC-013/014 and live auditor history checks |
 
 See the [M02 acceptance report](deployment/M02_ACCEPTANCE.md).
+
+The [M12 verification record](deployment/M12_ACCEPTANCE.md#traceability) maps
+TC-M12-001 through TC-M12-008, API-TC-054 through API-TC-057, and DB-TC-027
+to executable API, PostGIS and HTTPS browser checks.

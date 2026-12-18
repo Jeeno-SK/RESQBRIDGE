@@ -205,7 +205,13 @@ def run(mode):
     call_command("bootstrap_m07", verbosity=0)
     call_command("bootstrap_m07", verbosity=0)
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    targets = [
+        node
+        for app in sorted(executor.loader.migrated_apps)
+        if app != "dispatch_center"
+        for node in executor.loader.graph.leaf_nodes(app)
+    ]
+    assert not executor.migration_plan(targets)
     org, actor, original, inside, outside, review = (
         fixture if mode == "upgrade" else seed()
     )

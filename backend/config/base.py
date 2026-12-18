@@ -12,6 +12,7 @@ INSTALLED_APPS = [
     "apps.witness_reporting",
     "apps.location_resolution",
     "apps.incident_reconciliation",
+    "apps.dispatch_center",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",

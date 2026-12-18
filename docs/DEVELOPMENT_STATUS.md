@@ -146,3 +146,15 @@ protected history are implemented. The [acceptance record](deployment/M07_ACCEPT
 covers PostGIS clean and upgrade checks, repeated HTTPS verification and
 M00–M04 regressions. Closure requires the authorized M13 assignment check.
 Hosted verification and integration are tracked on the M07 pull request.
+
+## M12 dispatcher command center
+
+M12 starts from the M07 merge at `7a38167`. The approved M12 contract update
+makes API-054 an incident queue, reuses scoped M07 projections in API-055 and
+API-056, and makes new API-057 decisions conditional on the current incident
+ETag. M12 owns append-only decision records and emits
+`DispatchDecisionRecorded` in the same transaction as the audit evidence.
+See the [M12 verification record and demo](deployment/M12_ACCEPTANCE.md).
+The owner verified the live demonstration and approved M12 for acceptance
+and integration. [PR #8](https://github.com/Jeeno-SK/RESQBRIDGE/pull/8)
+records the merge revision and hosted checks.

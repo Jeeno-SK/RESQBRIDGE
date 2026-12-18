@@ -10397,7 +10397,7 @@
         "x-owner": "M12",
         "x-role": "dispatcher",
         "x-tables": [
-          "dispatch_decisions"
+          "incidents"
         ],
         "x-test": "API-TC-054",
         "security": [
@@ -10438,6 +10438,27 @@
                 "dismissed",
                 "cancelled"
               ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Case-insensitive incident ID search."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "default": "newest"
             }
           }
         ],
@@ -11041,6 +11062,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Current M07 incident ETag for new decisions. Identical operation replays return the original decision."
           }
         ],
         "responses": {
@@ -20376,24 +20406,24 @@
                   "type": "string",
                   "format": "date-time"
                 },
-                "decision": {
+                "version": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "state": {
                   "type": [
                     "string",
                     "null"
                   ]
-                },
-                "rationale": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
                 }
               },
               "required": [
-                "id"
+                "id",
+                "created_at",
+                "version",
+                "state"
               ]
             }
           },
@@ -20402,113 +20432,76 @@
               "string",
               "null"
             ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "counts"
         ]
       },
       "API-055Result": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "items": {
+          "history": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "state": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "version": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
-                }
-              },
-              "required": [
-                "id"
-              ]
+              "$ref": "#/components/schemas/IncidentHistoryEvent"
             }
           },
-          "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/API-057Result"
+            }
           }
         },
         "required": [
-          "items",
-          "next_cursor"
+          "history",
+          "decisions"
         ]
       },
       "API-056Result": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "items": {
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/API-022Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_links": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "state": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "version": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
-                }
-              },
-              "required": [
-                "id"
-              ]
+              "$ref": "#/components/schemas/IncidentReportLink"
             }
           },
-          "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "reconciliation_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentMatchCandidate"
+            }
           }
         },
         "required": [
-          "items",
-          "next_cursor"
+          "resolution",
+          "report_links",
+          "reconciliation_history"
         ]
       },
       "API-057Request": {
@@ -20562,10 +20555,19 @@
           },
           "simulated": {
             "const": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "decision",
+          "rationale",
+          "simulated",
+          "actor_id"
         ]
       },
       "API-058Request": {
