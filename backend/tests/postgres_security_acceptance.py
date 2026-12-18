@@ -61,6 +61,7 @@ def migrate(mode):
             "location_resolution",
             "incident_reconciliation",
             "dispatch_center",
+            "communications",
         }
         for node in executor.loader.graph.leaf_nodes(app)
     ]
@@ -74,7 +75,9 @@ def migrate(mode):
         assert outbox.payload == {"membership_id": str(membership.pk)}
         # Delete through the M02 schema graph while M03 tables are absent.
         historical = executor.loader.project_state(targets).apps
-        outbox.delete()
+        historical.get_model("outbox", "OutboxEvent").objects.filter(
+            pk=outbox.pk
+        ).delete()
         historical.get_model("identity", "Membership").objects.filter(
             pk=membership.pk
         ).delete()

@@ -61,6 +61,7 @@ def run(mode):
                 "location_resolution",
                 "incident_reconciliation",
                 "dispatch_center",
+                "communications",
             }
             for node in executor.loader.graph.leaf_nodes(app)
         ]
@@ -91,7 +92,12 @@ def run(mode):
             ).exists()
     finally:
         if row:
-            row.delete()
+            cleanup = MigrationExecutor(connection)
+            outbox_targets = cleanup.loader.graph.leaf_nodes("outbox")
+            outbox_apps = cleanup.loader.project_state(outbox_targets).apps
+            outbox_apps.get_model("outbox", "OutboxEvent").objects.filter(
+                pk=row.pk
+            ).delete()
     print(f"PASS: {connection.vendor} {mode}, repeat migration and schema checks")
 
 

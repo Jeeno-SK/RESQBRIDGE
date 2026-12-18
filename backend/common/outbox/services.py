@@ -1,11 +1,13 @@
 from datetime import timedelta
 from uuid import UUID
 
+from django.conf import settings
 from django.db import connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
 from .models import ConsumerReceipt, OutboxEvent
+from .profiles import consumer_obligations
 
 
 def append_outbox(
@@ -35,6 +37,9 @@ def append_outbox(
         aggregate_id=aggregate_id,
         correlation_id=UUID(str(correlation_id)),
         payload=payload,
+        required_consumers=consumer_obligations(
+            event_type, schema_version, settings.OUTBOX_RELEASE_PROFILE
+        ),
         scope_org=scope_org,
     )
 
@@ -79,7 +84,10 @@ def apply_consumer(event_id, version, consumer, effect):
 
     event = _locked_lease(event_id, version)
     contract = event_contract(event.event_type, event.schema_version)
-    if consumer not in contract["authorizedConsumers"]:
+    if (
+        consumer not in event.required_consumers
+        or consumer not in contract["authorizedConsumers"]
+    ):
         raise PermissionError("Consumer is not authorized for this event.")
     if ConsumerReceipt.objects.filter(event=event, consumer=consumer).exists():
         return False
@@ -94,9 +102,11 @@ def finish(event_id, version):
     from .catalog import event_contract
 
     event = _locked_lease(event_id, version)
-    required = set(
+    required = set(event.required_consumers)
+    if not required <= set(
         event_contract(event.event_type, event.schema_version)["authorizedConsumers"]
-    )
+    ):
+        raise ValueError("Invalid stored consumer obligations.")
     recorded = set(event.consumerreceipt_set.values_list("consumer", flat=True))
     if not required <= recorded:
         raise RuntimeError("Required consumer effects are incomplete.")

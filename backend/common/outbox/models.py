@@ -18,6 +18,7 @@ class OutboxEvent(models.Model):
     scope_org = models.UUIDField(null=True)
     correlation_id = models.UUIDField()
     payload = models.JSONField()
+    required_consumers = models.JSONField(default=list, editable=False)
     attempts = models.PositiveIntegerField(default=0)
     next_at = models.DateTimeField(null=True)
     lease_until = models.DateTimeField(null=True)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { AuditHistory } from "../security-audit/AuditHistory";
+import { Communications } from "../communications/Communications";
 import { DispatchCenter } from "../dispatch-center/DispatchCenter";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
 import { clearLocationReview, LocationReview } from "../location-resolution/LocationReview";
@@ -131,6 +132,7 @@ export function Session({ language }: { language: keyof typeof messages }) {
                 organizations={session.audit_organizations} language={language}
                 onExpired={() => { clear(); setError("expired"); }} />
             )}
+            <Communications key={`communications:${session.user_id}`} />
             <p><a href="#dispatch-center">Dispatcher command center</a></p>
             <LocationReview key={session.user_id} userId={session.user_id} language={language} />
             <DispatchCenter key={`dispatch:${session.user_id}`} organization={session.organization_id ?? ""} language={language} />

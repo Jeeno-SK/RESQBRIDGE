@@ -51,3 +51,9 @@ references. The PostgreSQL runtime role can select and insert decisions and
 has no update, delete or truncate privilege. The decision, audit record and
 outbox event commit atomically under the M07 organization and incident locks.
 This implements the M12 decision portion of SC-06.
+
+M16 resolves each approved M12 decision reference to a same-incident,
+same-organization `DispatchDecisionRecorded` event and deduplicates by that
+event and recipient membership. M00 outbox migration 0003 backfills M15
+obligations for legacy delivery events and protects the effective consumer
+snapshot from PostgreSQL updates.

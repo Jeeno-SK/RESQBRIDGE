@@ -1,0 +1,6 @@
+.communications { margin-block: 1rem; padding: .75rem; border: 1px solid #bfcfd9; border-radius: .55rem; }
+.communications fieldset { min-width: 0; }
+.communications form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block: .6rem; }
+.communications label { display: grid; flex: 1 1 12rem; gap: .25rem; min-width: 0; }
+.communications :is(input, select) { width: 100%; box-sizing: border-box; }
+.communication-state { text-transform: capitalize; }

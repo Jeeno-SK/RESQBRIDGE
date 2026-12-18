@@ -100,9 +100,9 @@ sandbox="resq_test_restore_$$"
 dump=$(mktemp)
 seed=$(psql -X -Atq -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
 INSERT INTO outbox_events
-(id, created_at, event_type, schema_version, aggregate_type, aggregate_id, correlation_id, payload, attempts, state, version)
+(id, created_at, event_type, schema_version, aggregate_type, aggregate_id, correlation_id, payload, required_consumers, attempts, state, version)
 VALUES (gen_random_uuid(), now(), 'SyntheticBackupFixture', 1, 'fixture', gen_random_uuid(),
-        gen_random_uuid(), '{}', 0, 'pending', 1) RETURNING id")
+        gen_random_uuid(), '{}', '[]', 0, 'pending', 1) RETURNING id")
 cleanup() {
     dropdb --if-exists -U "$POSTGRES_USER" "$sandbox" >/dev/null 2>&1 || true
     psql -X -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c       "DELETE FROM outbox_events WHERE id = '$seed'" >/dev/null
@@ -111,8 +111,11 @@ cleanup() {
 trap cleanup EXIT
 pg_dump -Fc -U "$POSTGRES_USER" --no-acl --no-owner     -t outbox_events -t consumer_receipts -f "$dump" "$POSTGRES_DB"
 createdb -T template0 -U "$POSTGRES_USER" "$sandbox"
+psql -X -Atq -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+    -c "SELECT pg_get_functiondef('public.outbox_lock_consumer_obligations()'::regprocedure)" \
+    | psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$sandbox"
 pg_restore -e -U "$POSTGRES_USER" -d "$sandbox" "$dump"
-query="SELECT count(*), md5(coalesce(string_agg(id::text || payload::text, ',' ORDER BY id), '')) FROM outbox_events"
+query="SELECT count(*), md5(coalesce(string_agg(id::text || payload::text || required_consumers::text, ',' ORDER BY id), '')) FROM outbox_events"
 source=$(psql -X -Atq -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$query")
 clone=$(psql -X -Atq -U "$POSTGRES_USER" -d "$sandbox" -c "$query")
 [ "$source" = "$clone" ]

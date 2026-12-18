@@ -13,6 +13,7 @@ INSTALLED_APPS = [
     "apps.location_resolution",
     "apps.incident_reconciliation",
     "apps.dispatch_center",
+    "apps.communications",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -70,3 +71,6 @@ REQUEST_PROTECTION = load_policy({})
 
 RECEIPT_HOURS = 24
 INCIDENT_MATCH_LIMITS = match_limits({})
+
+# Preserve catalog obligations unless the deployment explicitly opts into MVP.
+OUTBOX_RELEASE_PROFILE = "full"

@@ -91,3 +91,58 @@ def test_failed_effect_rolls_back_then_replay_preserves_identity():
     claimed = claim_next()
     assert apply_consumer(event.id, claimed.version, "M15", lambda _: None)
     assert not apply_consumer(event.id, claimed.version, "M15", lambda _: None)
+
+
+def test_profile_transitions_keep_event_obligations(settings):
+    from common.outbox.dispatcher import dispatch_one
+
+    full = create()
+    settings.OUTBOX_RELEASE_PROFILE = "mvp"
+    deferred = create()
+    assert full.required_consumers == ["M15"]
+    assert deferred.required_consumers == []
+
+    assert dispatch_one({})
+    full.refresh_from_db()
+    assert full.state == "retry"
+    assert not ConsumerReceipt.objects.exists()
+
+    settings.OUTBOX_RELEASE_PROFILE = "full"
+    delivered = []
+    with pytest.raises(ValueError, match="Missing enabled"):
+        dispatch_one({})
+    with pytest.raises(ValueError, match="Invalid outbox consumer"):
+        dispatch_one({"M15": delivered.append, "other": delivered.append})
+    settings.OUTBOX_RELEASE_PROFILE = "unknown"
+    with pytest.raises(ValueError, match="Unsupported"):
+        dispatch_one({})
+    settings.OUTBOX_RELEASE_PROFILE = "full"
+    assert dispatch_one({"M15": delivered.append})
+    deferred.refresh_from_db()
+    assert deferred.state == "done"
+    assert delivered == []
+    assert not ConsumerReceipt.objects.exists()
+
+    OutboxEvent.objects.filter(pk=full.pk).update(next_at=None)
+    assert dispatch_one({"M15": delivered.append})
+    full.refresh_from_db()
+    assert full.state == "done"
+    assert [row.pk for row in delivered] == [full.pk]
+    assert ConsumerReceipt.objects.get().consumer == "M15"
+
+
+def test_mandatory_failure_exhausts_without_receipt():
+    from common.outbox.dispatcher import dispatch_one
+
+    def broken(_):
+        raise RuntimeError("fixture failure")
+
+    event = create()
+    for _ in range(5):
+        assert dispatch_one({"M15": broken})
+        OutboxEvent.objects.filter(pk=event.pk).update(next_at=None)
+    event.refresh_from_db()
+    assert event.state == "failed"
+    assert event.attempts == 5
+    assert event.completed_at is None
+    assert not ConsumerReceipt.objects.exists()
