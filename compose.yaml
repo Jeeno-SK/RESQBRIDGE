@@ -46,7 +46,7 @@ services:
       RESQ_DB_PURPOSE: migration
       RESQ_DB_USER: ${RESQ_DB_NAME}_migration
       RESQ_DB_PASSWORD: ${RESQ_MIGRATION_PASSWORD}
-    command: [".venv/bin/python", "manage.py", "bootstrap_m07"]
+    command: [".venv/bin/python", "manage.py", "bootstrap_m12"]
     depends_on:
       db:
         condition: service_healthy

@@ -153,7 +153,9 @@ def membership_summary(row):
     return result
 
 
-def page(request, queryset, identity, serialize):
+def page(request, queryset, identity, serialize, *, descending=False, extra=None):
+    comparison = "lt" if descending else "gt"
+    prefix = "-" if descending else ""
     try:
         limit = int(request.GET.get("limit", "25"))
         if not 1 <= limit <= 100:
@@ -171,12 +173,12 @@ def page(request, queryset, identity, serialize):
             if timestamp is None:
                 raise ValueError
             queryset = queryset.filter(
-                Q(created_at__gt=timestamp)
-                | Q(created_at=timestamp, pk__gt=UUID(identifier))
+                Q(**{f"created_at__{comparison}": timestamp})
+                | Q(created_at=timestamp, **{f"pk__{comparison}": UUID(identifier)})
             )
     except (ValueError, TypeError, signing.BadSignature) as error:
         raise Rejected(400, "invalid_pagination") from error
-    rows = list(queryset.order_by("created_at", "pk")[: limit + 1])
+    rows = list(queryset.order_by(f"{prefix}created_at", f"{prefix}pk")[: limit + 1])
     next_cursor = None
     if len(rows) > limit:
         rows.pop()
@@ -186,7 +188,11 @@ def page(request, queryset, identity, serialize):
             salt="identity-cursor",
         )
     return JsonResponse(
-        {"items": [serialize(row) for row in rows], "next_cursor": next_cursor}
+        {
+            "items": [serialize(row) for row in rows],
+            "next_cursor": next_cursor,
+            **(extra or {}),
+        }
     )
 
 

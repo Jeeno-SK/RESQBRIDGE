@@ -30,6 +30,10 @@ ROUTES = {
     "match_candidate",
     "incident_links",
     "incident_unlink",
+    "dispatch_queue",
+    "dispatch_timeline",
+    "dispatch_provenance",
+    "dispatch_decisions",
     "audit_events",
     "security_events",
 }

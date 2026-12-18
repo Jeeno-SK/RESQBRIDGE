@@ -5,7 +5,7 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 34)) operations[operation.operationId] = path;
+    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 34) || (number >= 54 && number <= 57)) operations[operation.operationId] = path;
   }
 }
 
@@ -19,6 +19,7 @@ function type(schema) {
   if (schema.type === "integer") return "number";
   if (schema.type === "array") return `Array<${type(schema.items)}>`;
   if (schema.type === "object") {
+    if (schema.additionalProperties && typeof schema.additionalProperties === "object") return `Record<string, ${type(schema.additionalProperties)}>`;
     return "{ " + Object.entries(schema.properties).map(([key, field]) =>
       `${key}${schema.required.includes(key) ? "" : "?"}: ${type(field)};`).join(" ") + " }";
   }

@@ -58,10 +58,12 @@ const transitions: Record<Transition, Transition[]> = {
   resolved: [], closed: [], dismissed: [], cancelled: [],
 };
 
-export function IncidentReview({ language }: { language: keyof typeof copy }) {
+export function IncidentReview({ language, initialId = "", initialScope = "", onIncidentLoaded }: {
+  language: keyof typeof copy; initialId?: string; initialScope?: string; onIncidentLoaded?: (incident: API029Result) => void;
+}) {
   const text = copy[language];
-  const [scope, setScope] = useState("");
-  const [id, setId] = useState("");
+  const [scope, setScope] = useState(initialScope);
+  const [id, setId] = useState(initialId);
   const [reportId, setReportId] = useState("");
   const [incident, setIncident] = useState<API029Result>();
   const [matches, setMatches] = useState<API030Result>({ items: [], next_cursor: null });
@@ -101,6 +103,7 @@ export function IncidentReview({ language }: { language: keyof typeof copy }) {
     setId(detail.id);
     setIncident(detail);
     setMatches(candidates);
+    onIncidentLoaded?.(detail);
   }
 
   const state = incident?.state as Transition | undefined;

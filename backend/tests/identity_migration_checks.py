@@ -60,6 +60,7 @@ def run(mode):
                 "witness_reporting",
                 "location_resolution",
                 "incident_reconciliation",
+                "dispatch_center",
             }
             for node in executor.loader.graph.leaf_nodes(app)
         ]

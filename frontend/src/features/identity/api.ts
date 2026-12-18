@@ -13,6 +13,7 @@ type Options = {
   scope?: string;
   version?: number;
   cursor?: string;
+  query?: URLSearchParams;
   signal?: AbortSignal;
   receiptProof?: string;
   replacementProof?: string;
@@ -34,7 +35,9 @@ export async function requestIdentity<Result>(operation: keyof typeof identityPa
     const csrf = await requestIdentity<{ csrf_token: string }>("API-003", { signal });
     headers.set("X-CSRFToken", csrf.csrf_token);
   }
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  const params = new URLSearchParams(options.query);
+  if (cursor) params.set("cursor", cursor);
+  const query = params.size ? `?${params.toString()}` : "";
   const response = await fetch(path + query, {
     method, headers, credentials: "same-origin", cache: "no-store", signal,
     body: body && JSON.stringify(body),

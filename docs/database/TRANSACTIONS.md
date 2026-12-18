@@ -44,3 +44,10 @@ organization, creator's active administrator membership and outbox row together.
 Membership and global account writes serialize against their organization.
 Account locks serialize against provisioning in other organizations and platform
 grant issuance or revocation.
+
+M12 implements E27 with a unique organization and operation UUID, scoped
+incident/organization history indexing, and protected incident and actor
+references. The PostgreSQL runtime role can select and insert decisions and
+has no update, delete or truncate privilege. The decision, audit record and
+outbox event commit atomically under the M07 organization and incident locks.
+This implements the M12 decision portion of SC-06.

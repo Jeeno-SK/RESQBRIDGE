@@ -42,3 +42,14 @@ it("refuses to send receipt proof over HTTP", async () => {
   })).rejects.toMatchObject({ status: 400 });
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it("keeps dispatcher search filters on subsequent queue pages", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json({ items: [], next_cursor: null, counts: {} }));
+  vi.stubGlobal("fetch", fetch);
+  const query = new URLSearchParams({ q: "abc", state: "under_review", sort: "oldest" });
+  await requestIdentity("API-054", { query, cursor: "opaque+cursor", scope: "organization" });
+  const [url, options] = fetch.mock.calls[0];
+  expect(url).toBe("/api/v1/dispatch/queue/?q=abc&state=under_review&sort=oldest&cursor=opaque%2Bcursor");
+  expect(options.headers.get("X-Organization-ID")).toBe("organization");
+  expect(query.has("cursor")).toBe(false);
+});

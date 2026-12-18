@@ -30,6 +30,10 @@ SCOPED_ROLES = {
     "match_candidate": "dispatcher",
     "incident_links": "dispatcher",
     "incident_unlink": "dispatcher",
+    "dispatch_queue": "dispatcher",
+    "dispatch_timeline": "dispatcher",
+    "dispatch_provenance": "dispatcher",
+    "dispatch_decisions": "dispatcher",
 }
 
 
