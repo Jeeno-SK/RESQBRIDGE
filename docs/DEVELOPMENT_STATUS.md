@@ -197,3 +197,16 @@ updates to the existing Vitest and pytest test runners. The updated npm
 lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
+
+## M08 scene hazard intelligence development release
+
+M08 starts from accepted `develop` at `93189c7`. The owner approved the
+`m08` release profile and an additive API-035/036/037 reference projection
+with the API-036 incident filter. M08 owns attributed hazard observations,
+human review and append-only corrections. M03 retains raw witness evidence
+and M07 retains incident and report-link ownership. Mock communications
+retain the accepted MVP obligations. Optional M06 integration is deferred.
+
+See the [M08 acceptance record](deployment/M08_ACCEPTANCE.md) and the
+[HTTPS demo instructions](../README.md#m08-scene-hazard-development-demo).
+Owner acceptance is pending.

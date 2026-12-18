@@ -87,6 +87,26 @@ docker @demo up -d --build --wait web communications
 Use `docker @demo stop communications web api db` to stop the demo while
 retaining its database and attachment volumes.
 
+### M08 scene hazard development demo
+
+Use the HTTPS setup above with a separate Compose project, synthetic test
+credentials, unused subnets, and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m08` before building and starting the stack. Compose
+builds the M08 frontend and adds the hazard table after the M13 bootstrap.
+
+1. Sign in as a synthetic dispatcher. Create an incident under **Incident
+   reconciliation**, then select it in the **Dispatcher command center**.
+2. In **Scene hazards**, record two conflicting synthetic observations with
+   their own evidence sources and observation times. Use a linked witness
+   report when the observation refers to one.
+3. Mark one observation reviewed and the other disputed. Add a correction
+   to one observation, then reload the incident to see the original and its
+   linked correction. Manual review works without AI.
+
+Run `node frontend/scripts/hazard-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M08_DISPATCHER`, `RESQ_M08_REPORTER` and `RESQ_M08_PASSWORD` set for
+the isolated HTTPS stack. See the [M08 acceptance record](docs/deployment/M08_ACCEPTANCE.md).
+
 ## Verification
 
 From `backend/`:

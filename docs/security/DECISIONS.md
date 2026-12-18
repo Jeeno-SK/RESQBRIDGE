@@ -108,3 +108,15 @@ Resolved incidents cannot close until an authorized assignment check confirms
 no open assignments. M13 owns that integration. M07 does not infer assignment
 state from missing modules. Original M03 reports and M04 location evidence
 remain with their owners.
+
+## Approved M08 authorization and provenance
+
+API-035 through API-037 require an active dispatcher membership in the
+selected organization. The API-036 incident filter and all hazard references
+are scoped to that organization. A referenced witness report requires an
+active M07 link to the incident at capture time. Later unlinking preserves
+historical attribution. A correction references an observation in the same
+incident and creates a new reported observation. Human review changes only
+the review state and attribution with an ETag precondition. Audit and outbox
+records commit with the hazard write and carry identifiers. M06 integration
+remains deferred.
