@@ -1,5 +1,5 @@
 // Generated from contracts/openapi.yaml
-export const identityPaths = {"API-003":"/api/v1/auth/csrf/","API-004":"/api/v1/auth/session/","API-005":"/api/v1/auth/session/","API-006":"/api/v1/auth/session/","API-007":"/api/v1/organizations/","API-008":"/api/v1/organizations/","API-009":"/api/v1/memberships/","API-010":"/api/v1/memberships/","API-011":"/api/v1/memberships/{id}/","API-012":"/api/v1/accounts/{id}/","API-013":"/api/v1/audit-events/","API-014":"/api/v1/security-events/","API-015":"/api/v1/reports/","API-016":"/api/v1/reports/{id}/receipt/access/","API-017":"/api/v1/reports/{id}/receipt/rotate/","API-018":"/api/v1/reports/{id}/addenda/","API-019":"/api/v1/reports/{id}/attachments/"} as const;
+export const identityPaths = {"API-003":"/api/v1/auth/csrf/","API-004":"/api/v1/auth/session/","API-005":"/api/v1/auth/session/","API-006":"/api/v1/auth/session/","API-007":"/api/v1/organizations/","API-008":"/api/v1/organizations/","API-009":"/api/v1/memberships/","API-010":"/api/v1/memberships/","API-011":"/api/v1/memberships/{id}/","API-012":"/api/v1/accounts/{id}/","API-013":"/api/v1/audit-events/","API-014":"/api/v1/security-events/","API-015":"/api/v1/reports/","API-016":"/api/v1/reports/{id}/receipt/access/","API-017":"/api/v1/reports/{id}/receipt/rotate/","API-018":"/api/v1/reports/{id}/addenda/","API-019":"/api/v1/reports/{id}/attachments/","API-020":"/api/v1/location-observations/","API-021":"/api/v1/location-observations/{id}/","API-022":"/api/v1/location-observations/{id}/resolutions/"} as const;
 export type API003Result = { csrf_token: string; };
 export type API004Request = { login: string; password: string; };
 export type API004Result = { user_id: string; organization_id?: string; can_create_organization: boolean; audit_organizations?: Array<string>; };
@@ -25,3 +25,9 @@ export type API018Request = { correction: string; operation_id: string; };
 export type API018Result = { id: string; created_at?: string; };
 export type API019Request = { artifact: string; media_type: "image/png" | "image/jpeg"; };
 export type API019Result = { id: string; created_at?: string; };
+export type API020Request = { report_id: string; point?: [number, number]; accuracy_m?: number; source: string; note?: string; };
+export type API020Result = { id: string; created_at?: string; accuracy_m?: number | null; source?: string | null; observed_at?: string; };
+export type API021Result = { id: string; created_at: string; accuracy_m: number | null; source: string | null; observed_at?: string; report_id: string; recorded_by: string | null; original: ReviewLocation; normalized: ReviewLocation; reviewed: API022Result | null; };
+export type API022Request = { point?: [number, number]; accuracy_m?: number; rationale: string; };
+export type API022Result = { id: string; created_at: string; accuracy_m: number | null; revision: number | null; rationale: string | null; observation_id: string; report_id: string; reviewer_id: string; point: [number, number] | null; source: string; };
+export type ReviewLocation = { point: [number, number] | null; accuracy_m: number | null; source: string; note: string | null; };

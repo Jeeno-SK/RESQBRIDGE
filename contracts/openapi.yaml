@@ -18463,10 +18463,16 @@
           },
           "media_type": {
             "type": "string",
-            "enum": ["image/png", "image/jpeg"]
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ]
           }
         },
-        "required": ["artifact", "media_type"]
+        "required": [
+          "artifact",
+          "media_type"
+        ]
       },
       "API-019Result": {
         "type": "object",
@@ -18513,12 +18519,14 @@
           "accuracy_m": {
             "type": "number",
             "minimum": 0,
-            "maximum": 2147483647
+            "maximum": 99999999.99,
+            "multipleOf": 0.01
           },
           "source": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 120,
+            "description": "Use report to normalize the original M03 evidence, manual or device for a supplied point, or unknown or unavailable for an incomplete location."
           },
           "note": {
             "type": "string",
@@ -18591,10 +18599,45 @@
           "observed_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "original": {
+            "$ref": "#/components/schemas/ReviewLocation"
+          },
+          "normalized": {
+            "$ref": "#/components/schemas/ReviewLocation"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/API-022Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "accuracy_m",
+          "source",
+          "report_id",
+          "recorded_by",
+          "original",
+          "normalized",
+          "reviewed"
         ]
       },
       "API-022Request": {
@@ -18621,7 +18664,8 @@
           "accuracy_m": {
             "type": "number",
             "minimum": 0,
-            "maximum": 2147483647
+            "maximum": 99999999.99,
+            "multipleOf": 0.01
           },
           "rationale": {
             "type": "string",
@@ -18662,10 +18706,54 @@
               "string",
               "null"
             ]
+          },
+          "observation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "point": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source": {
+            "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "accuracy_m",
+          "revision",
+          "rationale",
+          "observation_id",
+          "report_id",
+          "reviewer_id",
+          "point",
+          "source"
         ]
       },
       "API-023Request": {
@@ -21851,6 +21939,53 @@
             "format": "date-time"
           }
         }
+      },
+      "ReviewLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "point",
+          "accuracy_m",
+          "source",
+          "note"
+        ]
       }
     },
     "securitySchemes": {

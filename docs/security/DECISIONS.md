@@ -82,3 +82,13 @@ pixel decoding. Publish only successfully re-encoded pixels without source
 metadata. Keep API-019 session, CSRF, reporter ownership and organization
 checks. Pillow is approved subject to compatibility and advisory verification.
 See [API-019](../../contracts/openapi.yaml) and [controls](CONTROLS.md).
+
+### Approved M04 API amendment
+
+API-021 exposes original report location, normalized evidence and the latest
+reviewed location to active same-organization dispatchers. API-022 identifies
+the linked report, observation, reviewer and appended revision. Keep both
+projections scoped to the source report's organization. API-020 and API-022
+accept accuracy from 0 through 99,999,999.99 metres at centimetre precision.
+An unknown point has no accuracy, and an unknown accuracy remains null.
+The approved E10/E11 schema and immutable M03 source evidence are preserved.

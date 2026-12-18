@@ -53,8 +53,9 @@ def run(mode):
         executor = MigrationExecutor(connection)
         targets = [
             node
-            for node in executor.loader.graph.leaf_nodes()
-            if node[0] not in {"security_audit", "witness_reporting"}
+            for app in sorted(executor.loader.migrated_apps)
+            if app not in {"security_audit", "witness_reporting", "location_resolution"}
+            for node in executor.loader.graph.leaf_nodes(app)
         ]
         assert not executor.migration_plan(targets)
         applied = executor.recorder.applied_migrations()

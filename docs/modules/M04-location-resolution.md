@@ -1,6 +1,6 @@
 # M04 — Road-Location Resolution
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved MVP scope**
 
 ## 1. Module identifier and name
 
@@ -32,7 +32,8 @@ Do not automatically identify or publicly track individuals.
 
 ## 6. Actors and authorized users
 
-Witnesses and authorized location reviewers. These are candidate actors. D04 governs authorization and organization scope.
+Witnesses provide original observations through M03. Active dispatchers
+normalize and review observations linked to reports in their organization.
 
 ## 7. Functional requirements with unique identifiers
 
@@ -100,7 +101,8 @@ Offer manual or incomplete reporting after location denial. Keep prior evidence 
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md) and see
+the [M04 acceptance evidence](../deployment/M04_ACCEPTANCE.md).
 
 - **TC-M04-001** (FR-M04-001) — Submit out-of-range latitude and longitude. **AC-M04-001** — Both invalid inputs are rejected.
 - **TC-M04-002** (FR-M04-002) — Normalize a sourced observation with accuracy. **AC-M04-002** — Source and uncertainty remain visible.
@@ -112,8 +114,8 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D04, D05, D06.
-- [ ] Verify prerequisites, owner access and LocationPicker workflow against approved contracts.
-- [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
+- [x] Approve the service boundary and the [API amendment](../security/DECISIONS.md#approved-m04-api-amendment).
+- [x] Verify prerequisites, owner access and the location workflow against approved contracts.
+- [x] Run local mapped cases and required regression checks. See the [acceptance evidence](../deployment/M04_ACCEPTANCE.md).
 
 Baseline [REST operations](../api/OPERATIONS.md) API-020, API-021, API-022 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).

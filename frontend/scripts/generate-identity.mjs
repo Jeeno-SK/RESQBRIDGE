@@ -5,15 +5,17 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if (number >= 3 && number <= 19) operations[operation.operationId] = path;
+    if (number >= 3 && number <= 22) operations[operation.operationId] = path;
   }
 }
 
 function type(schema) {
+  if (schema.$ref) return schema.$ref.split("/").at(-1).replace("-", "");
+  if (schema.anyOf) return schema.anyOf.map(type).join(" | ");
+  if (Array.isArray(schema.type)) return schema.type.map((item) => item === "null" ? "null" : type({ ...schema, type: item })).join(" | ");
   if (schema.const !== undefined) return JSON.stringify(schema.const);
   if (schema.prefixItems) return `[${schema.prefixItems.map(type).join(", ")}]`;
   if (schema.enum) return schema.enum.map((item) => JSON.stringify(item)).join(" | ");
-  if (Array.isArray(schema.type)) return schema.type.map((item) => type({ type: item })).join(" | ");
   if (schema.type === "integer") return "number";
   if (schema.type === "array") return `Array<${type(schema.items)}>`;
   if (schema.type === "object") {
@@ -25,7 +27,7 @@ function type(schema) {
 }
 
 const schemas = Object.entries(contract.components.schemas)
-  .filter(([key]) => Object.keys(operations).some((operation) => key.startsWith(operation)));
+  .filter(([key]) => key === "ReviewLocation" || Object.keys(operations).some((operation) => key.startsWith(operation)));
 const output = "// Generated from contracts/openapi.yaml\n"
   + "export const identityPaths = " + JSON.stringify(operations) + " as const;\n"
   + schemas.map(([key, schema]) => `export type ${key.replace("-", "")} = ${type(schema)};\n`).join("");

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { AuditHistory } from "../security-audit/AuditHistory";
+import { clearLocationReview, LocationReview } from "../location-resolution/LocationReview";
 import { IdentityError, readAll, requestIdentity } from "./api";
 import type { API005Result, API007Result, API009Result } from "./contract.generated";
 
@@ -39,6 +40,7 @@ export function Session({ language }: { language: keyof typeof messages }) {
   const scopeRef = useRef("");
 
   function clear() {
+    if (session) clearLocationReview(session.user_id);
     setSession(undefined);
     setOrganizations([]);
     setMemberships([]);
@@ -127,6 +129,7 @@ export function Session({ language }: { language: keyof typeof messages }) {
                 organizations={session.audit_organizations} language={language}
                 onExpired={() => { clear(); setError("expired"); }} />
             )}
+            <LocationReview key={session.user_id} userId={session.user_id} language={language} />
             {session.can_create_organization && (
               <form onSubmit={(event) => submit(event, async (fields) => {
                 const result = await requestIdentity<Organization>("API-008", {

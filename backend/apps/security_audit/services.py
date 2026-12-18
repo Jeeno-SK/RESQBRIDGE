@@ -13,6 +13,8 @@ BUSINESS_ACTIONS = {
     "receipt_rotated": "reports",
     "report_addendum": "report_addenda",
     "report_attachment": "attachments",
+    "location_observed": "location_observations",
+    "location_reviewed": "location_resolutions",
     "organization_created": "organizations",
     "membership_created": "memberships",
     "membership_changed": "memberships",
