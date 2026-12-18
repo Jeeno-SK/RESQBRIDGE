@@ -57,3 +57,13 @@ for the scoped location projection and database-sized accuracy limit.
 
 The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
 for matching windows, protected reviewer projections and the closure guard.
+
+## M05 development profile
+
+The owner approved a distinct `m05` development release profile and the M05
+replay ledger under SC-03. The `m05` profile adds M05 after the accepted M13
+bootstrap and uses the same M16 consumer obligations as `mvp`. The original
+nine-module release remains available as `mvp`. Existing outbox obligations
+stay immutable, and `full` continues to require M15 for delivery changes.
+See the [M05 specification](modules/M05-offline-sync.md) and
+[offline policy amendment](security/DECISIONS.md#approved-m05-offline-policy).

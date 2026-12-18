@@ -87,6 +87,27 @@ docker @demo up -d --build --wait web communications
 Use `docker @demo stop communications web api db` to stop the demo while
 retaining its database and attachment volumes.
 
+### M05 offline development demo
+
+Reuse the HTTPS setup above with a separate Compose project, isolated test
+credentials, unused subnets and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m05` before building and starting the stack. Compose
+builds the matching frontend and runs the additive M05 bootstrap after M13.
+
+1. Open the HTTPS loopback URL while online so the browser can install the
+   public app shell. For signed-in replay, sign in as the synthetic reporter
+   with one active organization scope.
+2. Enter a synthetic witness draft, set the browser offline, and reload.
+   Queue the draft and reload again. The offline reports section shows the
+   original queued item and a pending server receipt.
+3. Restore connectivity. Wait for **Server received**, then use **Open
+   receipt** for the existing M03 workflow. Anonymous receipt access depends
+   on the original proof held in page memory.
+
+Run `node frontend/scripts/offline-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M03_REPORTER` and `RESQ_M03_PASSWORD` set for the isolated HTTPS stack.
+See the [M05 acceptance record](docs/deployment/M05_ACCEPTANCE.md).
+
 ## Verification
 
 From `backend/`:

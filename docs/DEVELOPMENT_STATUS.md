@@ -197,3 +197,16 @@ updates to the existing Vitest and pytest test runners. The updated npm
 lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
+
+## M05 offline synchronization development release
+
+M05 starts from accepted `develop` at `93189c7`. The owner approved SC-03,
+the D04/D05/D07 offline policy, the optional API-015 replay principal header,
+and Dexie 4.2.1. The `m05` profile adds scoped IndexedDB drafts and queued
+report replay, the M05 ledger migration, and an HTTPS public shell. M03
+retains intake, receipts, audit and report deduplication. The stable MVP
+profile and its event obligations are preserved.
+
+See the [M05 acceptance record](deployment/M05_ACCEPTANCE.md) for verification
+and the [README](../README.md#m05-offline-development-demo) for the demo.
+Owner acceptance is pending. M08 remains unstarted.
