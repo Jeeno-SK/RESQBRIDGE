@@ -158,3 +158,11 @@ See the [M12 verification record and demo](deployment/M12_ACCEPTANCE.md).
 The owner verified the live demonstration and approved M12 for acceptance
 and integration. [PR #8](https://github.com/Jeeno-SK/RESQBRIDGE/pull/8)
 records the merge revision and hosted checks.
+
+## M16 simulated communications
+
+M16 starts from the accepted M12 merge at `cc74afc`. It records synthetic
+delivery attempts and recipient acknowledgements using scoped M12
+decisions and durable M00 events. API-075 and API-076 reflect the owner-approved
+changes described in the [M16 verification record](deployment/M16_ACCEPTANCE.md).
+Owner acceptance is pending.

@@ -9,6 +9,11 @@ from .models import AuditEvent, SecurityEvent
 
 logger = logging.getLogger("resqbridge.security")
 BUSINESS_ACTIONS = {
+    "message_queued": "messages",
+    "message_retried": "messages",
+    "message_sent": "messages",
+    "message_attempt_recorded": "messages",
+    "message_acknowledged": "message_acknowledgements",
     "report_received": "reports",
     "receipt_rotated": "reports",
     "report_addendum": "report_addenda",

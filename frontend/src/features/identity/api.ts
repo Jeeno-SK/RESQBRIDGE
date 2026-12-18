@@ -14,6 +14,7 @@ type Options = {
   version?: number;
   cursor?: string;
   query?: URLSearchParams;
+  onHeaders?: (headers: Headers) => void;
   signal?: AbortSignal;
   receiptProof?: string;
   replacementProof?: string;
@@ -43,6 +44,7 @@ export async function requestIdentity<Result>(operation: keyof typeof identityPa
     body: body && JSON.stringify(body),
   });
   if (!response.ok) throw new IdentityError(response.status);
+  options.onHeaders?.(response.headers);
   return (response.status === 204 ? undefined : await response.json()) as Result;
 }
 

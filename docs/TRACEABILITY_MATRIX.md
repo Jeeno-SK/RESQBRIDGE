@@ -299,3 +299,7 @@ See the [M02 acceptance report](deployment/M02_ACCEPTANCE.md).
 The [M12 verification record](deployment/M12_ACCEPTANCE.md#traceability) maps
 TC-M12-001 through TC-M12-008, API-TC-054 through API-TC-057, and DB-TC-027
 to executable API, PostGIS and HTTPS browser checks.
+
+The [M16 verification record](deployment/M16_ACCEPTANCE.md#acceptance-evidence)
+maps TC-M16-001 through TC-M16-007, API-TC-075 through API-TC-078, and
+DB-TC-037 through DB-TC-039 to API, outbox, PostGIS and browser checks.

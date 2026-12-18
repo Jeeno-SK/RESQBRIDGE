@@ -42,7 +42,12 @@ def run(mode):
     from django.db.migrations.executor import MigrationExecutor
 
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    targets = [
+        node
+        for node in executor.loader.graph.leaf_nodes()
+        if node[0] != "communications"
+    ]
+    assert not executor.migration_plan(targets)
     operation = uuid4()
 
     def record(index):

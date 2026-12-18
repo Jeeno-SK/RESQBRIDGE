@@ -21408,12 +21408,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "decision_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "incident_id",
           "recipient_id",
-          "template"
+          "template",
+          "decision_id"
         ]
       },
       "API-075Result": {
@@ -21498,11 +21503,34 @@
               "string",
               "null"
             ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sent",
+              "delivered",
+              "acknowledged",
+              "failed"
+            ]
+          },
+          "retry_available": {
+            "type": "boolean"
+          },
+          "acknowledged_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         },
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "state",
+          "retry_available",
+          "acknowledged_at"
         ]
       },
       "API-077Result": {

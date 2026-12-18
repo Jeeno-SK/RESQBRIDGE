@@ -4,6 +4,7 @@ import type {
   API021Result, API029Result, API030Result, API054Result, API055Result, API056Result, API057Request,
 } from "../identity/contract.generated";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
+import { Communications } from "../communications/Communications";
 import "./dispatch.css";
 
 const states = ["new", "under_review", "verified", "coordinating", "resolved", "closed", "dismissed", "cancelled"];
@@ -251,6 +252,9 @@ export function DispatchCenter({ organization, language }: { organization: strin
               <label>Rationale<textarea name="rationale" required maxLength={4000} defaultValue={operation?.rationale} /></label>
               <button>Record simulated decision</button>
             </form>
+            <Communications key={detail.incident.id} sender={{
+              incident: detail.incident.id, scope, decisions: detail.timeline.decisions,
+            }} />
             <details>
               <summary>Incident reconciliation and lifecycle</summary>
               <IncidentReview key={detail.incident.id} language={language} initialId={detail.incident.id} initialScope={scope}
