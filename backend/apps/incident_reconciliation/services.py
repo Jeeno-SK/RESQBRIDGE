@@ -9,6 +9,7 @@ from apps.witness_reporting.selectors import select_review_report
 from common.audit import record_audit
 from common.outbox.services import append_outbox
 
+from .closure import require_no_open_assignments
 from .matching import generate_candidates
 from .models import Incident, IncidentEvent, MatchCandidate, ReportLink
 from .policy import REVIEW_STATES, TRANSITIONS
@@ -266,7 +267,7 @@ def transition(actor, org, identifier, version, state, resolution_id, correlatio
     if state not in TRANSITIONS[row.state]:
         raise Rejected(409, "invalid_incident_transition")
     if state == "closed":
-        raise Rejected(409, "assignment_check_unavailable")
+        require_no_open_assignments(actor, org, row.pk)
     previous = row.state
     active = row.reportlink_set.filter(org_id=org, unlinked_at__isnull=True)
     if state == "verified" and not active.exists():

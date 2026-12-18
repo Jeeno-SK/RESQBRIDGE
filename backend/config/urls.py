@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/v1/", include("apps.incident_reconciliation.urls")),
     path("api/v1/", include("apps.dispatch_center.urls")),
     path("api/v1/", include("apps.communications.urls")),
+    path("api/v1/", include("apps.resource_coordination.urls")),
     path("api/v1/health/live/", health.live),
     path("api/v1/health/ready/", health.ready),
 ]

@@ -52,6 +52,7 @@ def migrations(mode):
             "incident_reconciliation",
             "dispatch_center",
             "communications",
+            "resource_coordination",
         }
         for node in executor.loader.graph.leaf_nodes(app)
     ]

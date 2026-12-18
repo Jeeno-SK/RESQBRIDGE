@@ -12431,6 +12431,191 @@
           }
         },
         "description": "M13 owner service. Apply the operation grant and object predicates in docs/security/PERMISSIONS.md."
+      },
+      "get": {
+        "operationId": "API-091",
+        "x-owner": "M13",
+        "x-role": "session",
+        "x-tables": [
+          "assignments",
+          "resource_status_events"
+        ],
+        "x-test": "API-TC-091",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/API-091Result"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted current resource version where applicable"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or receipt proof required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden action or failed CSRF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or concealed scoped object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or invalid transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid field values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Version required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds before retry"
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds before retry"
+              }
+            }
+          }
+        },
+        "description": "M13 owner service. Apply the operation grant and object predicates in docs/security/PERMISSIONS.md."
       }
     },
     "/api/v1/hospitals/": {
@@ -20628,10 +20813,22 @@
           },
           "simulated": {
             "const": true
+          },
+          "available_for_reservation": {
+            "type": "boolean"
+          },
+          "active_assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "available_for_reservation",
+          "active_assignment_id"
         ]
       },
       "API-059Result": {
@@ -20678,10 +20875,22 @@
                 },
                 "simulated": {
                   "const": true
+                },
+                "available_for_reservation": {
+                  "type": "boolean"
+                },
+                "active_assignment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "available_for_reservation",
+                "active_assignment_id"
               ]
             }
           },
@@ -20751,10 +20960,22 @@
           },
           "simulated": {
             "const": true
+          },
+          "available_for_reservation": {
+            "type": "boolean"
+          },
+          "active_assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "available_for_reservation",
+          "active_assignment_id"
         ]
       },
       "API-061Result": {
@@ -20801,10 +21022,34 @@
                 },
                 "simulated": {
                   "const": true
+                },
+                "actor_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "prior_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "assignment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "actor_id",
+                "prior_state",
+                "reason",
+                "assignment_id"
               ]
             }
           },
@@ -20831,11 +21076,16 @@
           "decision_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "responder_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "resource_id",
-          "decision_id"
+          "decision_id",
+          "responder_id"
         ]
       },
       "API-062Result": {
@@ -22354,6 +22604,150 @@
           "anchor_resolution_id",
           "distance_limit_m",
           "time_limit_s"
+        ]
+      },
+      "ResourceStatusHistoryRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "simulated": {
+            "const": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prior_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "actor_id",
+          "prior_state",
+          "reason",
+          "assignment_id"
+        ]
+      },
+      "API-091Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "simulated": {
+            "const": true
+          },
+          "resource_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accepted_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "accepted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "allowed_states": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceStatusHistoryRow"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "state",
+          "version",
+          "simulated",
+          "resource_id",
+          "decision_id",
+          "accepted_by",
+          "accepted_at",
+          "allowed_states",
+          "history"
         ]
       }
     },

@@ -444,6 +444,11 @@ Use WGS 84 longitude X then latitude Y in decimal degrees. Validate raw finite n
 | state | Current workflow node | varchar(120) | CharField | no | proposed | — | C0454, C0456, C0460 | normalize and validate domain vocabulary | — | C | M13 | M13 | M13 |
 | version | Optimistic edit generation | integer | IntegerField | no | 1 | — | C0457, C0458 | > 0 | — | C | M13 | M13 | M13 |
 
+M13 approval adds required `assignments.responder_id`, a protected foreign key
+to `memberships.id`. The service verifies active responder role and common
+organization on assignment creation and rechecks exact membership for responder
+actions. See [M13 contract changes](../deployment/M13_ACCEPTANCE.md#approved-contract-changes).
+
 ## E31 — hospitals
 
 | Column | Meaning | PostgreSQL | Django | Null | Default | PK or FK | Constraints | Validation | Indexes | Class | Create | Update | Retention |

@@ -280,7 +280,8 @@ def test_human_link_history_rollback_and_closure(case):
             ).status_code
             == 200
         )
-    closure = write(client, url, {"state": "closed"}, method="patch", version=9)
+    with patch("apps.incident_reconciliation.closure._assignment_check", None):
+        closure = write(client, url, {"state": "closed"}, method="patch", version=9)
     assert (
         closure.status_code == 409
         and closure.json()["code"] == "assignment_check_unavailable"

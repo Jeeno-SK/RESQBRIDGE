@@ -5,7 +5,7 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 34) || (number >= 54 && number <= 57) || (number >= 75 && number <= 78)) operations[operation.operationId] = path;
+    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 34) || (number >= 54 && number <= 63) || number === 91 || (number >= 75 && number <= 78)) operations[operation.operationId] = path;
   }
 }
 
@@ -28,7 +28,7 @@ function type(schema) {
 }
 
 const schemas = Object.entries(contract.components.schemas)
-  .filter(([key]) => key === "ReviewLocation" || key.startsWith("Incident") ||
+  .filter(([key]) => key === "ReviewLocation" || key === "ResourceStatusHistoryRow" || key.startsWith("Incident") ||
     Object.keys(operations).some((operation) => key.startsWith(operation)));
 const output = "// Generated from contracts/openapi.yaml\n"
   + "export const identityPaths = " + JSON.stringify(operations) + " as const;\n"

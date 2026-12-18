@@ -144,7 +144,12 @@ def run(mode):
     call_command("bootstrap_m16", verbosity=0)
     call_command("bootstrap_m16", verbosity=0)
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    targets = [
+        node
+        for node in executor.loader.graph.leaf_nodes()
+        if node[0] != "resource_coordination"
+    ]
+    assert not executor.migration_plan(targets)
     if legacy:
         assert OutboxEvent.objects.get(pk=legacy).required_consumers == ["M15"]
         rejects(

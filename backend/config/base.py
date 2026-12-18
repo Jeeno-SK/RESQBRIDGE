@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "apps.incident_reconciliation",
     "apps.dispatch_center",
     "apps.communications",
+    "apps.resource_coordination",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",

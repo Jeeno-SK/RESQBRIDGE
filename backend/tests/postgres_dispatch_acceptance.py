@@ -45,7 +45,7 @@ def run(mode):
     targets = [
         node
         for node in executor.loader.graph.leaf_nodes()
-        if node[0] != "communications"
+        if node[0] not in {"communications", "resource_coordination"}
     ]
     assert not executor.migration_plan(targets)
     operation = uuid4()
