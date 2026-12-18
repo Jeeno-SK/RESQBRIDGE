@@ -174,4 +174,5 @@ M13 starts from accepted develop revision `8df8456`. It uses scoped reviewed
 M12 decisions, exact responder membership and M00/M02 transactional events
 and audit. The [M13 verification record](deployment/M13_ACCEPTANCE.md)
 documents the approved read projections, closure check and demo.
-Owner acceptance is pending.
+The owner accepted M13 for the nine-module MVP. [PR #11](https://github.com/Jeeno-SK/RESQBRIDGE/pull/11) merged into
+`develop` at `393e57130ffb17c2d4f787d1b57027c2d85480f1`. [Post-merge CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50366935855) records backend and frontend verification.
