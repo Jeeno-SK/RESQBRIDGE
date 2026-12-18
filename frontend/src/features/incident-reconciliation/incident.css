@@ -1,0 +1,41 @@
+.incident-review {
+  max-width: 48rem;
+}
+
+.incident-review fieldset, .incident-review form, .incident-review label {
+  display: grid;
+  gap: .5rem;
+}
+
+.incident-review form {
+  padding-block: .55rem;
+}
+
+.incident-review button {
+  justify-self: start;
+}
+
+.incident-review code {
+  overflow-wrap: anywhere;
+}
+
+.incident-cards {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  gap: .6rem;
+}
+
+.incident-cards > li {
+  padding: .7rem;
+  border-inline-start: .2rem solid #59758b;
+  background: #eff5f9;
+}
+
+.incident-cards p {
+  margin: .4rem 0;
+}
+
+.incident-cards button {
+  margin-inline-end: .45rem;
+}

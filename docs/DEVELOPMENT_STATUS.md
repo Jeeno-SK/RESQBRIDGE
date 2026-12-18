@@ -137,3 +137,12 @@ API-021/022 location projection and API-020/022 accuracy limits are implemented.
 The [acceptance record](deployment/M04_ACCEPTANCE.md) records PostGIS clean
 and upgrade checks, repeated HTTPS browser runs, and the M00–M03 regressions.
 Hosted verification and integration are tracked on the M04 pull request.
+
+## M07 local acceptance passed
+
+M07 starts from accepted M04 merge `8b0e1ff`. The UIR, deterministic
+suggestions, dispatcher reconciliation, reversible associations and
+protected history are implemented. The [acceptance record](deployment/M07_ACCEPTANCE.md)
+covers PostGIS clean and upgrade checks, repeated HTTPS verification and
+M00–M04 regressions. Closure requires the authorized M13 assignment check.
+Hosted verification and integration are tracked on the M07 pull request.

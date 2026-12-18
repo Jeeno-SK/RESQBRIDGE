@@ -7,6 +7,9 @@ Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Modu
 The [M04 acceptance record](deployment/M04_ACCEPTANCE.md) links FR-M04-001–007
 to the executed API, browser and PostGIS checks, including DB-TC-010/011.
 
+See the [M07 acceptance record](deployment/M07_ACCEPTANCE.md) for FR-M07-001–008,
+API-TC-027–034 and DB-TC-015–018 evidence.
+
 | Requirement | Relevant modules | Proposed check |
 |---|---|---|
 | R1 | M03, M04, M07, M12–M16, M18 | T1 |

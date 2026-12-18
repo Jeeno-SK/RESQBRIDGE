@@ -1,5 +1,6 @@
 import os
 
+from apps.incident_reconciliation.policy import match_limits
 from apps.security_audit.policy import load_allowed_hosts, load_policy
 from apps.witness_reporting.policy import receipt_hours
 from common.simulation import UnsafeEnvironment, validate_environment
@@ -28,3 +29,4 @@ DATABASES = {
 REQUEST_PROTECTION = load_policy(os.environ)
 
 RECEIPT_HOURS = receipt_hours(os.environ)
+INCIDENT_MATCH_LIMITS = match_limits(os.environ)

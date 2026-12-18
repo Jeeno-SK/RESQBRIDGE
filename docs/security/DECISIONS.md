@@ -92,3 +92,19 @@ projections scoped to the source report's organization. API-020 and API-022
 accept accuracy from 0 through 99,999,999.99 metres at centimetre precision.
 An unknown point has no accuracy, and an unknown accuracy remains null.
 The approved E10/E11 schema and immutable M03 source evidence are preserved.
+
+### Approved M07 reconciliation amendment
+
+Generate explainable same-organization suggestions with validated deployment
+windows of 250 metres and 30 minutes by default. A missing coordinate or
+observation time requires human review and supporting recorded evidence.
+Uncertainty is explanatory and cannot expand the distance window.
+API-029 adds report provenance, incident history and reconciliation history.
+API-030 adds scoped candidate references, measured differences, uncertainty
+and evidence conflicts. Reads remain free of domain writes. Candidate acceptance
+requires an explicit active link reviewed by a dispatcher.
+
+Resolved incidents cannot close until an authorized assignment check confirms
+no open assignments. M13 owns that integration. M07 does not infer assignment
+state from missing modules. Original M03 reports and M04 location evidence
+remain with their owners.
