@@ -303,3 +303,7 @@ to executable API, PostGIS and HTTPS browser checks.
 The [M16 verification record](deployment/M16_ACCEPTANCE.md#acceptance-evidence)
 maps TC-M16-001 through TC-M16-007, API-TC-075 through API-TC-078, and
 DB-TC-037 through DB-TC-039 to API, outbox, PostGIS and browser checks.
+
+The [M13 verification record](deployment/M13_ACCEPTANCE.md#acceptance-evidence)
+maps TC-M13-001 through TC-M13-007, API-TC-058 through API-TC-063,
+API-TC-091, and DB-TC-028 through DB-TC-030 to executable evidence.

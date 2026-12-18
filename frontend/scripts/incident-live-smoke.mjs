@@ -95,8 +95,13 @@ for (const engine of [chromium, firefox]) {
     const closed = await send(page, "/api/v1/incidents/" + incidentId + "/", { state: "closed" }, {
       method: "PATCH", version: (await latest.json()).version,
     });
-    assert.equal(closed.status, 409);
-    assert.equal(closed.body.code, "assignment_check_unavailable");
+    if (process.env.RESQ_VERIFY_M13 === "1") {
+      assert.equal(closed.status, 200);
+      assert.equal(closed.body.state, "closed");
+    } else {
+      assert.equal(closed.status, 409);
+      assert.equal(closed.body.code, "assignment_check_unavailable");
+    }
     if (process.env.RESQ_VERIFY_M12 === "1") {
       const dashboard = page.getByRole("region", { name: "Dispatcher command center" });
       const search = dashboard.getByLabel("Incident ID", { exact: true });

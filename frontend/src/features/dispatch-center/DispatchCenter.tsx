@@ -5,6 +5,7 @@ import type {
 } from "../identity/contract.generated";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
 import { Communications } from "../communications/Communications";
+import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
 import "./dispatch.css";
 
 const states = ["new", "under_review", "verified", "coordinating", "resolved", "closed", "dismissed", "cancelled"];
@@ -253,6 +254,9 @@ export function DispatchCenter({ organization, language }: { organization: strin
               <button>Record simulated decision</button>
             </form>
             <Communications key={detail.incident.id} sender={{
+              incident: detail.incident.id, scope, decisions: detail.timeline.decisions,
+            }} />
+            <ResourceCoordination key={`resources:${detail.incident.id}`} dispatcher={{
               incident: detail.incident.id, scope, decisions: detail.timeline.decisions,
             }} />
             <details>

@@ -55,7 +55,7 @@ type Transition = API034Request["state"];
 const transitions: Record<Transition, Transition[]> = {
   new: ["under_review", "cancelled"], under_review: ["verified", "dismissed", "cancelled"],
   verified: ["coordinating", "resolved", "cancelled"], coordinating: ["resolved", "cancelled"],
-  resolved: [], closed: [], dismissed: [], cancelled: [],
+  resolved: ["closed"], closed: [], dismissed: [], cancelled: [],
 };
 
 export function IncidentReview({ language, initialId = "", initialScope = "", onIncidentLoaded }: {

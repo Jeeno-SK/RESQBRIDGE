@@ -78,10 +78,10 @@ ROLES = (
     "operator",
 )
 TRANSITIONS = {
+    "active": {"revoked", "suspended"},
     "pending": {"active", "revoked"},
-    "active": {"suspended", "revoked"},
-    "suspended": {"active", "revoked"},
     "revoked": set(),
+    "suspended": {"active", "revoked"},
 }
 
 

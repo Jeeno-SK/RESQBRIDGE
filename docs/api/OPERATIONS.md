@@ -118,3 +118,8 @@ operation UUID and content returns the existing result. Changed content or
 identity under a reused operation UUID returns 409. A stale new decision
 returns 412. Decisions preserve the submitted rationale and leave the UIR
 lifecycle to M07.
+
+API-091 is GET `/api/v1/assignments/{id}/`. A scoped dispatcher or the exact
+active intended responder can read state, the current ETag, permitted actions
+and actor-attributed history. API-062 requires the intended responder
+membership reference. See the [approved M13 contract changes](../deployment/M13_ACCEPTANCE.md#approved-contract-changes).

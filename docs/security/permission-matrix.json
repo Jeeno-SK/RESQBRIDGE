@@ -1542,6 +1542,22 @@
         "hospitalScope",
         "grantBelongsToHospital"
       ]
+    },
+    {
+      "operation": "API-091",
+      "method": "GET",
+      "path": "/api/v1/assignments/{id}/",
+      "resource": "assignments",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
     }
   ]
 }

@@ -1,0 +1,9 @@
+.resources { margin-block: 1rem; padding: .75rem; border: 1px solid #bfcfd9; border-radius: .55rem; }
+.resources fieldset, .resources label { min-width: 0; }
+.resources form, .resource-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block: .6rem; }
+.resources label { display: grid; flex: 1 1 12rem; gap: .25rem; }
+.resources :is(input, select) { width: 100%; box-sizing: border-box; }
+.resources code { overflow-wrap: anywhere; }
+.resource-inventory { list-style: none; padding: 0; }
+.resource-inventory li { border-bottom: 1px solid #d1dde6; padding: .55rem 0; }
+.assignment-status { text-transform: capitalize; }

@@ -57,3 +57,9 @@ same-organization `DispatchDecisionRecorded` event and deduplicates by that
 event and recipient membership. M00 outbox migration 0003 backfills M15
 obligations for legacy delivery events and protects the effective consumer
 snapshot from PostgreSQL updates.
+
+M13 snapshots the intended responder as a protected membership reference.
+Writes lock the organization and resource before assignment state changes.
+The M07 closure check uses the same organization lock and denies closure when
+M13 cannot prove there are no open assignments. PostgreSQL enforces one
+active reservation per resource independently of the application locks.
