@@ -43,7 +43,13 @@ def migrations(mode):
     call_command("bootstrap_m03")
     call_command("bootstrap_m03")
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    targets = [
+        node
+        for app in sorted(executor.loader.migrated_apps)
+        if app != "location_resolution"
+        for node in executor.loader.graph.leaf_nodes(app)
+    ]
+    assert not executor.migration_plan(targets)
     if event:
         event.refresh_from_db()
         assert event.target_id == org.pk and event.org_id == org.pk

@@ -129,3 +129,11 @@ acceptance. The [M03 acceptance report](deployment/M03_ACCEPTANCE.md) records
 PostgreSQL clean and upgrade runs, repeated HTTPS browser verification and the
 M00–M02 regressions. Hosted verification and integration are tracked with the
 M03 pull request.
+
+## M04 local acceptance passed
+
+M04 starts from `develop` at accepted M03 merge `743d8bd`. The approved
+API-021/022 location projection and API-020/022 accuracy limits are implemented.
+The [acceptance record](deployment/M04_ACCEPTANCE.md) records PostGIS clean
+and upgrade checks, repeated HTTPS browser runs, and the M00–M03 regressions.
+Hosted verification and integration are tracked on the M04 pull request.

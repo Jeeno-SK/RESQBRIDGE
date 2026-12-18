@@ -21,6 +21,9 @@ ROUTES = {
     "receipt_rotate",
     "report_addenda",
     "report_attachment",
+    "location_observations",
+    "location_observation",
+    "location_resolutions",
     "audit_events",
     "security_events",
 }

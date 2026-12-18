@@ -9,6 +9,7 @@ INSTALLED_APPS = [
     "apps.identity",
     "apps.security_audit",
     "apps.witness_reporting",
+    "apps.location_resolution",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",

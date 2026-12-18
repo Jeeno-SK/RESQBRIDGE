@@ -26,6 +26,11 @@ const imageCopy = {
   ta: { file: "செயற்கைப் படம் (PNG அல்லது JPEG, 1 MiB வரை)", upload: "படத்தை இணை", attached: "படம் இணைக்கப்பட்டது" },
 };
 
+const gpsCopy = {
+  en: { use: "Use device location", pending: "Finding location…", fallback: "Device location unavailable. Enter coordinates or leave them blank." },
+  ta: { use: "சாதன இருப்பிடத்தைப் பயன்படுத்து", pending: "இருப்பிடம் தேடப்படுகிறது…", fallback: "சாதன இருப்பிடம் கிடைக்கவில்லை. ஆயத்தொலைவுகளை உள்ளிடவும் அல்லது காலியாக விடவும்." },
+};
+
 function newProof() {
   if (window.location.protocol !== "https:") throw new Error("Anonymous receipts require HTTPS.");
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -37,12 +42,45 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
   const form = useRef<HTMLFormElement>(null);
   const pending = useRef<{ payload: API015Request; proof?: string }>(null);
   const correctionOperation = useRef<{ text: string; id: string }>(null);
+  const gpsTime = useRef<string>(undefined);
+  const [gps, setGps] = useState<"finding" | "device" | "unavailable">();
   const [receipt, setReceipt] = useState<API015Result>();
   const [correction, setCorrection] = useState("");
   const [busy, setBusy] = useState(false);
   const [retryable, setRetryable] = useState(false);
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState<"saved" | "rotated" | "attached">();
+
+  function deviceLocation() {
+    setGps("finding");
+    gpsTime.current = undefined;
+    const failed = () => setGps("unavailable");
+    if (!navigator.geolocation) { failed(); return; }
+    navigator.geolocation.getCurrentPosition(({ coords, timestamp }) => {
+      const { longitude, latitude, accuracy } = coords;
+      if (!Number.isFinite(longitude) || Math.abs(longitude) > 180 ||
+          !Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+          !Number.isFinite(accuracy) || accuracy < 0 || Math.ceil(accuracy) > 99999999 ||
+          !Number.isFinite(timestamp)) { failed(); return; }
+      const fields = form.current?.elements;
+      if (!fields) return;
+      for (const [name, value] of Object.entries({ longitude, latitude, accuracy: Math.ceil(accuracy) })) {
+        const field = fields.namedItem(name);
+        if (field instanceof HTMLInputElement) field.value = String(value);
+      }
+      gpsTime.current = new Date(timestamp).toISOString();
+      setGps("device");
+    }, failed, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
+  }
+
+  function editLocation(event: FormEvent<HTMLInputElement>) {
+    if (gps === "device" && event.currentTarget.name !== "accuracy") {
+      const accuracy = form.current?.elements.namedItem("accuracy");
+      if (accuracy instanceof HTMLInputElement) accuracy.value = "";
+    }
+    if (gps === "device") setGps(undefined);
+    gpsTime.current = undefined;
+  }
 
   async function run(action: () => Promise<void>) {
     setError(false);
@@ -78,7 +116,9 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
         pending.current = {
           payload: {
             client_uuid: crypto.randomUUID(), description: String(fields.get("description")),
-            language, source: point ? "manual" : "unknown", ...(point ? { point } : {}),
+            language, source: point ? (gps === "device" ? "device" : "manual") : gps === "unavailable" ? "unavailable" : "unknown",
+            ...(point ? { point } : {}),
+            ...(gps === "device" && gpsTime.current ? { observed_at: gpsTime.current } : {}),
             ...(accuracy ? { accuracy_m: Number(accuracy) } : {}), ...(estimate ? { victim_estimate: Number(estimate) } : {}),
             ...(place ? { location_note: place } : {}), ...(hazards ? { hazards } : {}),
           },
@@ -105,6 +145,8 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
     form.current?.reset();
     pending.current = null;
     correctionOperation.current = null;
+    gpsTime.current = undefined;
+    setGps(undefined);
     setCorrection("");
     setReceipt(undefined);
     setNotice(undefined);
@@ -123,12 +165,14 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
         <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
         <label>{text.place}<textarea name="place" maxLength={4000} readOnly={retryable} /></label>
         <div className="coordinate-fields">
-          <label>{text.longitude}<input name="longitude" type="number" step="any" min={-180} max={180} readOnly={retryable} /></label>
-          <label>{text.latitude}<input name="latitude" type="number" step="any" min={-90} max={90} readOnly={retryable} /></label>
-          <label>{text.accuracy}<input name="accuracy" type="number" min={0} max={99999999} readOnly={retryable} /></label>
+          <label>{text.longitude}<input name="longitude" type="number" step="any" min={-180} max={180} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
+          <label>{text.latitude}<input name="latitude" type="number" step="any" min={-90} max={90} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
+          <label>{text.accuracy}<input name="accuracy" type="number" min={0} max={99999999} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
         </div>
         <label>{text.hazards}<textarea name="hazards" maxLength={4000} readOnly={retryable} /></label>
-        <button>{busy ? text.waiting : retryable ? text.retry : text.submit}</button>
+        <button disabled={gps === "finding"}>{busy ? text.waiting : retryable ? text.retry : text.submit}</button>
+        <button type="button" disabled={retryable || gps === "finding"} onClick={deviceLocation}>{gps === "finding" ? gpsCopy[language].pending : gpsCopy[language].use}</button>
+        {gps === "unavailable" && <p aria-live="polite">{gpsCopy[language].fallback}</p>}
         {retryable && <button type="button" onClick={reset}>{text.newReport}</button>}
       </fieldset>
     </form>

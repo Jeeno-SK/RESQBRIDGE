@@ -51,3 +51,6 @@ The owner approved the [D04 M03 amendment](security/DECISIONS.md#d04-m03-amendme
 for receipt-bound append-only correction and a validated receipt lifetime.
 The [API-019 amendment](security/DECISIONS.md#approved-m03-api-019-amendment)
 governs declared image types and the decoded pixel limit.
+
+The owner approved the [M04 API amendment](security/DECISIONS.md#approved-m04-api-amendment)
+for the scoped location projection and database-sized accuracy limit.

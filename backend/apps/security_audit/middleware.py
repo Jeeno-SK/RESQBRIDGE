@@ -21,6 +21,9 @@ SCOPED_ROLES = {
     "audit_events": "auditor",
     "security_events": "auditor",
     "report_attachment": "reporter",
+    "location_observations": "dispatcher",
+    "location_observation": "dispatcher",
+    "location_resolutions": "dispatcher",
 }
 
 

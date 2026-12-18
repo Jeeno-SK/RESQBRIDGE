@@ -4,6 +4,9 @@
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.
 
+The [M04 acceptance record](deployment/M04_ACCEPTANCE.md) links FR-M04-001–007
+to the executed API, browser and PostGIS checks, including DB-TC-010/011.
+
 | Requirement | Relevant modules | Proposed check |
 |---|---|---|
 | R1 | M03, M04, M07, M12–M16, M18 | T1 |
