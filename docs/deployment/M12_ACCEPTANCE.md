@@ -17,7 +17,7 @@ trusted proxy address synchronized with the frontend address.
 services:
   api:
     environment:
-      RESQ_TRUSTED_PROXIES: 10.254.212.20
+      RESQ_TRUSTED_PROXIES: 10.254.210.20
   web:
     environment:
       RESQ_WEB_TLS_CERT: /tls/cert.pem
@@ -27,7 +27,7 @@ services:
       - ./.venv/m12-tls:/tls:ro
     networks:
       isolated:
-        ipv4_address: 10.254.212.20
+        ipv4_address: 10.254.210.20
       ingress: {}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('https://127.0.0.1:4173/api/v1/health/ready/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
@@ -35,14 +35,14 @@ networks:
   isolated:
     ipam:
       config:
-        - subnet: 10.254.212.0/24
+        - subnet: 10.254.210.0/24
 ```
 
 From the repository root in PowerShell:
 
 ```powershell
 $env:RESQ_WEB_PORT = '5212'
-$stack = @('compose', '--env-file', '.venv/m00-test.env', '-p', 'resq-m12-live', '-f', 'compose.yaml', '-f', '.venv/m12-tls/compose.yaml')
+$stack = @('compose', '--env-file', '.venv/m00-test.env', '-p', 'resq-m12-demo', '-f', 'compose.yaml', '-f', '.venv/m12-tls/compose.yaml')
 docker @stack up -d --build --wait web
 ```
 
@@ -116,5 +116,9 @@ concurrent idempotency, one audit record and one outbox event.
   widths. M07 closure stayed guarded.
 - M00 four-environment isolation, dependency recovery, restore and application
   rollback passed. M00?M04 and M07 live-browser regression suites passed.
+  M01?M04 and M07 PostGIS clean and upgrade fixtures, M00 spatial and outbox
+  checks, and M01 provisioning and last-admin concurrency passed.
+- Browser checks also exercised an empty search, a failed queue load, and
+  retry of a failed decision submission with the same operation UUID.
 
 Owner acceptance and hosted verification are tracked on the M12 pull request.
