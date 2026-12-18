@@ -107,4 +107,5 @@ fixture message before retrying.
   migration regressions passed. M00-M04, M07, and M12 browser regressions
   passed in both Chromium and Firefox.
 
-Owner acceptance is pending.
+The owner accepted M16 for the nine-module MVP. [PR #9](https://github.com/Jeeno-SK/RESQBRIDGE/pull/9) merged into
+`develop` at `eb04f93e7dd789520e2856afc514729424769b8a`. [Post-merge CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50329023929) records backend and frontend verification.
