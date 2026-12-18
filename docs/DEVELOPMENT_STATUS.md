@@ -176,3 +176,24 @@ and audit. The [M13 verification record](deployment/M13_ACCEPTANCE.md)
 documents the approved read projections, closure check and demo.
 The owner accepted M13 for the nine-module MVP. [PR #11](https://github.com/Jeeno-SK/RESQBRIDGE/pull/11) merged into
 `develop` at `393e57130ffb17c2d4f787d1b57027c2d85480f1`. [Post-merge CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50366935855) records backend and frontend verification.
+
+## First stable MVP release v0.1.0
+
+The release contains the accepted M00–M04, M07, M12, M16 and M13 modules.
+The pinned builds, 76 backend tests, seven frontend tests, Ruff, ESLint,
+TypeScript, and the migration drift check passed. The M00-only PostGIS
+fixture passed after its cleanup was made independent of downstream tables.
+Separate PostGIS projects passed clean and upgrade verification for M01,
+M02, M03, M04, M07, M12, M16 and M13, including the applicable concurrency
+and database privilege checks.
+Chromium 160.0.8195.19 and Firefox 162.0 passed the local smoke and signed-in
+workflows, including HTTPS attachments, evidence review, simulated delivery,
+exact-responder assignment, resource release and incident closure.
+The four-environment isolation, dependency recovery, snapshot restore and
+release rollback checks passed with unchanged environment sentinels.
+
+The dependency audit led to removal of unused Django REST Framework and
+updates to the existing Vitest and pytest test runners. The updated npm
+lockfile preserves frontend production dependencies. The updated Python
+and npm audits reported no known vulnerabilities in the resolved packages.
+See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).

@@ -46,7 +46,8 @@ $stack = @('compose', '--env-file', '.venv/m00-test.env', '-p', 'resq-m12-demo',
 docker @stack up -d --build --wait web
 ```
 
-Compose applies `bootstrap_m12` with the migration role. On a fresh disposable
+The MVP Compose configuration applies `bootstrap_m13`, which includes the
+M12 migrations, with the migration role. On a fresh disposable
 database, create one synthetic intake organization and a dispatcher, using the
 restricted migration environment. The password prompt leaves the password out
 of shell history.

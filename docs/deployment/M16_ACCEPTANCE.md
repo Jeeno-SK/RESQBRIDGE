@@ -9,7 +9,8 @@ acknowledgement by the exact active recipient are separate facts.
 
 1. Use the [M12 HTTPS setup](M12_ACCEPTANCE.md#start-the-stack). Set
    `RESQ_RELEASE_PROFILE=mvp` in the shell before starting the API and worker.
-   Compose applies `bootstrap_m16` using the migration role. Use a fresh
+   The MVP Compose configuration applies `bootstrap_m13`, which includes the
+   M16 migrations, using the migration role. Use a fresh
    disposable synthetic project with separate credentials.
 2. Start the HTTPS frontend and the mock worker from the repository root.
 

@@ -95,7 +95,9 @@ def run():
             assert OutboxEvent.objects.filter(id=persisted.id).exists()
             assert not OutboxEvent.objects.filter(id=rolled_back.id).exists()
     finally:
-        OutboxEvent.objects.filter(id=persisted.id).delete()
+        # The M00-only schema has no tables for later outbox consumers.
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM outbox_events WHERE id = %s", [persisted.id])
     print(
         "PASS: PostgreSQL 17/PostGIS, spatial fixture, invalid coordinate rejection, commit, rollback and replay"
     )
