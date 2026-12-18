@@ -114,3 +114,18 @@ local acceptance and M00/M01 regressions passed. [PR #3](https://github.com/Jeen
 integrated M02 at `4f114d0`. Backend and frontend checks passed on the
 [merge commit](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50023701763).
 See the [acceptance report](deployment/M02_ACCEPTANCE.md).
+
+
+## M03 local acceptance passed
+
+The owner approved the nine-module MVP profile and M16 consumer rules.
+The M03 feature branch starts from accepted M02 develop revision `4bcbc88`.
+GitHub's post-merge CI passed and Docker Engine 29.8.1 is available.
+
+The owner approved D04 receipt authorization and expiry and amended API-019
+to require declared PNG or JPEG with a decoded pixel limit. Intake, protected
+receipt access and rotation, corrections and private attachments passed local
+acceptance. The [M03 acceptance report](deployment/M03_ACCEPTANCE.md) records
+PostgreSQL clean and upgrade runs, repeated HTTPS browser verification and the
+M00–M02 regressions. Hosted verification and integration are tracked with the
+M03 pull request.

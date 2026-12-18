@@ -16,6 +16,11 @@ ROUTES = {
     "memberships",
     "membership",
     "account",
+    "reports",
+    "receipt_access",
+    "receipt_rotate",
+    "report_addenda",
+    "report_attachment",
     "audit_events",
     "security_events",
 }
@@ -78,6 +83,16 @@ def load_policy(environ):
         return budgets, window, trusted
     except (TypeError, ValueError) as error:
         raise ImproperlyConfigured("Invalid request protection policy.") from error
+
+
+def trusted_tls(request, trusted):
+    if request.headers.get("X-Forwarded-Proto") != "https":
+        return False
+    try:
+        peer = ip_address(request.META["REMOTE_ADDR"])
+    except (KeyError, ValueError):
+        return False
+    return any(peer in network for network in trusted)
 
 
 def trusted_source(request, trusted):

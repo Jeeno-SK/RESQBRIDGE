@@ -1,5 +1,5 @@
 // Generated from contracts/openapi.yaml
-export const identityPaths = {"API-003":"/api/v1/auth/csrf/","API-004":"/api/v1/auth/session/","API-005":"/api/v1/auth/session/","API-006":"/api/v1/auth/session/","API-007":"/api/v1/organizations/","API-008":"/api/v1/organizations/","API-009":"/api/v1/memberships/","API-010":"/api/v1/memberships/","API-011":"/api/v1/memberships/{id}/","API-012":"/api/v1/accounts/{id}/","API-013":"/api/v1/audit-events/","API-014":"/api/v1/security-events/"} as const;
+export const identityPaths = {"API-003":"/api/v1/auth/csrf/","API-004":"/api/v1/auth/session/","API-005":"/api/v1/auth/session/","API-006":"/api/v1/auth/session/","API-007":"/api/v1/organizations/","API-008":"/api/v1/organizations/","API-009":"/api/v1/memberships/","API-010":"/api/v1/memberships/","API-011":"/api/v1/memberships/{id}/","API-012":"/api/v1/accounts/{id}/","API-013":"/api/v1/audit-events/","API-014":"/api/v1/security-events/","API-015":"/api/v1/reports/","API-016":"/api/v1/reports/{id}/receipt/access/","API-017":"/api/v1/reports/{id}/receipt/rotate/","API-018":"/api/v1/reports/{id}/addenda/","API-019":"/api/v1/reports/{id}/attachments/"} as const;
 export type API003Result = { csrf_token: string; };
 export type API004Request = { login: string; password: string; };
 export type API004Result = { user_id: string; organization_id?: string; can_create_organization: boolean; audit_organizations?: Array<string>; };
@@ -17,3 +17,11 @@ export type API012Request = { is_active: boolean; };
 export type API012Result = { id: string; created_at?: string; is_active?: boolean; version?: number | null; };
 export type API013Result = { items: Array<{ id: string; created_at?: string; action?: string | null; correlation_id?: string; outcome?: string | null; }>; next_cursor: string | null; };
 export type API014Result = { items: Array<{ id: string; created_at?: string; action?: string | null; correlation_id?: string; outcome?: string | null; }>; next_cursor: string | null; };
+export type API015Request = { client_uuid: string; description: string; language: "en" | "ta"; observed_at?: string; victim_estimate?: number; point?: [number, number]; accuracy_m?: number; source: string; location_note?: string; hazards?: string; };
+export type API015Result = { report_id: string; receipt_state: "server_received"; };
+export type API016Result = { report_id: string; receipt_state: "server_received"; };
+export type API017Result = { report_id: string; receipt_state: "server_received"; };
+export type API018Request = { correction: string; operation_id: string; };
+export type API018Result = { id: string; created_at?: string; };
+export type API019Request = { artifact: string; media_type: "image/png" | "image/jpeg"; };
+export type API019Result = { id: string; created_at?: string; };

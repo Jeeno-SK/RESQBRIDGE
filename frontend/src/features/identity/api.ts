@@ -14,12 +14,19 @@ type Options = {
   version?: number;
   cursor?: string;
   signal?: AbortSignal;
+  receiptProof?: string;
+  replacementProof?: string;
 };
 
 export async function requestIdentity<Result>(operation: keyof typeof identityPaths, options: Options = {}): Promise<Result> {
-  const { method = "GET", body, id, scope, version, cursor, signal } = options;
+  const { method = "GET", body, id, scope, version, cursor, signal, receiptProof, replacementProof } = options;
   const path = identityPaths[operation].replace("{id}", encodeURIComponent(id ?? ""));
+  if ((receiptProof || replacementProof) && window.location.protocol !== "https:") {
+    throw new IdentityError(400);
+  }
   const headers = new Headers();
+  if (receiptProof) headers.set("X-Receipt-Proof", receiptProof);
+  if (replacementProof) headers.set("X-New-Receipt-Proof", replacementProof);
   if (scope) headers.set("X-Organization-ID", scope);
   if (version !== undefined) headers.set("If-Match", `"${version}"`);
   if (body) headers.set("Content-Type", "application/json");

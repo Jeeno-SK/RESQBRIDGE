@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ReportForm } from "./features/witness-reporting/ReportForm";
 import { Session } from "./features/identity/Session";
 import { createRoot } from "react-dom/client";
 import { readReadiness, type HealthStatus } from "./lib/api";
@@ -34,6 +35,7 @@ function App() {
       <button onClick={() => setLanguage(language === "en" ? "ta" : "en")}>{text.lang}</button>
       <p role="status">{status === "ok" ? text.ready : text[status]}</p>
       <button onClick={() => { setStatus("checking"); setAttempt(attempt + 1); }}>{text.check}</button>
+      <ReportForm language={language} />
       <Session language={language} />
     </main>
   );

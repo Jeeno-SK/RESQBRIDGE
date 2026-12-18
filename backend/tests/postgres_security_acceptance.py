@@ -52,7 +52,12 @@ def migrate(mode):
     call_command("bootstrap_m02", verbosity=0)
     call_command("bootstrap_m02", verbosity=0)
     executor = MigrationExecutor(connection)
-    assert not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    targets = [
+        node
+        for node in executor.loader.graph.leaf_nodes()
+        if node[0] != "witness_reporting"
+    ]
+    assert not executor.migration_plan(targets)
     if previous:
         assert User.objects.filter(id=previous.pk, login=previous.login).exists()
         assert Membership.objects.filter(
@@ -60,10 +65,16 @@ def migrate(mode):
         ).exists()
         outbox.refresh_from_db()
         assert outbox.payload == {"membership_id": str(membership.pk)}
+        # Delete through the M02 schema graph while M03 tables are absent.
+        historical = executor.loader.project_state(targets).apps
         outbox.delete()
-        membership.delete()
-        org.delete()
-        previous.delete()
+        historical.get_model("identity", "Membership").objects.filter(
+            pk=membership.pk
+        ).delete()
+        historical.get_model("identity", "Organization").objects.filter(
+            pk=org.pk
+        ).delete()
+        historical.get_model("identity", "User").objects.filter(pk=previous.pk).delete()
     assert "auth_user" not in connection.introspection.table_names()
 
 

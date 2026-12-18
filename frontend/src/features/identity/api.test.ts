@@ -31,3 +31,14 @@ describe("M01 identity API", () => {
     expect(options.headers.get("X-Organization-ID")).toBe("organization");
   });
 });
+
+
+it("refuses to send receipt proof over HTTP", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("window", { location: { protocol: "http:" } });
+  await expect(requestIdentity("API-016", {
+    method: "POST", id: "report", receiptProof: "synthetic",
+  })).rejects.toMatchObject({ status: 400 });
+  expect(fetch).not.toHaveBeenCalled();
+});

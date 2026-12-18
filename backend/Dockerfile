@@ -7,6 +7,7 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-install-project
 COPY backend/ ./
 COPY contracts/ /app/contracts/
-RUN useradd --system --uid 10001 app
+RUN useradd --system --uid 10001 app \
+    && install -d -o app -m 0700 /var/lib/resqbridge/attachments
 USER app
 CMD [".venv/bin/gunicorn", "--bind", "0.0.0.0:8000", "--preload", "config.wsgi:application"]

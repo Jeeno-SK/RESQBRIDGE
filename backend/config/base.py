@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from apps.security_audit.policy import load_policy
 
 ROOT_URLCONF = "config.urls"
@@ -6,6 +8,7 @@ INSTALLED_APPS = [
     "common.outbox",
     "apps.identity",
     "apps.security_audit",
+    "apps.witness_reporting",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -28,7 +31,10 @@ TIME_ZONE = "UTC"
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+API_REQUEST_BODY_LIMIT = 65536
+ATTACHMENT_REQUEST_BODY_LIMIT = 1_398_360
+DATA_UPLOAD_MAX_MEMORY_SIZE = ATTACHMENT_REQUEST_BODY_LIMIT
+ATTACHMENT_ROOT = Path("/var/lib/resqbridge/attachments")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CSRF_FAILURE_VIEW = "common.errors.forbidden"
@@ -57,3 +63,5 @@ LOGGING = {
 }
 
 REQUEST_PROTECTION = load_policy({})
+
+RECEIPT_HOURS = 24

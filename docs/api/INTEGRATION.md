@@ -88,3 +88,8 @@ M01 sends synchronous business evidence through `common.audit.record_audit`;
 the registered M02 owner implementation persists it on the same transaction.
 Stable evidence IDs deduplicate replays without changing history. Persistence
 failure aborts the owner mutation. Existing M01 outbox events stay independent.
+
+D04 permits append-only API-018 correction under an active bound receipt or
+authenticated report ownership. Recheck scope and proof before accepting a
+replay, compare the operation ID and canonical text, and record at most one
+addendum, redacted audit row and corresponding outbox event.

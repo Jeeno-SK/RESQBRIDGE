@@ -1,0 +1,194 @@
+import "./report.css";
+import { useRef, useState, type FormEvent } from "react";
+
+import { IdentityError, requestIdentity } from "../identity/api";
+import type { API005Result, API015Request, API015Result, API016Result, API017Result, API019Request } from "../identity/contract.generated";
+
+const copy = {
+  en: { title: "Witness report", description: "What did you observe?", estimate: "Estimated people affected",
+    hazards: "Reported hazards", place: "Location or uncertainty", submit: "Submit report", waiting: "Submitting",
+    draft: "Draft", accepted: "Server received. No dispatch confirmed.", local: "Keep this page open to retain anonymous receipt access.",
+    failed: "The request could not be completed.", retry: "Retry unchanged submission", newReport: "New report",
+    correction: "Correction", append: "Append correction", saved: "Correction saved", verify: "Check receipt",
+    longitude: "Reported longitude", latitude: "Reported latitude", accuracy: "Accuracy in metres",
+    rotate: "Replace receipt proof", rotated: "Receipt proof replaced" },
+  ta: { longitude: "தீர்க்கரேகை", latitude: "அட்சரேகை", accuracy: "துல்லியம் (மீட்டர்)", title: "சாட்சி அறிக்கை", description: "நீங்கள் என்ன பார்த்தீர்கள்?", estimate: "பாதிக்கப்பட்டவர்களின் மதிப்பீடு",
+    hazards: "தெரிவிக்கப்பட்ட ஆபத்துகள்", place: "இடம் அல்லது நிச்சயமின்மை", submit: "அறிக்கையை அனுப்பு", waiting: "அனுப்புகிறது",
+    draft: "வரைவு", accepted: "சேவையகம் பெற்றது. உதவி அனுப்பப்பட்டது என உறுதி இல்லை.",
+    local: "அடையாளமற்ற ரசீதை அணுக இந்தப் பக்கத்தைத் திறந்து வைக்கவும்.",
+    failed: "கோரிக்கையை நிறைவேற்ற முடியவில்லை.", retry: "மாற்றமின்றி மீண்டும் அனுப்பு", newReport: "புதிய அறிக்கை",
+    correction: "திருத்தம்", append: "திருத்தத்தைச் சேர்", saved: "திருத்தம் சேமிக்கப்பட்டது", verify: "ரசீதைச் சரிபார்",
+    rotate: "ரசீது சான்றை மாற்று", rotated: "ரசீது சான்று மாற்றப்பட்டது" },
+};
+
+const imageCopy = {
+  en: { file: "Synthetic image (PNG or JPEG, up to 1 MiB)", upload: "Attach image", attached: "Image attached" },
+  ta: { file: "செயற்கைப் படம் (PNG அல்லது JPEG, 1 MiB வரை)", upload: "படத்தை இணை", attached: "படம் இணைக்கப்பட்டது" },
+};
+
+function newProof() {
+  if (window.location.protocol !== "https:") throw new Error("Anonymous receipts require HTTPS.");
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+export function ReportForm({ language }: { language: keyof typeof copy }) {
+  const text = copy[language];
+  const form = useRef<HTMLFormElement>(null);
+  const pending = useRef<{ payload: API015Request; proof?: string }>(null);
+  const correctionOperation = useRef<{ text: string; id: string }>(null);
+  const [receipt, setReceipt] = useState<API015Result>();
+  const [correction, setCorrection] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [retryable, setRetryable] = useState(false);
+  const [error, setError] = useState(false);
+  const [notice, setNotice] = useState<"saved" | "rotated" | "attached">();
+
+  async function run(action: () => Promise<void>) {
+    setError(false);
+    setBusy(true);
+    try { await action(); } catch (reason) {
+      if (reason instanceof IdentityError && reason.status === 404 && receipt) {
+        setReceipt(undefined);
+        pending.current = null;
+        setRetryable(false);
+      }
+      setError(true);
+    } finally { setBusy(false); }
+  }
+
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void run(async () => {
+      if (!pending.current) {
+        const estimate = String(fields.get("estimate") ?? "");
+        const place = String(fields.get("place") ?? "").trim();
+        const hazards = String(fields.get("hazards") ?? "").trim();
+        const longitude = String(fields.get("longitude") ?? "");
+        const latitude = String(fields.get("latitude") ?? "");
+        const accuracy = String(fields.get("accuracy") ?? "");
+        if (Boolean(longitude) !== Boolean(latitude) || (accuracy && !longitude)) throw new Error();
+        const point: [number, number] | undefined = longitude && latitude
+          ? [Number(longitude), Number(latitude)] : undefined;
+        const session = await requestIdentity<API005Result>("API-005").catch((reason: unknown) => {
+          if (reason instanceof IdentityError && reason.status === 401) return undefined;
+          throw reason;
+        });
+        pending.current = {
+          payload: {
+            client_uuid: crypto.randomUUID(), description: String(fields.get("description")),
+            language, source: point ? "manual" : "unknown", ...(point ? { point } : {}),
+            ...(accuracy ? { accuracy_m: Number(accuracy) } : {}), ...(estimate ? { victim_estimate: Number(estimate) } : {}),
+            ...(place ? { location_note: place } : {}), ...(hazards ? { hazards } : {}),
+          },
+          proof: session ? undefined : newProof(),
+        };
+      }
+      const attempt = pending.current;
+      try {
+        const accepted = await requestIdentity<API015Result>("API-015", {
+          method: "POST", body: attempt.payload, receiptProof: attempt.proof,
+        });
+        setReceipt(accepted);
+        setRetryable(false);
+      } catch (reason) {
+        const retry = !(reason instanceof IdentityError) || reason.status >= 500 || reason.status === 429;
+        if (!retry) pending.current = null;
+        setRetryable(retry);
+        throw reason;
+      }
+    });
+  }
+
+  function reset() {
+    form.current?.reset();
+    pending.current = null;
+    correctionOperation.current = null;
+    setCorrection("");
+    setReceipt(undefined);
+    setNotice(undefined);
+    setRetryable(false);
+    setError(false);
+  }
+
+  return <section className="witness-report" aria-labelledby="report-heading">
+    <h2 id="report-heading">{text.title}</h2>
+    <p>{receipt ? text.accepted : text.draft}</p>
+    <p>{text.local}</p>
+    {error && <p role="alert">{text.failed}</p>}
+    <form ref={form} onSubmit={send} hidden={!!receipt}>
+      <fieldset disabled={busy || !!receipt}>
+        <label>{text.description}<textarea name="description" required maxLength={4000} readOnly={retryable} /></label>
+        <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
+        <label>{text.place}<textarea name="place" maxLength={4000} readOnly={retryable} /></label>
+        <div className="coordinate-fields">
+          <label>{text.longitude}<input name="longitude" type="number" step="any" min={-180} max={180} readOnly={retryable} /></label>
+          <label>{text.latitude}<input name="latitude" type="number" step="any" min={-90} max={90} readOnly={retryable} /></label>
+          <label>{text.accuracy}<input name="accuracy" type="number" min={0} max={99999999} readOnly={retryable} /></label>
+        </div>
+        <label>{text.hazards}<textarea name="hazards" maxLength={4000} readOnly={retryable} /></label>
+        <button>{busy ? text.waiting : retryable ? text.retry : text.submit}</button>
+        {retryable && <button type="button" onClick={reset}>{text.newReport}</button>}
+      </fieldset>
+    </form>
+    {receipt && <fieldset disabled={busy}>
+      <p>{receipt.report_id}</p>
+      <button onClick={() => void run(async () => {
+        await requestIdentity<API016Result>("API-016", {
+          method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof,
+        });
+      })}>{text.verify}</button>
+      {pending.current?.proof && <button onClick={() => void run(async () => {
+        const replacement = newProof();
+        await requestIdentity<API017Result>("API-017", {
+          method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof, replacementProof: replacement,
+        });
+        if (pending.current) pending.current.proof = replacement;
+        setNotice("rotated");
+      })}>{text.rotate}</button>}
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        void run(async () => {
+          if (correctionOperation.current?.text !== correction) {
+            correctionOperation.current = { text: correction, id: crypto.randomUUID() };
+          }
+          await requestIdentity("API-018", {
+            method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof,
+            body: { correction, operation_id: correctionOperation.current.id },
+          });
+          setCorrection("");
+          correctionOperation.current = null;
+          setNotice("saved");
+        });
+      }}>
+        <label>{text.correction}<textarea value={correction} onChange={(event) => setCorrection(event.target.value)} maxLength={4000} required /></label>
+        <button>{text.append}</button>
+      </form>
+      {!pending.current?.proof && <form onSubmit={(event) => {
+        event.preventDefault();
+        const upload = event.currentTarget;
+        const file = new FormData(upload).get("image");
+        void run(async () => {
+          if (!(file instanceof File) || !file.size || file.size > 1024 * 1024) throw new Error();
+          const mediaType = file.type;
+          if (mediaType !== "image/png" && mediaType !== "image/jpeg") throw new Error();
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let binary = "";
+          for (const byte of bytes) binary += String.fromCharCode(byte);
+          const body: API019Request = { artifact: btoa(binary), media_type: mediaType };
+          await requestIdentity("API-019", { method: "POST", id: receipt.report_id, body });
+          upload.reset();
+          setNotice("attached");
+        });
+      }}>
+        <label>{imageCopy[language].file}<input name="image" type="file" accept="image/png,image/jpeg" required /></label>
+        <button>{imageCopy[language].upload}</button>
+      </form>}
+      {notice && <p role="status" aria-label={notice === "attached" ? imageCopy[language].attached : undefined}>
+        {notice === "attached" ? imageCopy[language].attached : text[notice]}
+      </p>}
+      <button onClick={reset}>{text.newReport}</button>
+    </fieldset>}
+  </section>;
+}

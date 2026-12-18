@@ -8,7 +8,11 @@ from common.audit import AuditUnavailable
 from .models import AuditEvent, SecurityEvent
 
 logger = logging.getLogger("resqbridge.security")
-IDENTITY_ACTIONS = {
+BUSINESS_ACTIONS = {
+    "report_received": "reports",
+    "receipt_rotated": "reports",
+    "report_addendum": "report_addenda",
+    "report_attachment": "attachments",
     "organization_created": "organizations",
     "membership_created": "memberships",
     "membership_changed": "memberships",
@@ -37,12 +41,12 @@ SECURITY_OUTCOMES = {
 def record_audit(*, action, target_id, actor_id, org_id, correlation_id):
     if (
         not transaction.get_connection().in_atomic_block
-        or action not in IDENTITY_ACTIONS
+        or action not in BUSINESS_ACTIONS
     ):
         raise AuditUnavailable("Mandatory audit event is invalid.")
     values = {
         "action": action,
-        "target_type": IDENTITY_ACTIONS[action],
+        "target_type": BUSINESS_ACTIONS[action],
         "target_id": target_id,
         "actor_id": actor_id,
         "org_id": org_id,

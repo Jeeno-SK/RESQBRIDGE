@@ -1,6 +1,7 @@
 import os
 
 from apps.security_audit.policy import load_allowed_hosts, load_policy
+from apps.witness_reporting.policy import receipt_hours
 from common.simulation import UnsafeEnvironment, validate_environment
 
 from .base import *
@@ -25,3 +26,5 @@ DATABASES = {
 }
 
 REQUEST_PROTECTION = load_policy(os.environ)
+
+RECEIPT_HOURS = receipt_hours(os.environ)

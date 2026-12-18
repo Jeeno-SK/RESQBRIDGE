@@ -29,3 +29,25 @@ the original approved snapshot.
 The owner approved the [D04 M02 amendment](security/DECISIONS.md#d04-m02-amendment)
 and [SC-14](database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters)
 for transactional identity audit and shared request protection.
+
+
+## Approved hackathon MVP release profile
+
+The owner approved the [nine-module profile](HACKATHON_MVP_PROPOSAL.md) and
+its implementation order. A deferred migration phase may be skipped only
+after dependency closure, migration integrity and future upgrade compatibility
+are verified. The full 20-module baseline remains authoritative for the full
+profile.
+
+The owner approved release-profile-aware outbox consumption for M16. Declare
+enabled and deferred consumers explicitly in validated release configuration.
+M15 is deferred in the MVP profile and mandatory in the full profile.
+Preserve `MessageDeliveryChanged`, its history, retries and idempotency.
+Require real receipts for all mandatory consumers enabled in an event's release
+profile. Invalid configurations and missing enabled consumers must fail safely.
+See the [M16 profile requirements](modules/M16-communications.md#release-profile-consumption).
+
+The owner approved the [D04 M03 amendment](security/DECISIONS.md#d04-m03-amendment)
+for receipt-bound append-only correction and a validated receipt lifetime.
+The [API-019 amendment](security/DECISIONS.md#approved-m03-api-019-amendment)
+governs declared image types and the decoded pixel limit.
