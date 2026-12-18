@@ -25,6 +25,10 @@ const imageCopy = {
   en: { file: "Synthetic image (PNG or JPEG, up to 1 MiB)", upload: "Attach image", attached: "Image attached" },
   ta: { file: "செயற்கைப் படம் (PNG அல்லது JPEG, 1 MiB வரை)", upload: "படத்தை இணை", attached: "படம் இணைக்கப்பட்டது" },
 };
+const groups = {
+  en: { incident: "Incident details", location: "Location", hazards: "Hazards and observations", evidence: "Receipt and evidence", coordinates: "Enter coordinates manually" },
+  ta: { incident: "சம்பவ விவரங்கள்", location: "இடம்", hazards: "ஆபத்துகள் மற்றும் கவனிப்புகள்", evidence: "ரசீது மற்றும் ஆதாரம்", coordinates: "ஆயத்தொலைவுகளை உள்ளிடவும்" },
+};
 
 const gpsCopy = {
   en: { use: "Use device location", pending: "Finding location…", fallback: "Device location unavailable. Enter coordinates or leave them blank." },
@@ -39,6 +43,7 @@ function newProof() {
 
 export function ReportForm({ language }: { language: keyof typeof copy }) {
   const text = copy[language];
+  const group = groups[language];
   const form = useRef<HTMLFormElement>(null);
   const pending = useRef<{ payload: API015Request; proof?: string }>(null);
   const correctionOperation = useRef<{ text: string; id: string }>(null);
@@ -154,30 +159,45 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
     setError(false);
   }
 
-  return <section className="witness-report" aria-labelledby="report-heading">
-    <h2 id="report-heading">{text.title}</h2>
-    <p>{receipt ? text.accepted : text.draft}</p>
-    <p>{text.local}</p>
+  return <section className="witness-report card" aria-labelledby="report-heading">
+    <header className="section-heading"><h2 id="report-heading">{text.title}</h2>{!receipt && <span className="state-pill">{text.draft}</span>}</header>
+    {receipt && <p className="receipt-notice">{text.accepted}</p>}
     {error && <p role="alert">{text.failed}</p>}
     <form ref={form} onSubmit={send} hidden={!!receipt}>
-      <fieldset disabled={busy || !!receipt}>
-        <label>{text.description}<textarea name="description" required maxLength={4000} readOnly={retryable} /></label>
-        <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
+      <fieldset disabled={busy || !!receipt} aria-busy={busy}>
+        <div className="form-group" aria-labelledby="report-incident">
+          <h3 id="report-incident">{group.incident}</h3>
+          <label>{text.description}<textarea name="description" required maxLength={4000} readOnly={retryable} /></label>
+          <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
+        </div>
+        <div className="form-group" aria-labelledby="report-location">
+        <h3 id="report-location">{group.location}</h3>
         <label>{text.place}<textarea name="place" maxLength={4000} readOnly={retryable} /></label>
+        <button className="button-secondary" type="button" disabled={retryable || gps === "finding"} onClick={deviceLocation}>{gps === "finding" ? gpsCopy[language].pending : gpsCopy[language].use}</button>
+        {gps === "unavailable" && <p aria-live="polite">{gpsCopy[language].fallback}</p>}
+        <div className="manual-coordinates">
+        <p className="muted">{group.coordinates}</p>
         <div className="coordinate-fields">
           <label>{text.longitude}<input name="longitude" type="number" step="any" min={-180} max={180} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
           <label>{text.latitude}<input name="latitude" type="number" step="any" min={-90} max={90} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
           <label>{text.accuracy}<input name="accuracy" type="number" min={0} max={99999999} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
         </div>
+        </div>
+        </div>
+        <div className="form-group" aria-labelledby="report-hazards">
+        <h3 id="report-hazards">{group.hazards}</h3>
         <label>{text.hazards}<textarea name="hazards" maxLength={4000} readOnly={retryable} /></label>
+        </div>
+        <div className="form-actions">
         <button disabled={gps === "finding"}>{busy ? text.waiting : retryable ? text.retry : text.submit}</button>
-        <button type="button" disabled={retryable || gps === "finding"} onClick={deviceLocation}>{gps === "finding" ? gpsCopy[language].pending : gpsCopy[language].use}</button>
-        {gps === "unavailable" && <p aria-live="polite">{gpsCopy[language].fallback}</p>}
         {retryable && <button type="button" onClick={reset}>{text.newReport}</button>}
+        </div>
       </fieldset>
     </form>
     {receipt && <fieldset disabled={busy}>
-      <p>{receipt.report_id}</p>
+      <h3>{group.evidence}</h3>
+      <p><code>{receipt.report_id}</code></p>
+      {pending.current?.proof && <p className="muted">{text.local}</p>}
       <button onClick={() => void run(async () => {
         await requestIdentity<API016Result>("API-016", {
           method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof,

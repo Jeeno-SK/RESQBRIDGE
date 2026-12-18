@@ -43,7 +43,13 @@ export function clearLocationReview(userId: string) {
   sessionStorage.removeItem(`location-review:${userId}`);
 }
 
-export function LocationReview({ language, userId }: { language: keyof typeof labels; userId: string }) {
+export function LocationReview({ language, userId, target, organization, onIncident }: {
+  language: keyof typeof labels;
+  userId: string;
+  target?: { report: string; scope: string };
+  organization?: string;
+  onIncident: (target: { resolution: string; scope: string }) => void;
+}) {
   const text = labels[language];
   const storageKey = `location-review:${userId}`;
   const [saved] = useState(() => {
@@ -53,14 +59,25 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
       return {};
     }
   });
-  const [scope, setScope] = useState(saved.scope ?? "");
+  const [scope, setScope] = useState(saved.scope ?? organization ?? "");
+  const [report, setReport] = useState(target?.report ?? "");
   const [identifier, setIdentifier] = useState(saved.id ?? "");
   const [evidence, setEvidence] = useState<API021Result>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!saved.id) return;
+    if (!target) return;
+    setScope(target.scope);
+    setReport(target.report);
+    setEvidence(undefined);
+    setIdentifier("");
+    setFailed(false);
+    sessionStorage.removeItem(storageKey);
+  }, [target, storageKey]);
+
+  useEffect(() => {
+    if (!saved.id || target) return;
     const controller = new AbortController();
     setBusy(true);
     void requestIdentity<API021Result>("API-021", {
@@ -72,7 +89,7 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
       }
     }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
-  }, [saved, storageKey]);
+  }, [saved, storageKey, target]);
 
   async function load(id: string) {
     const result = await requestIdentity<API021Result>("API-021", { id, scope: scope.trim() });
@@ -117,16 +134,16 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
         setEvidence(undefined);
         sessionStorage.removeItem(storageKey);
       }} /></label>
-      <form onSubmit={(event) => submit(event, async (fields) => {
+      <form className="form-row" onSubmit={(event) => submit(event, async (fields) => {
         setEvidence(undefined);
         const body: API020Request = { report_id: String(fields.get("report")).trim(), source: "report" };
         const row = await requestIdentity<API020Result>("API-020", { method: "POST", body, scope: scope.trim() });
         await load(row.id);
       })}>
-        <label>{text.report}<input name="report" required /></label>
+        <label>{text.report}<input name="report" required value={report} onChange={(event) => setReport(event.target.value)} /></label>
         <button>{text.normalize}</button>
       </form>
-      <form onSubmit={(event) => submit(event, async () => {
+      <form className="form-row" onSubmit={(event) => submit(event, async () => {
         setEvidence(undefined);
         await load(identifier.trim());
       })}>
@@ -134,6 +151,7 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
         <button>{text.load}</button>
       </form>
       {failed && <p role="alert">{text.failed}</p>}
+      {busy && <p className="muted" aria-live="polite">{language === "en" ? "Loading location evidence…" : "இடத் தகவல் ஏற்றப்படுகிறது…"}</p>}
       {evidence && <>
         <p>{text.report} <code>{evidence.report_id}</code></p>
         {points.length > 0 && <figure>
@@ -155,6 +173,10 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
           <p>{text.revision} {evidence.reviewed.revision} · {evidence.reviewed.rationale}</p>
           <p>{text.reviewed} <code>{evidence.reviewed.id}</code></p>
           <p>{text.reviewer} <code>{evidence.reviewed.reviewer_id}</code></p>
+          <button type="button" className="button-secondary"
+            onClick={() => evidence.reviewed && onIncident({ resolution: evidence.reviewed.id, scope: scope.trim() })}>
+            {language === "en" ? "Use reviewed location in an incident" : "மதிப்பாய்வு செய்த இடத்தைச் சம்பவத்தில் பயன்படுத்து"}
+          </button>
         </>}
         <form key={evidence.id} onSubmit={(event) => submit(event, async (fields) => {
           const body: API022Request = { ...position(fields), rationale: String(fields.get("rationale")) };

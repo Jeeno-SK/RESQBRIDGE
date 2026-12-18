@@ -1,32 +1,12 @@
-.witness-report {
-  max-width: 42rem;
-  margin-block: 1.5rem;
-}
-.witness-report fieldset {
-  border: 1px solid #cbd5e1;
-  border-radius: .75rem;
-  padding: 1rem;
-}
-.witness-report label {
-  display: grid;
-  gap: .25rem;
-  margin-block: .75rem;
-}
-.witness-report input,
-.witness-report textarea {
-  box-sizing: border-box;
-  font: inherit;
-  padding: .45rem;
-  width: 100%;
-}
-.witness-report textarea {
-  min-height: 4.5rem;
-}
-.witness-report button {
-  margin: .25rem;
-}
-.witness-report .coordinate-fields {
-  display: grid;
-  gap: .75rem;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-}
+.witness-report { max-width: 54rem; }
+.witness-report .form-group { display: grid; gap: .75rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.witness-report .form-group h3 { margin: 0; font-size: 1rem; }
+.witness-report .form-group > button { justify-self: start; }
+.witness-report textarea { min-height: 4.5rem; }
+.witness-report .form-actions { padding-top: .8rem; border-top: 1px solid var(--line); margin-bottom: 0; }
+.witness-report .coordinate-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .65rem; }
+.witness-report .manual-coordinates { padding: .7rem; background: var(--soft); border-radius: .45rem; }
+.witness-report .manual-coordinates p { margin: 0 0 .5rem; font-size: .83rem; }
+.witness-report fieldset > form { display: grid; justify-items: start; gap: .65rem; margin: .85rem 0; }
+.witness-report fieldset > form > label { justify-self: stretch; }
+.witness-report fieldset > button { margin-inline-end: .45rem; margin-block-end: .35rem; }

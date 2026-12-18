@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { IdentityError, requestIdentity } from "../identity/api";
 import type {
-  API021Result, API029Result, API030Result, API054Result, API055Result, API056Result, API057Request,
+  API009Result, API021Result, API029Result, API030Result, API054Result, API055Result, API056Result, API057Request,
 } from "../identity/contract.generated";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
 import { Communications } from "../communications/Communications";
@@ -73,7 +73,14 @@ function message(error: unknown) {
   }
 }
 
-export function DispatchCenter({ organization, language }: { organization: string; language: "en" | "ta" }) {
+export function DispatchCenter({ organization, language, membershipScope, memberships, onAccess, onLocation }: {
+  organization: string;
+  language: "en" | "ta";
+  membershipScope: string;
+  memberships: API009Result["items"];
+  onAccess: (allowed: boolean) => void;
+  onLocation: (target: { report: string; scope: string }) => void;
+}) {
   const [scope, setScope] = useState(() => new URLSearchParams(location.search).get("dispatchOrg") ?? organization);
   const [filters, setFilters] = useState(new URLSearchParams());
   const [queue, setQueue] = useState<API054Result>();
@@ -84,15 +91,27 @@ export function DispatchCenter({ organization, language }: { organization: strin
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [operation, setOperation] = useState<API057Request>();
+  const localMembers = membershipScope && membershipScope === scope
+    ? memberships.filter(({ state, account_active }) => state === "active" && account_active !== false)
+    : [];
 
   useEffect(() => {
     const controller = new AbortController();
     void requestIdentity<API054Result>("API-054", { scope, query: filters, signal: controller.signal })
-      .then(setQueue).catch((error: unknown) => {
-        if (!controller.signal.aborted) setQueueError(message(error));
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setQueue(result);
+        onAccess(true);
+      }).catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof IdentityError && [401, 403].includes(error.status)) {
+          onAccess(false);
+          setDetail(undefined);
+        }
+        setQueueError(message(error));
       });
     return () => controller.abort();
-  }, [scope, filters, revision]);
+  }, [scope, filters, revision, onAccess]);
 
   useEffect(() => {
     if (!selected) return;
@@ -161,8 +180,8 @@ export function DispatchCenter({ organization, language }: { organization: strin
     }
   }
 
-  return <section id="dispatch-center" className="dispatch-center" aria-labelledby="dispatch-title">
-    <header><h3 id="dispatch-title">Dispatcher command center</h3><p>Synthetic simulation</p></header>
+  return <section id="dispatch-center" className="dispatch-center card" aria-labelledby="dispatch-title">
+    <header className="section-heading"><h3 id="dispatch-title">Dispatcher command center</h3></header>
     <fieldset disabled={busy}>
       <form className="dispatch-filters" onSubmit={(event) => {
         event.preventDefault();
@@ -176,13 +195,13 @@ export function DispatchCenter({ organization, language }: { organization: strin
           q: String(fields.get("q")), state: String(fields.get("state")), sort: String(fields.get("sort")),
         }));
       }}>
-        <label>Organization ID<input name="scope" defaultValue={scope} /></label>
         <label>Incident ID<input name="q" type="search" maxLength={120} /></label>
         <label>Status<select name="state"><option value="">All statuses</option>
           {states.map((state) => <option key={state} value={state}>{label(state)}</option>)}</select></label>
         <label>Sort<select name="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+        <label>Organization ID<input name="scope" defaultValue={scope} /></label>
         <button>Apply</button>
-        <button type="button" onClick={refresh}>Refresh</button>
+        <button className="button-secondary" type="button" onClick={refresh}>Refresh</button>
       </form>
       {queue && <dl className="dispatch-summary">
         <div><dt>Organization incidents</dt><dd>{Object.values(queue.counts).reduce((sum, count) => sum + count, 0)}</dd></div>
@@ -216,12 +235,18 @@ export function DispatchCenter({ organization, language }: { organization: strin
         </nav>
         <article>
           {detailError && <p role="alert">{detailError}</p>}
-          {!selected && <p>Select an incident to review.</p>}
+          {!selected && <div className="empty-state"><h4>Incident details</h4><p>Select an incident from the queue to review its evidence and coordination history.</p></div>}
           {selected && !detail && !detailError && <p role="status">Loading incident…</p>}
           {detail && <>
             <h4>Unified Incident Record</h4>
-            <p><strong>{label(detail.incident.state)}</strong> · <code>{detail.incident.id}</code></p>
-            <h5>Location evidence</h5>
+            <p className="record-meta"><strong className="state-pill">{label(detail.incident.state)}</strong><code>{detail.incident.id}</code></p>
+            <div className="detail-links">
+              <a href="#dispatch-evidence">Evidence</a>
+              <a href="#dispatch-decisions">Decisions</a>
+              <a href="#dispatch-messaging">Communications</a>
+              <a href="#dispatch-resources">Resources</a>
+            </div>
+            <h5 id="dispatch-evidence">Location evidence</h5>
             <Location key={detail.incident.id} detail={detail} />
             <h5>Reported observations</h5>
             {detail.provenance.report_links.length ? <div className="dispatch-reports">
@@ -231,7 +256,8 @@ export function DispatchCenter({ organization, language }: { organization: strin
                 <p>{row.provenance.observed_at ? date(row.provenance.observed_at) : "Unknown observation time"}</p>
                 <p>{row.provenance.location_note || "No location note"}</p>
                 <p>{row.provenance.hazards || "No hazards recorded"} · {row.provenance.victim_estimate ?? "Unknown"} estimated affected</p>
-                <p>{row.provenance.point?.join(", ") ?? "Unknown coordinates"} · {row.provenance.source} ? {row.provenance.accuracy_m == null ? "Unknown uncertainty" : `?${row.provenance.accuracy_m} m`}</p>
+                <p>{row.provenance.point?.join(", ") ?? "Unknown coordinates"} · {row.provenance.source} · {row.provenance.accuracy_m == null ? "Unknown uncertainty" : `±${row.provenance.accuracy_m} m`}</p>
+                <button type="button" className="button-secondary" onClick={() => onLocation({ report: row.report_id, scope })}>Review report location</button>
               </section>)}
             </div> : <p>No linked reports.</p>}
             <h5>Potential duplicate reports</h5>
@@ -244,7 +270,7 @@ export function DispatchCenter({ organization, language }: { organization: strin
             <ol>{detail.timeline.history.map((row) => <li key={row.id}>
               <time>{date(row.created_at)}</time> · {label(row.event_type)} · {row.rationale} · <code>{row.actor_id}</code>
             </li>)}</ol>
-            <h5>Simulated coordination decisions</h5>
+            <h5 id="dispatch-decisions">Simulated coordination decisions</h5>
             {detail.timeline.decisions.length ? <ol>{detail.timeline.decisions.map((row) => <li key={row.id}>
               <time>{date(row.created_at)}</time> · {row.decision} · {row.rationale} · <code>{row.actor_id}</code>
             </li>)}</ol> : <p>No decisions recorded.</p>}
@@ -253,12 +279,12 @@ export function DispatchCenter({ organization, language }: { organization: strin
               <label>Rationale<textarea name="rationale" required maxLength={4000} defaultValue={operation?.rationale} /></label>
               <button>Record simulated decision</button>
             </form>
-            <Communications key={detail.incident.id} sender={{
-              incident: detail.incident.id, scope, decisions: detail.timeline.decisions,
-            }} />
-            <ResourceCoordination key={`resources:${detail.incident.id}`} dispatcher={{
-              incident: detail.incident.id, scope, decisions: detail.timeline.decisions,
-            }} />
+            <div id="dispatch-messaging"><Communications key={detail.incident.id} sender={{
+              incident: detail.incident.id, scope, decisions: detail.timeline.decisions, memberships: localMembers,
+            }} /></div>
+            <div id="dispatch-resources"><ResourceCoordination key={`resources:${detail.incident.id}`} dispatcher={{
+              incident: detail.incident.id, scope, decisions: detail.timeline.decisions, memberships: localMembers.filter(({ role }) => role === "responder"),
+            }} /></div>
             <details>
               <summary>Incident reconciliation and lifecycle</summary>
               <IncidentReview key={detail.incident.id} language={language} initialId={detail.incident.id} initialScope={scope}

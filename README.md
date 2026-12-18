@@ -52,6 +52,12 @@ MVP migrations through `bootstrap_m13`. If port 5173 is occupied, set
 HTTPS setup below for browser location, private receipt handling, and the
 authenticated end-to-end demo.
 
+The landing page offers witness reporting and account access. After sign-in,
+use **My workspace** for account and role-scoped tools and **Witness reporting**
+to return to your report. Dispatcher access opens the incident queue, location
+review, and incident review. A message or assignment shared with its intended
+recipient opens through **Message & assignment access**.
+
 ### HTTPS demo
 
 Prepare a trusted loopback certificate and matching key using the
@@ -72,8 +78,8 @@ docker @demo up -d --build --wait web communications
    organization and synthetic dispatcher and responder accounts using the
    [M13 runbook](docs/deployment/M13_ACCEPTANCE.md#start-and-exercise-m13).
 2. Submit nearby synthetic witness reports. Normalize and review the location
-   in M04. Open the incident in M07, compare match candidates, and link the
-   reports explicitly. Verify the incident.
+   in M04. Select **Use reviewed location in an incident**, compare match
+   candidates, and link the reports explicitly. Verify the incident.
 3. Open the M12 dispatcher queue, inspect provenance, and save a reviewed
    coordination decision. Register and reserve a synthetic resource against
    that decision and the intended responder membership.

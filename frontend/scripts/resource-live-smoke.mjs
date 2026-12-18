@@ -105,6 +105,11 @@ for (const engine of [chromium, firefox]) {
     await expect(communications.locator(".communication-state")).toHaveText("acknowledged");
 
     const access = receiver.getByRole("region", { name: "Simulated assignment access" });
+    await expect(receiver.getByRole("button", { name: "Dispatch", exact: true })).toHaveCount(0);
+    await receiver.getByRole("button", { name: "Dispatcher access", exact: true }).click();
+    await expect(receiver.getByRole("region", { name: "Dispatcher command center" }).getByRole("alert"))
+      .toHaveText("Dispatcher access is required for this organization.");
+    await receiver.getByRole("button", { name: "Message & assignment access", exact: true }).click();
     await access.getByLabel("Simulated assignment ID").fill(id);
     await access.getByRole("button", { name: "Open simulated assignment" }).click();
     await expect(access.locator(".assignment-status")).toHaveText("reserved");

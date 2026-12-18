@@ -19,6 +19,8 @@ for (const engine of [chromium, firefox]) {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Go to account access" })).toBeFocused();
+    await page.keyboard.press("Tab");
     const description = page.locator('textarea[name="description"]');
     await expect(description).toBeFocused();
     await page.keyboard.type("Synthetic witness report");
@@ -26,12 +28,14 @@ for (const engine of [chromium, firefox]) {
     await expect(page.locator("html")).toHaveAttribute("lang", "ta");
     await expect(description).toHaveValue("Synthetic witness report");
     await page.getByRole("button", { name: "English" }).press("Enter");
-    for (let index = 0; index < 3; index++) await page.keyboard.press("Tab");
+    for (let index = 0; index < 4; index++) await page.keyboard.press("Tab");
     await expect(page.getByLabel("Estimated people affected")).toBeFocused();
     await page.keyboard.type("2");
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Location or uncertainty")).toBeFocused();
     await page.keyboard.type("Uncertain synthetic location");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Use device location" })).toBeFocused();
     for (let index = 0; index < 4; index++) await page.keyboard.press("Tab");
     await expect(page.getByLabel("Reported hazards")).toBeFocused();
     await page.keyboard.type("Witness observed synthetic debris");
@@ -58,6 +62,7 @@ for (const engine of [chromium, firefox]) {
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("button", { name: "Sign out" })).toBeEnabled();
+    await page.getByRole("button", { name: "Witness reporting", exact: true }).click();
     const reset = page.getByRole("button", { name: "New report" });
     if (await reset.isVisible()) await reset.click();
     await description.fill("Synthetic report with attachment");
