@@ -54,3 +54,6 @@ governs declared image types and the decoded pixel limit.
 
 The owner approved the [M04 API amendment](security/DECISIONS.md#approved-m04-api-amendment)
 for the scoped location projection and database-sized accuracy limit.
+
+The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
+for matching windows, protected reviewer projections and the closure guard.

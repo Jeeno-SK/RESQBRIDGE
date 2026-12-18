@@ -24,6 +24,12 @@ SCOPED_ROLES = {
     "location_observations": "dispatcher",
     "location_observation": "dispatcher",
     "location_resolutions": "dispatcher",
+    "incidents": "dispatcher",
+    "incident": "dispatcher",
+    "incident_candidates": "dispatcher",
+    "match_candidate": "dispatcher",
+    "incident_links": "dispatcher",
+    "incident_unlink": "dispatcher",
 }
 
 

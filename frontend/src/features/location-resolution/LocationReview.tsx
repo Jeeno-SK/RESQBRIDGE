@@ -153,6 +153,7 @@ export function LocationReview({ language, userId }: { language: keyof typeof la
         </dl>
         {evidence.reviewed && <>
           <p>{text.revision} {evidence.reviewed.revision} · {evidence.reviewed.rationale}</p>
+          <p>{text.reviewed} <code>{evidence.reviewed.id}</code></p>
           <p>{text.reviewer} <code>{evidence.reviewed.reviewer_id}</code></p>
         </>}
         <form key={evidence.id} onSubmit={(event) => submit(event, async (fields) => {

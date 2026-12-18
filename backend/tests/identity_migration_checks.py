@@ -54,7 +54,13 @@ def run(mode):
         targets = [
             node
             for app in sorted(executor.loader.migrated_apps)
-            if app not in {"security_audit", "witness_reporting", "location_resolution"}
+            if app
+            not in {
+                "security_audit",
+                "witness_reporting",
+                "location_resolution",
+                "incident_reconciliation",
+            }
             for node in executor.loader.graph.leaf_nodes(app)
         ]
         assert not executor.migration_plan(targets)

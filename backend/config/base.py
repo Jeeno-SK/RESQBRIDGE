@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from apps.incident_reconciliation.policy import match_limits
 from apps.security_audit.policy import load_policy
 
 ROOT_URLCONF = "config.urls"
@@ -10,6 +11,7 @@ INSTALLED_APPS = [
     "apps.security_audit",
     "apps.witness_reporting",
     "apps.location_resolution",
+    "apps.incident_reconciliation",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -66,3 +68,4 @@ LOGGING = {
 REQUEST_PROTECTION = load_policy({})
 
 RECEIPT_HOURS = 24
+INCIDENT_MATCH_LIMITS = match_limits({})

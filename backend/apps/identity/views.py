@@ -81,14 +81,18 @@ def parse_id(value):
         raise Rejected(422, "invalid_identifier") from error
 
 
-def body(request, fields, required=(), *, parse_float=float):
+def body(request, fields, required=(), *, parse_float=float, allow_empty=False):
     if request.content_type != "application/json":
         raise Rejected(415, "unsupported_media_type")
     try:
         values = json.loads(request.body, parse_float=parse_float)
     except (UnicodeError, ValueError, RecursionError) as error:
         raise Rejected(400, "invalid_json") from error
-    if not isinstance(values, dict) or not values or values.keys() - fields.keys():
+    if (
+        not isinstance(values, dict)
+        or (not values and not allow_empty)
+        or values.keys() - fields.keys()
+    ):
         raise Rejected(422, "invalid_fields")
     if set(required) - values.keys():
         raise Rejected(422, "missing_fields")

@@ -24,6 +24,12 @@ ROUTES = {
     "location_observations",
     "location_observation",
     "location_resolutions",
+    "incidents",
+    "incident",
+    "incident_candidates",
+    "match_candidate",
+    "incident_links",
+    "incident_unlink",
     "audit_events",
     "security_events",
 }
