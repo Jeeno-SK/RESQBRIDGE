@@ -155,4 +155,6 @@ API-056, and makes new API-057 decisions conditional on the current incident
 ETag. M12 owns append-only decision records and emits
 `DispatchDecisionRecorded` in the same transaction as the audit evidence.
 See the [M12 verification record and demo](deployment/M12_ACCEPTANCE.md).
-Owner acceptance is pending.
+The owner verified the live demonstration and approved M12 for acceptance
+and integration. [PR #8](https://github.com/Jeeno-SK/RESQBRIDGE/pull/8)
+records the merge revision and hosted checks.

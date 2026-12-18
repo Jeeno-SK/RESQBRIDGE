@@ -115,10 +115,16 @@ concurrent idempotency, one audit record and one outbox event.
   location layers, decision persistence and reload at desktop and mobile
   widths. M07 closure stayed guarded.
 - M00 four-environment isolation, dependency recovery, restore and application
-  rollback passed. M00?M04 and M07 live-browser regression suites passed.
-  M01?M04 and M07 PostGIS clean and upgrade fixtures, M00 spatial and outbox
+  rollback passed. M00-M04 and M07 live-browser regression suites passed.
+  M01-M04 and M07 PostGIS clean and upgrade fixtures, M00 spatial and outbox
   checks, and M01 provisioning and last-admin concurrency passed.
 - Browser checks also exercised an empty search, a failed queue load, and
   retry of a failed decision submission with the same operation UUID.
 
-Owner acceptance and hosted verification are tracked on the M12 pull request.
+## Owner acceptance
+
+The owner verified the running HTTPS demonstration and approved M12 for
+acceptance and integration. [PR #8](https://github.com/Jeeno-SK/RESQBRIDGE/pull/8)
+records the integration revision and hosted checks. The
+[develop workflow history](https://github.com/Jeeno-SK/RESQBRIDGE/actions?query=branch%3Adevelop)
+records post-merge verification.
