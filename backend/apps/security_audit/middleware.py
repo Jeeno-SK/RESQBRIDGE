@@ -9,7 +9,7 @@ from apps.identity.selectors import visible_orgs
 from apps.identity.sessions import current_user
 from common.errors import api_error
 
-from .policy import trusted_source
+from .policy import trusted_source, trusted_tls
 from .rates import RateExceeded, apply_limits
 from .services import SECURITY_OUTCOMES, record_security_event
 
@@ -20,6 +20,7 @@ SCOPED_ROLES = {
     "account": "admin",
     "audit_events": "auditor",
     "security_events": "auditor",
+    "report_attachment": "reporter",
 }
 
 
@@ -33,6 +34,8 @@ class RequestProtection:
             "/api/v1/health/ready/",
         }:
             return self.get_response(request)
+        if trusted_tls(request, settings.REQUEST_PROTECTION[2]):
+            request.META["wsgi.url_scheme"] = "https"
         actor = org = None
         try:
             route = resolve(request.path_info).url_name or "unmatched"
@@ -86,7 +89,12 @@ class RequestProtection:
             )
             response["Retry-After"] = "3"
         else:
-            if body_size > settings.DATA_UPLOAD_MAX_MEMORY_SIZE:
+            limit = (
+                settings.ATTACHMENT_REQUEST_BODY_LIMIT
+                if (route, method) == ("report_attachment", "POST")
+                else settings.API_REQUEST_BODY_LIMIT
+            )
+            if body_size > limit:
                 response = api_error(
                     request, 413, "request_too_large", "Request body is too large."
                 )

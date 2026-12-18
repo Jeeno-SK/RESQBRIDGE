@@ -59,3 +59,7 @@ the window end and count, with an index for expiry maintenance. Atomic upserts
 share budgets across API workers. Counters contain no raw source or subject
 identifiers. Only the migration role removes expired counters. E05 and E06
 retain their approved fields and deny runtime modification and deletion.
+
+E46 expiry is enforced under the D04 M03 amendment. Stamp each new receipt using
+the validated deployment policy. Correction leaves expiry unchanged. Rotation
+preserves the existing expiry and receipt provenance.

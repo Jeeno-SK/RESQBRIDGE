@@ -116,3 +116,21 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 
 Baseline [REST operations](../api/OPERATIONS.md) API-075, API-076, API-077, API-078 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).
+
+
+## Release-profile consumption
+
+The full profile keeps M15 mandatory for `MessageDeliveryChanged`. The MVP
+profile defers M15 explicitly. Validate the enabled and deferred consumer
+configuration against the catalog before starting a worker. Preserve each
+event's release-profile obligation across retries and deployment changes.
+An enabled mandatory consumer that is missing or fails must prevent
+completion. A deferred consumer receives no fabricated receipt. Preserve
+the event and its history for future M15 integration without duplicating any
+already recorded effects.
+
+Before M16 acceptance, test MVP and full-profile completion, invalid
+configuration, a missing enabled handler, bounded retries and duplicate
+delivery. Verify migration compatibility with existing events and receipts
+and a future upgrade to the full profile. Keep existing event names and
+payloads. Runtime implementation belongs to the M16 milestone.

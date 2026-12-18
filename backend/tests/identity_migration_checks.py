@@ -54,7 +54,7 @@ def run(mode):
         targets = [
             node
             for node in executor.loader.graph.leaf_nodes()
-            if node[0] != "security_audit"
+            if node[0] not in {"security_audit", "witness_reporting"}
         ]
         assert not executor.migration_plan(targets)
         applied = executor.recorder.applied_migrations()
@@ -75,7 +75,8 @@ def run(mode):
             "migration-" + str(uuid4()), "synthetic-migration-fixture"
         )
         assert user.check_password("synthetic-migration-fixture")
-        user.delete()
+        historical = executor.loader.project_state(targets).apps
+        historical.get_model("identity", "User").objects.filter(pk=user.pk).delete()
         if row:
             assert OutboxEvent.objects.filter(
                 pk=row.pk, correlation_id=row.correlation_id

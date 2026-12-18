@@ -5,11 +5,13 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if (number >= 3 && number <= 14) operations[operation.operationId] = path;
+    if (number >= 3 && number <= 19) operations[operation.operationId] = path;
   }
 }
 
 function type(schema) {
+  if (schema.const !== undefined) return JSON.stringify(schema.const);
+  if (schema.prefixItems) return `[${schema.prefixItems.map(type).join(", ")}]`;
   if (schema.enum) return schema.enum.map((item) => JSON.stringify(item)).join(" | ");
   if (Array.isArray(schema.type)) return schema.type.map((item) => type({ type: item })).join(" | ");
   if (schema.type === "integer") return "number";

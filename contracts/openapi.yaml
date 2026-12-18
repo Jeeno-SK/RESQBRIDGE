@@ -18454,14 +18454,19 @@
       "API-019Request": {
         "type": "object",
         "additionalProperties": false,
+        "description": "Single-frame PNG or JPEG. The declared type, signature and decoded format must agree. Maximum 1 MiB of base64-decoded bytes and 16,000,000 pixels.",
         "properties": {
           "artifact": {
             "type": "string",
             "contentEncoding": "base64",
             "maxLength": 1398104
+          },
+          "media_type": {
+            "type": "string",
+            "enum": ["image/png", "image/jpeg"]
           }
         },
-        "required": []
+        "required": ["artifact", "media_type"]
       },
       "API-019Result": {
         "type": "object",

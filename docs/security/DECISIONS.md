@@ -59,3 +59,26 @@ from forwarded data only for explicit trusted proxies. Return 429 with
 Retry-After for excess and 503 when enforcement is unavailable. Independently
 verify expiry, concurrency, scope isolation and dependency failure. See
 [SC-14](../database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters).
+
+## D04 M03 amendment
+
+The owner approved API-018 corrections with valid, unexpired, non-revoked
+receipt proof for the associated report. Append corrections under a stable
+operation ID. Preserve the report, the correction's receipt or account
+provenance, and the mandatory redacted audit row. Unauthorized, expired and
+revoked proof cannot reveal or change protected state. Corrections cannot
+extend receipt validity.
+
+E46 uses a validated deployment lifetime with a 24-hour synthetic default.
+Enforce expiry and revocation on the server. Keep receipt credentials out of
+URLs, logs, audit evidence, and responses. Lost or invalid proof fails closed.
+
+### Approved M03 API-019 amendment
+
+The owner approved a required declared media type of `image/png` or
+`image/jpeg` and a 16,000,000 decoded-pixel limit. Keep the existing 1 MiB
+decoded-file cap. Check signature, decoded format and dimensions before full
+pixel decoding. Publish only successfully re-encoded pixels without source
+metadata. Keep API-019 session, CSRF, reporter ownership and organization
+checks. Pillow is approved subject to compatibility and advisory verification.
+See [API-019](../../contracts/openapi.yaml) and [controls](CONTROLS.md).

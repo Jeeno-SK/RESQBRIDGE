@@ -192,3 +192,8 @@ See [database suites](database/DATABASE_TEST_SPECIFICATIONS.md) for parameterize
   creation by organization administrators and access outside active memberships.
 - TC-M01-005 checks shared-account denial and concurrent administrator changes.
   A write that would leave the organization without an active administrator fails.
+
+M03 proof coverage includes expiry, revocation, cross-report proof denial, locked
+rotation and API-018 replay conflicts. Compare original evidence and receipt
+expiry before and after correction. Verify the receipt credential is absent
+from response bodies, captured logs and audit metadata.
