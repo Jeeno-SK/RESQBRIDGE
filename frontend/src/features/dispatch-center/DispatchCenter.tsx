@@ -4,6 +4,7 @@ import type {
   API021Result, API029Result, API030Result, API054Result, API055Result, API056Result, API057Request,
 } from "../identity/contract.generated";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
+import { VictimPanel } from "../victim-management/VictimPanel";
 import { Communications } from "../communications/Communications";
 import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
 import "./dispatch.css";
@@ -223,6 +224,8 @@ export function DispatchCenter({ organization, language }: { organization: strin
             <p><strong>{label(detail.incident.state)}</strong> · <code>{detail.incident.id}</code></p>
             <h5>Location evidence</h5>
             <Location key={detail.incident.id} detail={detail} />
+            {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m09" && <VictimPanel
+              key={`${scope}:${detail.incident.id}`} scope={scope} incidentId={detail.incident.id} language={language} />}
             <h5>Reported observations</h5>
             {detail.provenance.report_links.length ? <div className="dispatch-reports">
               {detail.provenance.report_links.map((row) => <section key={row.id}>

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import OuterRef, Subquery
 
 from apps.identity.views import (
@@ -177,4 +178,9 @@ def assignment(request, user, identifier):
             )
         ],
     }
+    if (
+        settings.OUTBOX_RELEASE_PROFILE == "m09"
+        and row.decision.incident.org_id == row.org_id
+    ):
+        result["incident_id"] = str(row.decision.incident_id)
     return row_response(row, result)

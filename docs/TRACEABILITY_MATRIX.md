@@ -1,5 +1,9 @@
 # Traceability matrix
 
+The [M09 acceptance record](deployment/M09_ACCEPTANCE.md) maps TC-M09-001
+through TC-M09-006, API-TC-038 through API-TC-041, API-TC-092, and
+DB-TC-020/021 to API, PostgreSQL, and HTTPS verification.
+
 **DRAFT — PENDING ARCHITECTURE APPROVAL**
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.

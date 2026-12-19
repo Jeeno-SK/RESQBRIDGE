@@ -23,6 +23,8 @@ BUSINESS_ACTIONS = {
     "location_observed": "location_observations",
     "location_reviewed": "location_resolutions",
     "dispatch_decision_recorded": "dispatch_decisions",
+    "victim_recorded": "victims",
+    "victim_observation_added": "victim_observations",
     "incident_opened": "incidents",
     "incident_transitioned": "incidents",
     "candidate_reviewed": "match_candidates",

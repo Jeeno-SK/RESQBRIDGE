@@ -21,8 +21,9 @@ def lock_scope(actor, org):
         raise Rejected(403, "forbidden")
 
 
-def incident_in_scope(org, identifier):
-    row = Incident.objects.filter(org_id=org, pk=identifier).first()
+def incident_in_scope(org, identifier, *, for_update=False):
+    rows = Incident.objects.filter(org_id=org, pk=identifier)
+    row = (rows.select_for_update() if for_update else rows).first()
     if row is None:
         raise Rejected(404, "not_found")
     return row
