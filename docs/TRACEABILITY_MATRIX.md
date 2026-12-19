@@ -322,3 +322,10 @@ DB-TC-037 through DB-TC-039 to API, outbox, PostGIS and browser checks.
 The [M13 verification record](deployment/M13_ACCEPTANCE.md#acceptance-evidence)
 maps TC-M13-001 through TC-M13-007, API-TC-058 through API-TC-063,
 API-TC-091, and DB-TC-028 through DB-TC-030 to executable evidence.
+
+## Stage 3 cumulative verification
+
+The [Stage 3 acceptance record](deployment/STAGE3_ACCEPTANCE.md) tracks the
+cross-module scenario, profile wiring and clean-install and upgrade evidence.
+Individual module records retain their existing requirement and test-case
+mappings.

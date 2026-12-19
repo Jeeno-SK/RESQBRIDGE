@@ -25,10 +25,16 @@ from common.outbox.models import OutboxEvent  # noqa: E402
 
 def main():
     assert settings.DB_IDENTITY[0] == "resq_test"
-    assert settings.OUTBOX_RELEASE_PROFILE == "m08"
+    assert settings.OUTBOX_RELEASE_PROFILE in {"m08", "stage3"}
     assert os.environ["RESQ_DB_PURPOSE"] == "runtime"
     member = Membership.objects.select_related("user").get(
-        user__login="m08-dispatcher", role="dispatcher", state="active"
+        user__login=(
+            "m10-dispatcher"
+            if settings.OUTBOX_RELEASE_PROFILE == "stage3"
+            else "m08-dispatcher"
+        ),
+        role="dispatcher",
+        state="active",
     )
     actor, org = member.user, member.org_id
     first = open_incident(actor, org, None, uuid4())

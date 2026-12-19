@@ -34,6 +34,12 @@ network alongside the API and database.
 See the [approved MVP profile](docs/HACKATHON_MVP_PROPOSAL.md), [API contract](contracts/openapi.yaml),
 [event catalog](contracts/events/event-catalog.json) and [security model](docs/SECURITY_MODEL.md).
 
+## Stage 3 demo
+
+Select the cumulative `stage3` profile for all 13 Stage 3 modules.
+The [PowerShell runbook](docs/deployment/STAGE3_RUNBOOK.md) covers isolated
+configuration, trusted HTTPS, mock communications, demo accounts and restart.
+
 ## Install and run locally
 
 Use Docker Desktop in Linux-container mode, PowerShell and Python for the
@@ -51,6 +57,12 @@ MVP migrations through `bootstrap_m13`. If port 5173 is occupied, set
 `RESQ_WEB_PORT` to an unused loopback port before starting Compose. Use the
 HTTPS setup below for browser location, private receipt handling, and the
 authenticated end-to-end demo.
+
+The landing page offers witness reporting and account access. After sign-in,
+use **My workspace** for account and role-scoped tools and **Witness reporting**
+to return to your report. Dispatcher access opens the incident queue, location
+review, and incident review. A message or assignment shared with its intended
+recipient opens through **Message & assignment access**.
 
 ### HTTPS demo
 
@@ -72,8 +84,8 @@ docker @demo up -d --build --wait web communications
    organization and synthetic dispatcher and responder accounts using the
    [M13 runbook](docs/deployment/M13_ACCEPTANCE.md#start-and-exercise-m13).
 2. Submit nearby synthetic witness reports. Normalize and review the location
-   in M04. Open the incident in M07, compare match candidates, and link the
-   reports explicitly. Verify the incident.
+   in M04. Select **Use reviewed location in an incident**, compare match
+   candidates, and link the reports explicitly. Verify the incident.
 3. Open the M12 dispatcher queue, inspect provenance, and save a reviewed
    coordination decision. Register and reserve a synthetic resource against
    that decision and the intended responder membership.

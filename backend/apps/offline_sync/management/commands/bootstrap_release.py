@@ -11,5 +11,12 @@ class Command(BaseCommand):
         if os.environ.get("RESQ_DB_PURPOSE") != "migration":
             raise CommandError("Release bootstrap requires the migration role.")
         call_command("bootstrap_m13")
-        if settings.OUTBOX_RELEASE_PROFILE == "m05":
-            call_command("migrate", "offline_sync", interactive=False)
+        modules = (
+            ("m05", "offline_sync"),
+            ("m08", "hazard_intelligence"),
+            ("m09", "victim_management"),
+            ("m10", "guidance"),
+        )
+        for profile, app in modules:
+            if settings.OUTBOX_RELEASE_PROFILE in {profile, "stage3"}:
+                call_command("migrate", app, interactive=False)

@@ -3,7 +3,7 @@ import { IdentityError, requestIdentity } from "../identity/api";
 import type { API005Result, API015Result, API016Result } from "../identity/contract.generated";
 import { anonymous, claim, clearAccount, expire, finish, receiptFor, scopeKey, snapshot, type Draft, type Entry, type Scope } from "./storage";
 
-export const offlineEnabled = import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m05" && window.location.protocol === "https:";
+export const offlineEnabled = ["m05", "stage3"].includes(import.meta.env.VITE_RESQ_RELEASE_PROFILE) && window.location.protocol === "https:";
 export const sessionEvent = "resqbridge-session-change";
 const signOutEvent = "resqbridge-offline-signout";
 

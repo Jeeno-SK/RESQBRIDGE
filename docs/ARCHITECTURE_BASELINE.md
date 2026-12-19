@@ -104,3 +104,15 @@ Offline access is limited to the fixed bilingual prototype and official
 services notices. Published articles stay online-only to preserve withdrawal.
 Demo articles contain non-operational synthetic text. Real guidance requires
 approved source text and translations before publication.
+
+## Stage 3 cumulative release profile
+
+The owner approved integrating the four development modules and the redesigned
+MVP workspace on the accepted `develop` baseline. The `stage3` profile enables
+M00?M05, M07?M10, M12, M13 and M16. M06, M11, M14, M15, M17, M18 and M19
+are deferred. The `mvp` and four standalone profiles remain selectable.
+Stage 3 uses the MVP delivery obligations, actual outbox consumer receipts
+and mock-only communications. Bootstrap applies the MVP migration chain
+followed by the four additive owner migrations. The M05 public shell and
+M10 offline notice workers have separate navigation handling.
+See the [Stage 3 runbook](deployment/STAGE3_RUNBOOK.md).

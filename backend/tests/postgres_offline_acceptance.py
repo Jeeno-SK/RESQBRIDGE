@@ -22,7 +22,7 @@ from common.outbox.models import OutboxEvent  # noqa: E402
 
 
 def main():
-    assert settings.OUTBOX_RELEASE_PROFILE == "m05"
+    assert settings.OUTBOX_RELEASE_PROFILE in {"m05", "stage3"}
     assert settings.DB_IDENTITY[0] == "resq_test"
     assert os.environ["RESQ_DB_PURPOSE"] == "runtime"
     org = Organization.objects.get(intake=True)

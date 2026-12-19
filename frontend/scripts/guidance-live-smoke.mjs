@@ -18,6 +18,9 @@ for (const engine of [chromium, firefox]) {
     await administrator.getByLabel("Login", { exact: true }).fill(admin);
     await administrator.getByLabel("Password", { exact: true }).fill(password);
     await administrator.getByRole("button", { name: "Sign in", exact: true }).click();
+    if (process.env.RESQ_RELEASE_PROFILE === "stage3") {
+      await administrator.getByRole("button", { name: "Message & assignment access", exact: true }).click();
+    }
     const editor = administrator.getByRole("region", { name: "Guidance publication" });
     const topic = `Synthetic catalogue ${engine.name()} ${Date.now()}`;
     await editor.getByLabel("Article topic").fill(topic);

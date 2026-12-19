@@ -4,7 +4,7 @@ import type { API042Result } from "../identity/contract.generated";
 import { notice } from "./notice";
 import "./guidance.css";
 
-export const guidanceEnabled = import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m10";
+export const guidanceEnabled = ["m10", "stage3"].includes(import.meta.env.VITE_RESQ_RELEASE_PROFILE);
 
 export function GuidanceReader() {
   const [language, setLanguage] = useState<keyof typeof notice>("en");

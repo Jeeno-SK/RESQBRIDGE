@@ -107,3 +107,10 @@ M01 supplies the organization and approver foreign keys. The migration adds
 article and version tables, tenant topic uniqueness, language publication
 uniqueness and protected approval provenance. Returning to `mvp` leaves
 both tables intact.
+
+## Stage 3 cumulative bootstrap
+
+Run the existing MVP bootstrap first, then apply offline_sync,
+hazard_intelligence, victim_management and guidance in that order.
+Each add-on uses its existing migration and owner dependencies. The migration
+role applies the plan. API and worker processes retain the runtime role.

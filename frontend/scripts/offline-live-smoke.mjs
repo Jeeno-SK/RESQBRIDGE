@@ -26,6 +26,9 @@ async function session(page) {
   await page.getByLabel("Password", { exact: true }).fill(fixture.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).waitFor();
+  if (process.env.RESQ_RELEASE_PROFILE === "stage3") {
+    await page.getByRole("button", { name: "Witness reporting", exact: true }).click();
+  }
 }
 
 for (const [name, engine] of Object.entries({ chromium, firefox })) {

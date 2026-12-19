@@ -157,3 +157,12 @@ reviewer's identity. An administrator must approve each translation before
 publication, and changing the current publication keeps older approval
 records. Published content is served online so withdrawals take effect on
 the next read. Only the fixed bilingual notices are cached for offline use.
+
+## Stage 3 integration
+
+Stage 3 retains the individually approved M05 replay boundaries, M08
+dispatcher scope, M09 exact assignment predicate and M10 public publisher
+scope. The communication worker uses actual receipts with M15 deferred.
+The owner accepted inclusion of all four modules and the redesigned workspace
+in the integration PR. Release acceptance is pending integrated verification
+and owner review.

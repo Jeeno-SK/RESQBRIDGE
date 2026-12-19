@@ -1,41 +1,9 @@
-.incident-review {
-  max-width: 48rem;
-}
-
-.incident-review fieldset, .incident-review form, .incident-review label {
-  display: grid;
-  gap: .5rem;
-}
-
-.incident-review form {
-  padding-block: .55rem;
-}
-
-.incident-review button {
-  justify-self: start;
-}
-
-.incident-review code {
-  overflow-wrap: anywhere;
-}
-
-.incident-cards {
-  display: grid;
-  list-style: none;
-  padding: 0;
-  gap: .6rem;
-}
-
-.incident-cards > li {
-  padding: .7rem;
-  border-inline-start: .2rem solid #59758b;
-  background: #eff5f9;
-}
-
-.incident-cards p {
-  margin: .4rem 0;
-}
-
-.incident-cards button {
-  margin-inline-end: .45rem;
-}
+.incident-review fieldset { display: grid; gap: .6rem; }
+.incident-review fieldset > label { max-width: 26rem; }
+.incident-review form { display: grid; gap: .6rem; padding: .8rem; border-radius: .45rem; background: var(--soft); }
+.incident-review button { justify-self: start; }
+.incident-review h4 { margin-top: .75rem; }
+.incident-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; padding: 0; margin: 0; gap: .7rem; }
+.incident-cards > li { padding: .82rem; border: 1px solid var(--line); border-radius: .45rem; overflow-wrap: anywhere; }
+.incident-cards > li > p { margin: .35rem 0; }
+.incident-cards button { margin: .3rem .35rem .15rem 0; }

@@ -179,7 +179,7 @@ def assignment(request, user, identifier):
         ],
     }
     if (
-        settings.OUTBOX_RELEASE_PROFILE == "m09"
+        settings.OUTBOX_RELEASE_PROFILE in {"m09", "stage3"}
         and row.decision.incident.org_id == row.org_id
     ):
         result["incident_id"] = str(row.decision.incident_id)

@@ -29,6 +29,7 @@ for (const [engine, role] of [[chromium, "reporter"], [firefox, "dispatcher"]]) 
     }
 
     await login(admin);
+    await expect(page.getByRole("button", { name: "Audit", exact: true })).toHaveCount(0);
     const result = await page.evaluate(async ({ org, auditorId, role }) => {
       const { csrf_token } = await (await fetch("/api/v1/auth/csrf/")).json();
       const post = (userId) => fetch("/api/v1/memberships/", {
@@ -49,6 +50,7 @@ for (const [engine, role] of [[chromium, "reporter"], [firefox, "dispatcher"]]) 
     assert.equal(result.unauthorized, 403);
     await page.getByRole("button", { name: "Sign out" }).click();
     await login(auditor);
+    await expect(page.getByRole("button", { name: "Audit", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Business events" }).click();
     await expect(page.getByText(new RegExp(result.createdId))).toBeVisible();
     await page.getByRole("button", { name: "Security events" }).click();

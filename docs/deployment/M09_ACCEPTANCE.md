@@ -39,3 +39,7 @@ for the Chromium and Firefox workflow.
 
 M15 handover versions remain outside this profile. Owner acceptance and
 merge remain pending.
+
+The owner accepted this module for inclusion in the Stage 3 integration PR.
+The original standalone PR record above captures its status at verification.
+Stage 3 merge acceptance is a separate gate.

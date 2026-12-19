@@ -37,7 +37,7 @@ def reports(request, user):
     expected = request.headers.get("X-Report-Replay-Principal")
     submit = submit_report
     if expected is not None:
-        if settings.OUTBOX_RELEASE_PROFILE != "m05":
+        if settings.OUTBOX_RELEASE_PROFILE not in {"m05", "stage3"}:
             raise Rejected(400, "offline_profile_required")
         if not request.is_secure():
             raise Rejected(400, "secure_transport_required")

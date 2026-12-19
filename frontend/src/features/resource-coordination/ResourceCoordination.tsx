@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { VictimPanel } from "../victim-management/VictimPanel";
 import { IdentityError, requestIdentity } from "../identity/api";
 import type {
-  API055Result, API059Result, API061Result, API063Result, API091Result,
+  API009Result, API055Result, API059Result, API061Result, API063Result, API091Result,
 } from "../identity/contract.generated";
 import "./resources.css";
 
@@ -16,11 +16,11 @@ const problem = (error: unknown) => {
   return "The request failed. Check the connection and retry.";
 };
 
-type Dispatcher = { incident: string; scope: string; decisions: API055Result["decisions"] };
+type Dispatcher = { incident: string; scope: string; decisions: API055Result["decisions"]; memberships: API009Result["items"] };
 
 function History({ rows }: { rows: API061Result["items"] }) {
   if (!rows.length) return <p>No status history recorded.</p>;
-  return <ol>{rows.map((row) => <li key={row.id}>
+  return <ol className="record-timeline">{rows.map((row) => <li key={row.id}>
     {row.reason} · {row.prior_state ? `${label(row.prior_state)} → ` : ""}{label(row.state ?? null)}
     {row.created_at && <> · <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time></>}
     {row.actor_id && <> · Actor <code>{row.actor_id}</code></>}
@@ -30,6 +30,7 @@ function History({ rows }: { rows: API061Result["items"] }) {
 export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
   dispatcher?: Dispatcher; userId?: string; language?: "en" | "ta";
 }) {
+  const responders = useId();
   const scope = dispatcher?.scope;
   const storageKey = dispatcher ? `assignment-${dispatcher.incident}` : "assignment";
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get(storageKey) ?? "");
@@ -110,7 +111,7 @@ export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
   }
 
   const title = dispatcher ? "Simulated resource coordination" : "Simulated assignment access";
-  return <section aria-label={title} className="resources">
+  return <section aria-label={title} className="resources card">
     <h4>{title}</h4>
     {error && <p role="alert">{error}</p>}
     <fieldset disabled={busy} aria-busy={busy}>
@@ -129,7 +130,11 @@ export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
         {!inventory && !inventoryError && <p role="status">Loading simulated resources…</p>}
         {inventory && !inventory.items.length && <p>No simulated resources registered.</p>}
         {inventory && <ul className="resource-inventory">{inventory.items.map((row) => <li key={row.id}>
-          <strong>{row.code}</strong> · {row.category} · {label(row.state ?? null)} · {row.available_for_reservation ? "Available to reserve" : "Unavailable to reserve"}
+          <p className="record-meta"><strong>{row.code}</strong><span>{row.category}</span></p>
+          <p className="record-meta"><span className="state-pill">{label(row.state ?? null)}</span>
+            <span className="state-pill" data-state={row.available_for_reservation ? "available" : "unavailable"}>
+              {row.available_for_reservation ? "Available to reserve" : "Unavailable to reserve"}
+            </span></p>
           <div className="resource-actions">
             <button type="button" onClick={() => { setHistory(undefined); setResource(row.id); refresh(); }}>History for {row.code}</button>
             {row.version != null && <button type="button" onClick={() => void act(async () => {
@@ -170,7 +175,9 @@ export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
             <label>Reviewed decision<select name="decision" required>
               {dispatcher.decisions.map((row) => <option key={row.id} value={row.id}>{row.decision}</option>)}
             </select></label>
-            <label>Responder membership ID<input name="responder" maxLength={36} required /></label>
+            <label>Responder membership ID<input name="responder" maxLength={36} required list={dispatcher.memberships.length ? responders : undefined} /></label>
+            {!!dispatcher.memberships.length && <datalist id={responders}>{dispatcher.memberships.map(({ id, user_id }) =>
+              <option key={id} value={id} label={user_id} />)}</datalist>}
             <button>Propose simulated assignment</button>
           </form>
           : <p>A reviewed decision and an available resource are needed to propose an assignment.</p>}
@@ -183,7 +190,12 @@ export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
       {assignmentError && <p role="alert">{assignmentError}</p>}
       {selected && !detail && !assignmentError && <p role="status">Loading assignment…</p>}
       {detail && <>
-        <p><strong>Assignment status</strong> <span className="assignment-status">{label(detail.state ?? null)}</span></p>
+        <p className="record-meta"><strong>Assignment status</strong> <span className="assignment-status state-pill" data-state={detail.state}>{label(detail.state ?? null)}</span></p>
+        {detail.state && ["proposed", "reserved", "accepted", "active", "completed"].includes(detail.state) &&
+          <ol className="assignment-progress" aria-label="Assignment progress">
+            {["proposed", "reserved", "accepted", "active", "completed"].map((step) =>
+              <li key={step} aria-current={step === detail.state ? "step" : undefined}>{label(step)}</li>)}
+          </ol>}
         {detail.accepted_by && <p>Accepted by <code>{detail.accepted_by}</code> · <time>{new Date(detail.accepted_at ?? "").toLocaleString()}</time></p>}
         {detail.version != null && detail.allowed_states.map((state) =>
           <button key={state} type="button" onClick={() => void act(async () => {
@@ -196,7 +208,7 @@ export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
         )}
         <h5>Assignment history</h5>
         <History rows={detail.history} />
-        {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m09" && !dispatcher && detail.incident_id &&
+        {["m09", "stage3"].includes(import.meta.env.VITE_RESQ_RELEASE_PROFILE) && !dispatcher && detail.incident_id &&
           detail.accepted_by === userId && (detail.state === "accepted" || detail.state === "active") &&
           <VictimPanel key={detail.id} incidentId={detail.incident_id} language={language} />}
       </>}

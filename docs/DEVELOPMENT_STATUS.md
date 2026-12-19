@@ -209,7 +209,7 @@ profile and its event obligations are preserved.
 
 See the [M05 acceptance record](deployment/M05_ACCEPTANCE.md) for verification
 and the [README](../README.md#m05-offline-development-demo) for the demo.
-Owner acceptance is pending. M08 remains unstarted.
+The owner accepted M05 for inclusion in Stage 3.
 
 ## M08 scene hazard intelligence development release
 
@@ -222,7 +222,7 @@ retain the accepted MVP obligations. Optional M06 integration is deferred.
 
 See the [M08 acceptance record](deployment/M08_ACCEPTANCE.md) and the
 [HTTPS demo instructions](../README.md#m08-scene-hazard-development-demo).
-Owner acceptance is pending.
+The owner accepted M08 for inclusion in Stage 3.
 
 ## M09 multi-victim management development release
 
@@ -233,7 +233,7 @@ append-only non-diagnostic observations per incident and victim. Its
 read-only preparation view combines victim details and history.
 
 See [acceptance evidence](deployment/M09_ACCEPTANCE.md) and the
-[HTTPS demo](../README.md#m09-multi-victim-development-demo). Owner acceptance is pending.
+[HTTPS demo](../README.md#m09-multi-victim-development-demo). The owner accepted M09 for inclusion in Stage 3.
 
 ## M10 first-response guidance development release
 
@@ -242,4 +242,36 @@ M10 starts from accepted `develop` at `93189c7`. The owner approved the
 API-093 and the additive reference and approval projections. The reader
 shows only published translations online. The fixed bilingual notices are
 available offline. Demo content is synthetic. See the
-[M10 acceptance record](deployment/M10_ACCEPTANCE.md). Owner acceptance is pending.
+[M10 acceptance record](deployment/M10_ACCEPTANCE.md). The owner accepted M10 for inclusion in Stage 3.
+
+## Nine-module MVP interface redesign
+
+The redesign uses the existing readiness, session, audit and dispatcher
+permissions. It keeps witness drafts in memory when switching views.
+Authorized report and reviewed-location selections can be passed between
+the dispatcher, location review and incident review screens without
+re-entering their IDs. Membership choices appear only when the existing
+administration response exposes them for the current organization.
+Recipient-only messages and assignments require an exact reference and
+server authorization. The UI uses the approved API, schema and dependency locks.
+
+The pinned frontend production build, ESLint, seven frontend tests, 76
+backend regression tests, Ruff and migration drift checks passed. The Windows
+Compose regression exposed a CRLF checkout of the PostgreSQL initializer.
+The repository now preserves LF for that script and the fresh Compose
+projects verified startup through M13.
+
+Chromium 160.0.8195.19 and Firefox 162.0 passed the nine-module browser
+suite. The tests covered readiness, keyboard focus, English/Tamil draft
+retention, scoped identity and audit, HTTPS receipts and attachments,
+location and incident handoffs, dispatch decisions, mock delivery and
+resource assignment through incident closure. Landing and dispatcher
+layouts passed horizontal-overflow checks at 360, 768 and 1440 pixels.
+The responder browser also verified dispatcher access denial.
+
+## Stage 3 integration
+
+The owner approved integration of M05, M08, M09, M10 and the MVP workspace
+redesign. The cumulative release runs on the dedicated Stage 3 branch based
+on accepted develop. Integrated acceptance and the final owner merge decision
+are tracked in the [Stage 3 acceptance record](deployment/STAGE3_ACCEPTANCE.md).

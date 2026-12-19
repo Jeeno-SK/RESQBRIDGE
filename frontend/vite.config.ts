@@ -30,7 +30,7 @@ export default defineConfig({
   plugins: [react(), {
     name: "m05-public-shell",
     generateBundle(_options, bundle) {
-      if (process.env.VITE_RESQ_RELEASE_PROFILE !== "m05") return;
+      if (!["m05", "stage3"].includes(process.env.VITE_RESQ_RELEASE_PROFILE ?? "")) return;
       const version = JSON.stringify(Object.keys(bundle));
       const worker = readFileSync(new URL("./src/features/offline-sync/offline-shell.js", import.meta.url), "utf8");
       this.emitFile({ type: "asset", fileName: "offline-shell.js", source: `// ${version}\n${worker}` });
@@ -38,7 +38,7 @@ export default defineConfig({
   }, {
     name: "m10-offline-notices",
     generateBundle() {
-      if (process.env.VITE_RESQ_RELEASE_PROFILE !== "m10") return;
+      if (!["m10", "stage3"].includes(process.env.VITE_RESQ_RELEASE_PROFILE ?? "")) return;
       const sections = Object.entries(notice).map(([language, text]) =>
         `<section lang="${language}"><h1>${text.title}</h1><p>${text.limitation}</p><p>${text.emergency}</p><p>${text.offline}</p></section>`);
       const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RESQBRIDGE</title><main>${sections.join("")}</main></html>`;

@@ -38,7 +38,13 @@ def main():
     assert settings.DB_IDENTITY[0] == "resq_test"
     assert os.environ["RESQ_DB_PURPOSE"] == "runtime"
     member = Membership.objects.select_related("user").get(
-        user__login="m09-dispatcher", role="dispatcher", state="active"
+        user__login=(
+            "m10-dispatcher"
+            if settings.OUTBOX_RELEASE_PROFILE == "stage3"
+            else "m09-dispatcher"
+        ),
+        role="dispatcher",
+        state="active",
     )
     actor, org = member.user, member.org_id
     incident = open_incident(actor, org, None, uuid4())
