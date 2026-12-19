@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "apps.communications",
     "apps.resource_coordination",
     "apps.offline_sync",
+    "apps.victim_management",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",

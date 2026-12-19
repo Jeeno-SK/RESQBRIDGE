@@ -5,6 +5,7 @@ import type {
 } from "../identity/contract.generated";
 import { IncidentReview } from "../incident-reconciliation/IncidentReview";
 import { HazardList } from "../hazard-intelligence/HazardList";
+import { VictimPanel } from "../victim-management/VictimPanel";
 import { Communications } from "../communications/Communications";
 import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
 import "./dispatch.css";
@@ -227,6 +228,8 @@ export function DispatchCenter({ organization, language }: { organization: strin
             {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m08" && <HazardList
               key={`${scope}:${detail.incident.id}`} scope={scope} incidentId={detail.incident.id} language={language}
               reports={detail.provenance.report_links.filter((link) => !link.unlinked_at).map((link) => link.report_id)} />}
+            {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m09" && <VictimPanel
+              key={`${scope}:${detail.incident.id}`} scope={scope} incidentId={detail.incident.id} language={language} />}
             <h5>Reported observations</h5>
             {detail.provenance.report_links.length ? <div className="dispatch-reports">
               {detail.provenance.report_links.map((row) => <section key={row.id}>

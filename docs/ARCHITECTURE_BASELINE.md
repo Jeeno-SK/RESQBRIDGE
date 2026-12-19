@@ -58,7 +58,15 @@ for the scoped location projection and database-sized accuracy limit.
 The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
 for matching windows, protected reviewer projections and the closure guard.
 
+## M05 development profile
 
+The owner approved a distinct `m05` development release profile and the M05
+replay ledger under SC-03. The `m05` profile adds M05 after the accepted M13
+bootstrap and uses the same M16 consumer obligations as `mvp`. The original
+nine-module release remains available as `mvp`. Existing outbox obligations
+stay immutable, and `full` continues to require M15 for delivery changes.
+See the [M05 specification](modules/M05-offline-sync.md) and
+[offline policy amendment](security/DECISIONS.md#approved-m05-offline-policy).
 
 ## M08 development profile
 
@@ -70,3 +78,16 @@ and correction references from API-035 through API-037 and adding the
 incident filter to API-036. Dispatcher access and same-tenant checks apply
 to each reference. M08 records human review and defers the optional M06
 integration until M06 exists.
+
+## M09 development profile
+
+The owner approved `m09` on the accepted nine-module baseline. M09 adds
+two append-only evidence tables after M13. It uses the accepted MVP mock
+outbox consumer obligations. Active dispatchers access incidents in their
+own organization. Responders need their exact active M13 membership on an
+accepted or active assignment for the incident.
+
+The owner approved incident-scoped victim listing (API-092), expected
+incident IDs on API-040, scoped references, and `incident_id` on the
+already-authorized API-091 assignment detail in `m09`. Preparing an
+incident-local summary uses API-039 and API-041. M15 owns handover versions.

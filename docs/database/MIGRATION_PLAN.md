@@ -78,10 +78,26 @@ flowchart LR
 
 E48 is created in M14 after hospitals and after M01 memberships and users. M15 checks grants through M14 selectors. No earlier module depends on E48.
 
+## M05 after the accepted MVP
 
+The `m05` release bootstrap applies the accepted sequence through M13 and
+then `offline_sync.0001_initial`. The migration graph depends directly on
+`identity.0002_protect_provenance` and
+`witness_reporting.0002_protect_reporting_evidence`. M04 remains a module
+prerequisite and provides no foreign key to the replay ledger. Existing MVP
+databases add one table without rewriting reports, receipts, memberships,
+location evidence or event obligations. The stable `mvp` path continues
+through M13. Deployment rollback selects the MVP image and configuration
+and leaves additive evidence in place.
 
 The approved `m08` development profile applies `hazard_intelligence.0001_initial`
 after the accepted M13 bootstrap. The migration depends on the M01, M03 and
 M07 evidence migrations. It adds the M08 table, indexes, checks and runtime
 privileges with existing evidence retained. To return to the MVP profile,
 select `mvp` and leave the additive table in place.
+
+The `m09` development profile adds `victim_management.0001_initial` after
+M13. Its schema dependencies are M01 and M07. The accepted M13 service
+provides the responder access check. The migration creates both evidence
+tables, tenant-scope triggers, and append-only runtime privileges without
+rewriting existing evidence. Returning to `mvp` leaves those tables in place.

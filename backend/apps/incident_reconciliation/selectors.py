@@ -20,6 +20,13 @@ def has_active_report_link(org, incident_id, report_id):
     ).exists()
 
 
+def incident_scope(identifier):
+    """Return only the tenant reference for an owner's object authorization."""
+    return (
+        Incident.objects.filter(pk=identifier).values_list("org_id", flat=True).first()
+    )
+
+
 def reference(value):
     return None if value is None else str(value)
 

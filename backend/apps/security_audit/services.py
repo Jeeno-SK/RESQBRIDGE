@@ -25,6 +25,8 @@ BUSINESS_ACTIONS = {
     "dispatch_decision_recorded": "dispatch_decisions",
     "hazard_reported": "hazard_observations",
     "hazard_reviewed": "hazard_observations",
+    "victim_recorded": "victims",
+    "victim_observation_added": "victim_observations",
     "incident_opened": "incidents",
     "incident_transitioned": "incidents",
     "candidate_reviewed": "match_candidates",

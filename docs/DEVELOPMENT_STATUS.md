@@ -198,7 +198,18 @@ lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
 
+## M05 offline synchronization development release
 
+M05 starts from accepted `develop` at `93189c7`. The owner approved SC-03,
+the D04/D05/D07 offline policy, the optional API-015 replay principal header,
+and Dexie 4.2.1. The `m05` profile adds scoped IndexedDB drafts and queued
+report replay, the M05 ledger migration, and an HTTPS public shell. M03
+retains intake, receipts, audit and report deduplication. The stable MVP
+profile and its event obligations are preserved.
+
+See the [M05 acceptance record](deployment/M05_ACCEPTANCE.md) for verification
+and the [README](../README.md#m05-offline-development-demo) for the demo.
+Owner acceptance is pending. M08 remains unstarted.
 
 ## M08 scene hazard intelligence development release
 
@@ -212,3 +223,14 @@ retain the accepted MVP obligations. Optional M06 integration is deferred.
 See the [M08 acceptance record](deployment/M08_ACCEPTANCE.md) and the
 [HTTPS demo instructions](../README.md#m08-scene-hazard-development-demo).
 Owner acceptance is pending.
+
+## M09 multi-victim management development release
+
+M09 starts from accepted `develop` at `93189c7`. The owner approved `m09`,
+the API-092 list and compatible reference amendments, and exact M13
+assignment scope for responders. M09 records synthetic aliases and
+append-only non-diagnostic observations per incident and victim. Its
+read-only preparation view combines victim details and history.
+
+See [acceptance evidence](deployment/M09_ACCEPTANCE.md) and the
+[HTTPS demo](../README.md#m09-multi-victim-development-demo). Owner acceptance is pending.

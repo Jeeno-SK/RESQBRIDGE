@@ -17,6 +17,8 @@ urlpatterns = [
 ]
 if settings.OUTBOX_RELEASE_PROFILE == "m08":
     urlpatterns.append(path("api/v1/", include("apps.hazard_intelligence.urls")))
+if settings.OUTBOX_RELEASE_PROFILE == "m09":
+    urlpatterns.append(path("api/v1/", include("apps.victim_management.urls")))
 
 handler400 = "common.errors.bad_request"
 handler403 = "common.errors.forbidden"

@@ -5,7 +5,9 @@ const operations = {};
 for (const [path, methods] of Object.entries(contract.paths)) {
   for (const operation of Object.values(methods)) {
     const number = Number(operation.operationId.slice(4));
-    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 37) || (number >= 54 && number <= 63) || number === 91 || (number >= 75 && number <= 78)) operations[operation.operationId] = path;
+    if ((number >= 3 && number <= 22) || (number >= 27 && number <= 46) || (number >= 54 && number <= 63) || (number >= 75 && number <= 78) || (number >= 91 && number <= 93)) {
+      operations[operation.operationId] = path;
+    }
   }
 }
 

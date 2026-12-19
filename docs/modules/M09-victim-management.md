@@ -1,6 +1,6 @@
 # M09 — Multi-Victim Management
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved for the `m09` development profile. Owner acceptance tracked separately.**
 
 ## 1. Module identifier and name
 
@@ -66,7 +66,7 @@ Proposed [database inventory](../database/ENTITY_CATALOG.md) — victims, victim
 
 ## 13. Proposed API operations
 
-Create victim, append observation, read scoped history and summary. See [contract conventions](../API_CONTRACTS.md). See the [OpenAPI contract](../../contracts/openapi.yaml) for specified operations and schemas.
+Create victim, list victims by incident, append observation, and read scoped history and summary. API-040 requires the expected incident reference. API-039 and API-041 compose the read-only preparation view. See the [OpenAPI contract](../../contracts/openapi.yaml).
 
 ## 14. Internal service interfaces and domain events
 
@@ -97,7 +97,7 @@ Reject mismatches without moving records. Reload authorized history before resub
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. See the [test plan](../TEST_PLAN.md) and the [recorded results](../deployment/M09_ACCEPTANCE.md).
 
 - **TC-M09-001** (FR-M09-001) — Create two synthetic victims in one incident. **AC-M09-001** — Two distinct records are returned.
 - **TC-M09-002** (FR-M09-002) — Add an observation to the second record. **AC-M09-002** — Only the second history gains the observation.
@@ -108,8 +108,8 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D01, D04, D05.
+- [x] Approve the service boundary, responder assignment predicate, API amendments, and `m09` profile.
 - [ ] Verify prerequisites, owner access and VictimHistory workflow against approved contracts.
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 
-Baseline [REST operations](../api/OPERATIONS.md) API-038, API-039, API-040, API-041 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).
+The [REST operations](../api/OPERATIONS.md) API-038, API-039, API-040, API-041, and API-092 and the [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).

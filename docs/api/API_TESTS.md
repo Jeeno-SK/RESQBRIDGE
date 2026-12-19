@@ -204,3 +204,11 @@ Synthetic anonymous report example: use the JSON body in [report.json](../../con
 API-TC-091 verifies the authenticated assignment detail response, exact intended
 responder and dispatcher scope, cross-organization denial, and persisted
 state and history. [Local pass](../deployment/M13_ACCEPTANCE.md#results).
+## Approved M09 API amendment verification
+
+API-TC-092 exercises incident-scoped pagination and verifies that a cursor
+cannot be reused for another incident. API-TC-039 and API-TC-041 verify that
+the preparation summary contains only the selected victim and its history.
+API-TC-040 rejects an expected incident that differs from the victim's
+incident. API-091 returns the incident reference when the `m09` profile is
+active and the existing assignment authorization succeeds.
