@@ -1,0 +1,5 @@
+.hazard-panel { overflow-wrap: anywhere; }
+.hazard-panel :is(input, textarea, select) { max-width: 100%; box-sizing: border-box; }
+.hazard-list { display: grid; gap: 0.75rem; padding: 0; list-style: none; }
+.hazard-list li { border-inline-start: 0.2rem solid currentColor; padding-inline-start: 0.75rem; }
+.hazard-list dd { margin-inline-start: 1rem; }

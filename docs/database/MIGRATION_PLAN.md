@@ -77,3 +77,9 @@ flowchart LR
 ~~~
 
 E48 is created in M14 after hospitals and after M01 memberships and users. M15 checks grants through M14 selectors. No earlier module depends on E48.
+
+The approved `m08` development profile applies `hazard_intelligence.0001_initial`
+after the accepted M13 bootstrap. The migration depends on the M01, M03 and
+M07 evidence migrations. It adds the M08 table, indexes, checks and runtime
+privileges with existing evidence retained. To return to the MVP profile,
+select `mvp` and leave the additive table in place.

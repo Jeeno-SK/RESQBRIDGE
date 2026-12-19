@@ -32,5 +32,5 @@ RECEIPT_HOURS = receipt_hours(os.environ)
 INCIDENT_MATCH_LIMITS = match_limits(os.environ)
 
 OUTBOX_RELEASE_PROFILE = os.environ.get("RESQ_RELEASE_PROFILE", "full")
-if OUTBOX_RELEASE_PROFILE not in {"mvp", "full"}:
+if OUTBOX_RELEASE_PROFILE not in {"mvp", "m08", "full"}:
     raise UnsafeEnvironment("Unsupported outbox release profile.")
