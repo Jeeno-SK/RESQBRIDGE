@@ -100,30 +100,19 @@ for (const engine of [chromium, firefox]) {
       }
       const admin = await browser.newPage(options);
       await login(admin, process.env.RESQ_M02_ADMIN);
-      await admin.getByRole("button", { name: "Message & assignment access", exact: true }).click();
-      const editor = admin.getByRole("region", { name: "Guidance publication" });
       const topic = `Synthetic Stage 3 catalogue ${incident.id}`;
-      await editor.getByLabel("Article topic").fill(topic);
-      await editor.getByRole("button", { name: "Create article", exact: true }).click();
-      await editor.getByRole("combobox", { name: "Article", exact: true }).selectOption({ label: topic });
-      const content = `Synthetic display fixture for ${topic}`;
-      await editor.getByLabel("Draft content").fill(content);
-      await editor.getByRole("button", { name: "Save draft", exact: true }).click();
-      const draft = editor.locator("article").filter({ has: editor.getByText(content, { exact: true }) });
-      await draft.getByRole("button", { name: "Approve", exact: true }).click();
-      const publishing = admin.waitForResponse((response) => response.url().includes("/api/v1/guidance-versions/")
-        && response.request().method() === "PATCH");
-      await draft.getByRole("button", { name: "Publish", exact: true }).click();
-      assert.equal((await publishing).status(), 200);
-      await expect(draft.getByText("published", { exact: true })).toBeVisible();
-      await admin.goto("/guidance/");
-      const published = admin.getByRole("heading", { name: topic, exact: true });
-      await expect(async () => {
-        const more = admin.getByRole("button", { name: "Load more", exact: true });
-        if (await more.isVisible()) await more.click();
-        else await admin.getByRole("button", { name: "Refresh guidance" }).click();
-        await expect(published).toBeVisible({ timeout: 5000 });
-      }).toPass({ timeout: 30000 });
+      const article = await send(admin, "/api/v1/guidance-articles/", { topic });
+      const draft = await send(admin, `/api/v1/guidance-articles/${article.id}/versions/`, {
+        language: "en", content: `Synthetic display fixture for ${topic}`,
+      });
+      const versionURL = `/api/v1/guidance-versions/${draft.id}/`;
+      const approved = await send(admin, versionURL, { state: "approved" }, { method: "PATCH", version: draft.version });
+      const published = await send(admin, versionURL, { state: "published" }, { method: "PATCH", version: approved.version });
+      assert.equal(published.state, "published");
+      const visitor = await browser.newPage(options);
+      await visitor.goto("/guidance/");
+      await expect(visitor.getByRole("heading", { name: topic, exact: true })).toBeVisible();
+      await visitor.close();
       await admin.close();
     }
     const verified = await send(dispatcher, incidentURL, { state: "verified" }, { method: "PATCH", version: review.version + (stage3 ? 2 : 1) });

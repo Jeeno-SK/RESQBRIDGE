@@ -51,10 +51,24 @@ for (const [engine, role] of [[chromium, "reporter"], [firefox, "dispatcher"]]) 
     await page.getByRole("button", { name: "Sign out" }).click();
     await login(auditor);
     await expect(page.getByRole("button", { name: "Audit", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Business events" }).click();
-    await expect(page.getByText(new RegExp(result.createdId))).toBeVisible();
-    await page.getByRole("button", { name: "Security events" }).click();
-    await expect(page.getByText(new RegExp(result.deniedId))).toBeVisible();
+    async function findEvent(label, resource, requestId) {
+      const events = page.getByRole("region", { name: "Audit history" });
+      const matching = events.getByText(requestId, { exact: true });
+      const more = events.getByRole("button", { name: "More events", exact: true });
+      const loaded = () => page.waitForResponse((response) => new URL(response.url()).pathname === resource && response.ok());
+      let next = loaded();
+      await events.getByRole("button", { name: label, exact: true }).click();
+      while (true) {
+        const { next_cursor } = await (await next).json();
+        await expect(events.getByRole("button", { name: label, exact: true })).toBeEnabled();
+        if (await matching.count() || !next_cursor) break;
+        next = loaded();
+        await more.click();
+      }
+      await expect(matching).toBeVisible();
+    }
+    await findEvent("Business events", "/api/v1/audit-events/", result.createdId);
+    await findEvent("Security events", "/api/v1/security-events/", result.deniedId);
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("heading", { name: "Audit history" })).toHaveCount(0);
     assert.deepEqual(errors, []);
