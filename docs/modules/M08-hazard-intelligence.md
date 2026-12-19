@@ -1,6 +1,6 @@
 # M08 — Scene Hazard Intelligence
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved for the `m08` development profile. Owner acceptance tracked separately.**
 
 ## 1. Module identifier and name
 
@@ -97,7 +97,8 @@ Keep observations separate when unresolved and allow manual review when AI fails
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures and apply the [test plan](../TEST_PLAN.md).
+See the [M08 acceptance record](../deployment/M08_ACCEPTANCE.md) for execution evidence.
 
 - **TC-M08-001** (FR-M08-001) — Record two conflicting observations. **AC-M08-001** — Both are independently retrievable.
 - **TC-M08-002** (FR-M08-002) — Inspect a recorded observation after review. **AC-M08-002** — Source and original timestamp remain intact.
@@ -108,7 +109,7 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D02, D05, D08.
+- [x] Approve the service boundary, additive reference projection, dedicated incident filter and `m08` scope with manual review.
 - [ ] Verify prerequisites, owner access and HazardList workflow against approved contracts.
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 

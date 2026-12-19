@@ -1,5 +1,20 @@
 # Traceability matrix
 
+The [M05 acceptance record](deployment/M05_ACCEPTANCE.md) maps TC-M05-001
+through TC-M05-009 to the HTTPS browser, API and PostGIS verification.
+
+The [M08 acceptance record](deployment/M08_ACCEPTANCE.md) maps TC-M08-001
+through TC-M08-006 and API-TC-035 through API-TC-037 to backend, PostgreSQL
+and HTTPS browser verification.
+
+The [M09 acceptance record](deployment/M09_ACCEPTANCE.md) maps TC-M09-001
+through TC-M09-006, API-TC-038 through API-TC-041, API-TC-092, and
+DB-TC-020/021 to API, PostgreSQL, and HTTPS verification.
+
+The [M10 acceptance record](deployment/M10_ACCEPTANCE.md) maps TC-M10-001
+through TC-M10-006, API-TC-042 through API-TC-046, API-TC-093 and
+DB-TC-022/023 to API, database and HTTPS browser verification.
+
 **DRAFT — PENDING ARCHITECTURE APPROVAL**
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.
@@ -307,3 +322,10 @@ DB-TC-037 through DB-TC-039 to API, outbox, PostGIS and browser checks.
 The [M13 verification record](deployment/M13_ACCEPTANCE.md#acceptance-evidence)
 maps TC-M13-001 through TC-M13-007, API-TC-058 through API-TC-063,
 API-TC-091, and DB-TC-028 through DB-TC-030 to executable evidence.
+
+## Stage 3 cumulative verification
+
+The [Stage 3 acceptance record](deployment/STAGE3_ACCEPTANCE.md) tracks the
+cross-module scenario, profile wiring and clean-install and upgrade evidence.
+Individual module records retain their existing requirement and test-case
+mappings.

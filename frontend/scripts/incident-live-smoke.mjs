@@ -42,6 +42,7 @@ for (const engine of [chromium, firefox]) {
     await page.getByLabel("Login", { exact: true }).fill(reviewer);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "Incident review", exact: true }).click();
     const panel = page.getByRole("region", { name: "Incident reconciliation" });
     await expect(panel).toBeVisible();
     const observed = await send(page, "/api/v1/location-observations/", { source: "report", report_id: seed });
@@ -79,6 +80,7 @@ for (const engine of [chromium, firefox]) {
     await expect(associated.getByText("Unlinked", { exact: true })).toBeVisible();
 
     await page.reload();
+    await page.getByRole("button", { name: "Incident review", exact: true }).click();
     await expect(panel).toBeVisible();
     await panel.getByLabel("Incident ID", { exact: true }).fill(incidentId);
     await panel.getByRole("button", { name: "Open incident" }).click();
@@ -103,6 +105,7 @@ for (const engine of [chromium, firefox]) {
       assert.equal(closed.body.code, "assignment_check_unavailable");
     }
     if (process.env.RESQ_VERIFY_M12 === "1") {
+      await page.getByRole("button", { name: "Dispatch", exact: true }).click();
       const dashboard = page.getByRole("region", { name: "Dispatcher command center" });
       const search = dashboard.getByLabel("Incident ID", { exact: true });
       const apply = dashboard.getByRole("button", { name: "Apply", exact: true });
@@ -117,6 +120,10 @@ for (const engine of [chromium, firefox]) {
       await dashboard.getByRole("navigation", { name: "Incident queue" }).getByRole("button", { name: new RegExp(incidentId) }).click();
       await expect(dashboard.getByRole("heading", { name: "Unified Incident Record" })).toBeVisible();
       await expect(dashboard.getByText("Synthetic road B", { exact: true })).toBeVisible();
+      const anchor = dashboard.getByText("Synthetic road A", { exact: true }).locator("..");
+      await anchor.getByRole("button", { name: "Review report location" }).click();
+      await expect(page.getByLabel("Report ID", { exact: true })).toHaveValue(seed);
+      await page.getByRole("button", { name: "Dispatch", exact: true }).click();
       await expect(dashboard.getByRole("checkbox", { name: /Reviewed/ })).toBeChecked();
       await dashboard.getByRole("checkbox", { name: /Reviewed/ }).uncheck();
       await expect(dashboard.locator(".dispatch-marker")).toHaveCount(2);
@@ -139,9 +146,12 @@ for (const engine of [chromium, firefox]) {
       await page.reload();
       await expect(dashboard.getByRole("checkbox", { name: /Reviewed/ })).toBeChecked();
       await expect(dashboard.getByText(/Preserve both reported observations/)).toBeVisible();
-      await page.setViewportSize({ width: 390, height: 844 });
-      await expect(dashboard.getByRole("navigation", { name: "Incident queue" })).toBeVisible();
-      assert.ok(await dashboard.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
+      for (const width of [360, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(dashboard.getByRole("navigation", { name: "Incident queue" })).toBeVisible();
+        assert.ok(await dashboard.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+          `Dispatcher workspace overflows a ${width}px viewport`);
+      }
       const timeline = await page.request.get(`/api/v1/incidents/${incidentId}/timeline/`);
       const result = await timeline.json();
       assert.equal(result.decisions[0].decision, "Compare synthetic routes");

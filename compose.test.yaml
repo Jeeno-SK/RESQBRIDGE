@@ -14,6 +14,8 @@ services:
       RESQ_DB_PASSWORD: ${RESQ_MIGRATION_PASSWORD}
       RESQ_SECRET_KEY: ${RESQ_SECRET_KEY}
       RESQ_SYNTHETIC_ONLY: ${RESQ_SYNTHETIC_ONLY}
+      RESQ_RELEASE_PROFILE: ${RESQ_RELEASE_PROFILE:-full}
+      RESQ_GUIDANCE_PUBLISHER_CODE: ${RESQ_GUIDANCE_PUBLISHER_CODE:-}
       RESQ_DELIVERY_MODE: ${RESQ_DELIVERY_MODE}
     command: [".venv/bin/python", "-m", "tests.postgres_acceptance"]
     depends_on:

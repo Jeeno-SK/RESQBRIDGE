@@ -1,6 +1,6 @@
 # Client persistence and server replay
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved for the `m05` development profile.** See the [offline policy](../security/DECISIONS.md#approved-m05-offline-policy) for expiry, attempts and proof handling.
 
 [Database overview](../DATABASE_SCHEMA.md)
 
@@ -27,3 +27,10 @@ M05 later wraps the same command with idempotency_records scoped by organization
 The anonymous client generates 32 random bytes using a cryptographically secure generator before submission and retains the proof for the retry window in client memory or approved protected storage outside IndexedDB. Send it only over HTTPS in X-Receipt-Proof. The server assigns the configured synthetic intake organization and stores only a scoped keyed SHA-256 verifier. Never echo proof or expose it in URLs, telemetry or logs. Retry with the same UUID, canonical payload and original proof. With valid unrevoked proof, return the existing receipt after a lost response. Changed content conflicts. Missing or invalid proof reveals no report state. Rotation requires valid existing proof and a new independently generated client proof in X-New-Receipt-Proof. Serialize rotation and reject reuse. If both proof and response are lost, fail closed. Separate recovery without proof requires owner approval.
 
 Owner decision D04/D07 excludes a separate anonymous recovery mechanism. Lost proof fails closed. Response recovery requires original proof plus unchanged submission and authorization.
+
+The service worker caches only the public application shell and its hashed
+assets. API responses, attachments, signed-in views and credentials are
+excluded. An expired queued payload is purged with its retry and receipt
+metadata. A payload-free expiry label remains for up to one additional day.
+The server ignores an expired replay record for successful confirmation and
+preserves the ledger as evidence pending a server-side retention policy.

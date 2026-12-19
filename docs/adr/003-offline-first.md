@@ -1,8 +1,8 @@
 # ADR 003 — Offline first
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Accepted. M05 development implementation follows the [approved offline policy](../security/DECISIONS.md#approved-m05-offline-policy).**
 
-## Proposed decision
+## Decision
 
 Support offline report drafting and queued submission.
 

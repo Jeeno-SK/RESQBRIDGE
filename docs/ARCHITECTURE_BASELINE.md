@@ -57,3 +57,62 @@ for the scoped location projection and database-sized accuracy limit.
 
 The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
 for matching windows, protected reviewer projections and the closure guard.
+
+## M05 development profile
+
+The owner approved a distinct `m05` development release profile and the M05
+replay ledger under SC-03. The `m05` profile adds M05 after the accepted M13
+bootstrap and uses the same M16 consumer obligations as `mvp`. The original
+nine-module release remains available as `mvp`. Existing outbox obligations
+stay immutable, and `full` continues to require M15 for delivery changes.
+See the [M05 specification](modules/M05-offline-sync.md) and
+[offline policy amendment](security/DECISIONS.md#approved-m05-offline-policy).
+
+## M08 development profile
+
+The owner approved the `m08` profile on the accepted nine-module baseline.
+It adds M08 after M13 and uses the MVP mock M16 consumer obligations. The
+stable `mvp` path continues through M13, and `full` still requires M15 for
+delivery change events. The owner also approved returning incident, report
+and correction references from API-035 through API-037 and adding the
+incident filter to API-036. Dispatcher access and same-tenant checks apply
+to each reference. M08 records human review and defers the optional M06
+integration until M06 exists.
+
+## M09 development profile
+
+The owner approved `m09` on the accepted nine-module baseline. M09 adds
+two append-only evidence tables after M13. It uses the accepted MVP mock
+outbox consumer obligations. Active dispatchers access incidents in their
+own organization. Responders need their exact active M13 membership on an
+accepted or active assignment for the incident.
+
+The owner approved incident-scoped victim listing (API-092), expected
+incident IDs on API-040, scoped references, and `incident_id` on the
+already-authorized API-091 assignment detail in `m09`. Preparing an
+incident-local summary uses API-039 and API-041. M15 owns handover versions.
+
+## M10 development profile
+
+The owner approved `m10` on the accepted MVP. Articles belong to an
+organization and versions inherit that scope. Active administrators use
+the existing organization access rule for authoring and review. Public reads
+use one server-configured synthetic publisher. API-093 lists articles for
+authorized editors. Public responses exclude private approval metadata.
+
+Offline access is limited to the fixed bilingual prototype and official
+services notices. Published articles stay online-only to preserve withdrawal.
+Demo articles contain non-operational synthetic text. Real guidance requires
+approved source text and translations before publication.
+
+## Stage 3 cumulative release profile
+
+The owner approved integrating the four development modules and the redesigned
+MVP workspace on the accepted `develop` baseline. The `stage3` profile enables
+M00?M05, M07?M10, M12, M13 and M16. M06, M11, M14, M15, M17, M18 and M19
+are deferred. The `mvp` and four standalone profiles remain selectable.
+Stage 3 uses the MVP delivery obligations, actual outbox consumer receipts
+and mock-only communications. Bootstrap applies the MVP migration chain
+followed by the four additive owner migrations. The M05 public shell and
+M10 offline notice workers have separate navigation handling.
+See the [Stage 3 runbook](deployment/STAGE3_RUNBOOK.md).

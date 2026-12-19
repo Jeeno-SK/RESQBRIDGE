@@ -1,6 +1,6 @@
 # M10 — General First-Response Guidance
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved for the `m10` development profile. Owner acceptance tracked separately.**
 
 ## 1. Module identifier and name
 
@@ -23,7 +23,7 @@ Draft or outdated translations could be mistaken for approved guidance.
 - Maintain content versions and approval metadata.
 - Make prototype limitations explicit.
 - Direct real emergencies toward official emergency services.
-- Provide approved cached content where appropriate.
+- Cache the fixed bilingual prototype and official-services notices. Published articles require online access.
 
 ## 5. Explicit exclusions
 
@@ -97,7 +97,7 @@ Show unavailable translation clearly and withhold unapproved cached versions. Re
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. See the [test plan](../TEST_PLAN.md) and the [M10 acceptance record](../deployment/M10_ACCEPTANCE.md).
 
 - **TC-M10-001** (FR-M10-001) — Publish an approved and an unapproved fixture. **AC-M10-001** — Only the approved article appears.
 - **TC-M10-002** (FR-M10-002) — Request English and Tamil including a missing translation. **AC-M10-002** — Available approved text displays and missing text is explicitly identified.
@@ -108,7 +108,7 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D02, D04, D07.
+- [x] Approve tenant ownership, publication and cache policy, API amendments and `m10` development scope.
 - [ ] Verify prerequisites, owner access and ArticleView workflow against approved contracts.
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 

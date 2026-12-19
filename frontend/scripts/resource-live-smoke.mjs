@@ -10,6 +10,8 @@ if (!baseURL?.startsWith("https://127.0.0.1:") || ![sender, responder, membershi
   throw new Error("Set isolated HTTPS and M13 fixtures.");
 }
 
+const stage3 = process.env.RESQ_RELEASE_PROFILE === "stage3";
+
 async function login(page, actor) {
   await page.goto("/");
   await expect(page.getByRole("status")).toHaveText("Ready");
@@ -21,7 +23,9 @@ async function login(page, actor) {
 
 async function send(page, endpoint, body, { method = "POST", version, proof, status } = {}) {
   const result = await page.evaluate(async ({ endpoint, body, method, version, proof }) => {
-    const { csrf_token } = await (await fetch("/api/v1/auth/csrf/")).json();
+    const csrf = await fetch("/api/v1/auth/csrf/");
+    if (!csrf.ok) throw new Error(`CSRF preparation returned ${csrf.status}`);
+    const { csrf_token } = await csrf.json();
     const headers = { "Content-Type": "application/json", "X-CSRFToken": csrf_token };
     if (version) headers["If-Match"] = '"' + version + '"';
     if (proof) headers["X-Receipt-Proof"] = proof;
@@ -41,6 +45,29 @@ for (const engine of [chromium, firefox]) {
     const errors = [];
     for (const page of [dispatcher, receiver]) page.on("pageerror", (error) => errors.push(error.message));
     await dispatcher.goto("/");
+    let offlineReport;
+    if (stage3) {
+      const witness = await browser.newContext(options);
+      const page = await witness.newPage();
+      await page.goto("/");
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await expect(page.getByRole("button", { name: "Submit report", exact: true })).toBeEnabled();
+      await witness.setOffline(true);
+      await page.locator('[name="description"]').fill("Synthetic offline duplicate");
+      await page.locator('[name="longitude"]').fill("80.25");
+      await page.locator('[name="latitude"]').fill("13.08");
+      await page.getByRole("button", { name: /queue/i }).click();
+      const queue = page.getByRole("region", { name: "Offline reports" });
+      await expect(queue.getByText(/Queued on this device/)).toBeVisible();
+      await page.reload();
+      await expect(queue.getByText(/Queued on this device/)).toBeVisible();
+      const synced = page.waitForResponse((response) => response.url().endsWith("/api/v1/reports/")
+        && response.request().method() === "POST" && response.ok());
+      await witness.setOffline(false);
+      offlineReport = await (await synced).json();
+      await expect(queue.getByText(/Server received/)).toBeVisible();
+      await witness.close();
+    }
     const report = await send(dispatcher, "/api/v1/reports/", {
       client_uuid: randomUUID(), language: "en", description: "Synthetic M13 fixture",
       source: "manual", point: [80.25, 13.08], accuracy_m: 10,
@@ -54,7 +81,41 @@ for (const engine of [chromium, firefox]) {
     const incidentURL = `/api/v1/incidents/${incident.id}/`;
     const review = await send(dispatcher, incidentURL, { state: "under_review" }, { method: "PATCH", version: incident.version });
     await send(dispatcher, incidentURL + "report-links/", { report_id: report.report_id, reason: "Synthetic anchor" });
-    const verified = await send(dispatcher, incidentURL, { state: "verified" }, { method: "PATCH", version: review.version + 1 });
+    if (stage3) {
+      await send(dispatcher, incidentURL + "report-links/", {
+        report_id: offlineReport.report_id, reason: "Human reconciled synthetic offline duplicate",
+      });
+      const hazard = await send(dispatcher, "/api/v1/hazard-observations/", {
+        incident_id: incident.id, report_id: report.report_id, source: "Synthetic witness",
+        observed_at: new Date().toISOString(), statement: "Synthetic hazard display fixture",
+      });
+      const reviewed = await send(dispatcher, `/api/v1/hazard-observations/${hazard.id}/`,
+        { state: "reviewed" }, { method: "PATCH", version: hazard.version });
+      assert.equal(reviewed.state, "reviewed");
+      for (const alias of ["SIM-A", "SIM-B"]) {
+        const victim = await send(dispatcher, "/api/v1/victims/", { incident_id: incident.id, alias });
+        await send(dispatcher, `/api/v1/victims/${victim.id}/observations/`, {
+          incident_id: incident.id, observed_at: new Date().toISOString(), observation: `Synthetic fixture ${alias}`,
+        });
+      }
+      const admin = await browser.newPage(options);
+      await login(admin, process.env.RESQ_M02_ADMIN);
+      const topic = `Synthetic Stage 3 catalogue ${incident.id}`;
+      const article = await send(admin, "/api/v1/guidance-articles/", { topic });
+      const draft = await send(admin, `/api/v1/guidance-articles/${article.id}/versions/`, {
+        language: "en", content: `Synthetic display fixture for ${topic}`,
+      });
+      const versionURL = `/api/v1/guidance-versions/${draft.id}/`;
+      const approved = await send(admin, versionURL, { state: "approved" }, { method: "PATCH", version: draft.version });
+      const published = await send(admin, versionURL, { state: "published" }, { method: "PATCH", version: approved.version });
+      assert.equal(published.state, "published");
+      const visitor = await browser.newPage(options);
+      await visitor.goto("/guidance/");
+      await expect(visitor.getByRole("heading", { name: topic, exact: true })).toBeVisible();
+      await visitor.close();
+      await admin.close();
+    }
+    const verified = await send(dispatcher, incidentURL, { state: "verified" }, { method: "PATCH", version: review.version + (stage3 ? 2 : 1) });
     const decisions = [];
     for (const index of [1, 2]) {
       decisions.push(await send(dispatcher, incidentURL + "decisions/", {
@@ -96,15 +157,24 @@ for (const engine of [chromium, firefox]) {
       incident_id: incident.id, decision_id: decisions[0].id, recipient_id: membership, template: "incident_review",
     });
     await login(receiver, responder);
+    await receiver.getByRole("button", { name: "Message & assignment access", exact: true }).click();
     const communications = receiver.getByRole("region", { name: "Simulated message access" });
     await communications.getByLabel("Simulated message ID").fill(message.id);
     await communications.getByRole("button", { name: "Open simulated message" }).click();
     await expect.poll(async () => (await (await receiver.request.get(`/api/v1/messages/${message.id}/attempts/`)).json()).state).toBe("delivered");
-    await communications.getByRole("button", { name: "Refresh message" }).click();
+    await expect(async () => {
+      await communications.getByRole("button", { name: "Refresh message" }).click();
+      await expect(communications.locator(".communication-state")).toHaveText("delivered", { timeout: 5000 });
+    }).toPass({ timeout: 30000 });
     await communications.getByRole("button", { name: "Acknowledge simulated message" }).click();
     await expect(communications.locator(".communication-state")).toHaveText("acknowledged");
 
     const access = receiver.getByRole("region", { name: "Simulated assignment access" });
+    await expect(receiver.getByRole("button", { name: "Dispatch", exact: true })).toHaveCount(0);
+    await receiver.getByRole("button", { name: "Dispatcher access", exact: true }).click();
+    await expect(receiver.getByRole("region", { name: "Dispatcher command center" }).getByRole("alert"))
+      .toHaveText("Dispatcher access is required for this organization.");
+    await receiver.getByRole("button", { name: "Message & assignment access", exact: true }).click();
     await access.getByLabel("Simulated assignment ID").fill(id);
     await access.getByRole("button", { name: "Open simulated assignment" }).click();
     await expect(access.locator(".assignment-status")).toHaveText("reserved");
@@ -125,7 +195,9 @@ for (const engine of [chromium, firefox]) {
     await expect(inventory).toContainText("Available to reserve");
     await expect(board.getByText("closed", { exact: true }).last()).toBeVisible();
     assert.deepEqual(errors, []);
-    console.log("PASS M13 HTTPS", engine.name(), browser.version(), "resource, conflict, exact responder, separate message, release, closure and reload");
+    console.log(stage3 ? "PASS Stage 3 HTTPS" : "PASS M13 HTTPS", engine.name(), browser.version(),
+      stage3 ? "offline, location, duplicates, hazard, victims, guidance, decision, mock delivery, assignment and guarded closure"
+        : "resource, conflict, exact responder, separate message, release, closure and reload");
   } finally {
     await browser.close();
   }

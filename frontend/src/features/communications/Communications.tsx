@@ -1,9 +1,9 @@
 import "./communications.css";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { IdentityError, requestIdentity } from "../identity/api";
-import type { API055Result, API075Request, API075Result, API076Result } from "../identity/contract.generated";
+import type { API009Result, API055Result, API075Request, API075Result, API076Result } from "../identity/contract.generated";
 
-type Sender = { incident: string; scope: string; decisions: API055Result["decisions"] };
+type Sender = { incident: string; scope: string; decisions: API055Result["decisions"]; memberships: API009Result["items"] };
 
 function errorText(error: unknown) {
   const status = error instanceof IdentityError ? error.status : 0;
@@ -15,6 +15,7 @@ function errorText(error: unknown) {
 }
 
 export function Communications({ sender }: { sender?: Sender }) {
+  const recipients = useId();
   const [selected, setSelected] = useState(() => {
     const params = new URLSearchParams(location.search);
     return params.get(sender ? `message-${sender.incident}` : "message") ?? "";
@@ -90,14 +91,16 @@ export function Communications({ sender }: { sender?: Sender }) {
   }
 
   const title = sender ? "Simulated incident communications" : "Simulated message access";
-  return <section aria-label={title} className="communications">
+  return <section aria-label={title} className="communications card">
     <h4>{title}</h4>
     <fieldset disabled={writing}>
       {sender && (sender.decisions.length ? <form onSubmit={(event) => queue(event, sender)}>
         <label>Coordination decision<select name="decision" required>
           {sender.decisions.map((row) => <option value={row.id} key={row.id}>{row.decision}</option>)}
         </select></label>
-        <label>Recipient membership ID<input name="recipient" required maxLength={36} /></label>
+        <label>Recipient membership ID<input name="recipient" required maxLength={36} list={sender.memberships.length ? recipients : undefined} /></label>
+        {!!sender.memberships.length && <datalist id={recipients}>{sender.memberships.map(({ id, role, user_id }) =>
+          <option key={id} value={id} label={`${role ?? ""} · ${user_id}`} />)}</datalist>}
         <button>Queue simulated message</button>
       </form> : <p>Record a coordination decision before queuing a message.</p>)}
       <form key={selected} onSubmit={(event) => {
@@ -109,13 +112,15 @@ export function Communications({ sender }: { sender?: Sender }) {
         {selected && <button type="button" onClick={refresh}>Refresh message</button>}
       </form>
       {error && <p role="alert">{error}</p>}
-      {selected && !history && !error && <p role="status">Loading simulated messageâ€¦</p>}
+      {selected && !history && !error && <p role="status">Loading simulated message…</p>}
       {history && <>
-        <p><strong>Message status</strong> <span className="communication-state">{history.state}</span></p>
+        <p className="record-meta"><strong>Message status</strong> <span className="communication-state state-pill" data-state={history.state}>{history.state}</span></p>
         {history.acknowledged_at && <p>Recipient acknowledged <time dateTime={history.acknowledged_at}>{new Date(history.acknowledged_at).toLocaleString()}</time></p>}
         <h5>Simulated delivery attempts</h5>
-        {history.items.length ? <ol>{history.items.map((row) => <li key={row.id}>
-          Attempt {row.attempt} Â· {row.outcome}{row.error_code ? ` Â· ${row.error_code.replaceAll("_", " ")}` : ""}
+        {history.items.length ? <ol className="record-timeline">{history.items.map((row) => <li key={row.id}>
+          <strong>Attempt {row.attempt}</strong> · <span className="state-pill" data-state={row.outcome}>{row.outcome}</span>
+          {row.created_at && <> · <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time></>}
+          {row.error_code && <p>{row.error_code.replaceAll("_", " ")}</p>}
         </li>)}</ol> : <p>No delivery attempts recorded.</p>}
         {sender && history.state === "failed" && !history.retry_available && <p>No retry is available.</p>}
         {sender && history.retry_available && version !== undefined &&

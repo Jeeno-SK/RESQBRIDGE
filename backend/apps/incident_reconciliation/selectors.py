@@ -6,7 +6,25 @@ from apps.identity.views import summary
 from apps.location_resolution.selectors import location, select_resolution
 from apps.witness_reporting.selectors import select_review_report
 
-from .models import Incident
+from .models import Incident, ReportLink
+
+
+def has_active_report_link(org, incident_id, report_id):
+    return ReportLink.objects.filter(
+        org_id=org,
+        incident_id=incident_id,
+        incident__org_id=org,
+        report_id=report_id,
+        report__org_id=org,
+        unlinked_at__isnull=True,
+    ).exists()
+
+
+def incident_scope(identifier):
+    """Return only the tenant reference for an owner's object authorization."""
+    return (
+        Incident.objects.filter(pk=identifier).values_list("org_id", flat=True).first()
+    )
 
 
 def reference(value):

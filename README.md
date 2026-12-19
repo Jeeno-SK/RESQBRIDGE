@@ -34,6 +34,12 @@ network alongside the API and database.
 See the [approved MVP profile](docs/HACKATHON_MVP_PROPOSAL.md), [API contract](contracts/openapi.yaml),
 [event catalog](contracts/events/event-catalog.json) and [security model](docs/SECURITY_MODEL.md).
 
+## Stage 3 demo
+
+Select the cumulative `stage3` profile for all 13 Stage 3 modules.
+The [PowerShell runbook](docs/deployment/STAGE3_RUNBOOK.md) covers isolated
+configuration, trusted HTTPS, mock communications, demo accounts and restart.
+
 ## Install and run locally
 
 Use Docker Desktop in Linux-container mode, PowerShell and Python for the
@@ -51,6 +57,12 @@ MVP migrations through `bootstrap_m13`. If port 5173 is occupied, set
 `RESQ_WEB_PORT` to an unused loopback port before starting Compose. Use the
 HTTPS setup below for browser location, private receipt handling, and the
 authenticated end-to-end demo.
+
+The landing page offers witness reporting and account access. After sign-in,
+use **My workspace** for account and role-scoped tools and **Witness reporting**
+to return to your report. Dispatcher access opens the incident queue, location
+review, and incident review. A message or assignment shared with its intended
+recipient opens through **Message & assignment access**.
 
 ### HTTPS demo
 
@@ -72,8 +84,8 @@ docker @demo up -d --build --wait web communications
    organization and synthetic dispatcher and responder accounts using the
    [M13 runbook](docs/deployment/M13_ACCEPTANCE.md#start-and-exercise-m13).
 2. Submit nearby synthetic witness reports. Normalize and review the location
-   in M04. Open the incident in M07, compare match candidates, and link the
-   reports explicitly. Verify the incident.
+   in M04. Select **Use reviewed location in an incident**, compare match
+   candidates, and link the reports explicitly. Verify the incident.
 3. Open the M12 dispatcher queue, inspect provenance, and save a reviewed
    coordination decision. Register and reserve a synthetic resource against
    that decision and the intended responder membership.
@@ -86,6 +98,84 @@ docker @demo up -d --build --wait web communications
 
 Use `docker @demo stop communications web api db` to stop the demo while
 retaining its database and attachment volumes.
+
+### M05 offline development demo
+
+Reuse the HTTPS setup above with a separate Compose project, isolated test
+credentials, unused subnets and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m05` before building and starting the stack. Compose
+builds the matching frontend and runs the additive M05 bootstrap after M13.
+
+1. Open the HTTPS loopback URL while online so the browser can install the
+   public app shell. For signed-in replay, sign in as the synthetic reporter
+   with one active organization scope.
+2. Enter a synthetic witness draft, set the browser offline, and reload.
+   Queue the draft and reload again. The offline reports section shows the
+   original queued item and a pending server receipt.
+3. Restore connectivity. Wait for **Server received**, then use **Open
+   receipt** for the existing M03 workflow. Anonymous receipt access depends
+   on the original proof held in page memory.
+
+Run `node frontend/scripts/offline-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M03_REPORTER` and `RESQ_M03_PASSWORD` set for the isolated HTTPS stack.
+See the [M05 acceptance record](docs/deployment/M05_ACCEPTANCE.md).
+
+### M08 scene hazard development demo
+
+Use the HTTPS setup above with a separate Compose project, synthetic test
+credentials, unused subnets, and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m08` before building and starting the stack. Compose
+builds the M08 frontend and adds the hazard table after the M13 bootstrap.
+
+1. Sign in as a synthetic dispatcher. Create an incident under **Incident
+   reconciliation**, then select it in the **Dispatcher command center**.
+2. In **Scene hazards**, record two conflicting synthetic observations with
+   their own evidence sources and observation times. Use a linked witness
+   report when the observation refers to one.
+3. Mark one observation reviewed and the other disputed. Add a correction
+   to one observation, then reload the incident to see the original and its
+   linked correction. Manual review works without AI.
+
+Run `node frontend/scripts/hazard-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M08_DISPATCHER`, `RESQ_M08_REPORTER` and `RESQ_M08_PASSWORD` set for
+the isolated HTTPS stack. See the [M08 acceptance record](docs/deployment/M08_ACCEPTANCE.md).
+
+### M09 multi-victim development demo
+
+Use the HTTPS setup above with a separate Compose project, isolated
+synthetic credentials, and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m09` before building and starting the stack.
+
+Sign in as a synthetic dispatcher, open an incident in **Dispatcher command
+center**, and register two aliases in **Synthetic victims**. Select the
+second alias, record two non-diagnostic observations, and switch between
+victims to compare their **Handover preparation** summaries. A responder can
+open the same panel from an accepted or active simulated assignment.
+
+Run `node frontend/scripts/victim-live-smoke.mjs` with the isolated HTTPS
+URL in `RESQ_BROWSER_URL` and the M13 fixture variables `RESQ_M13_SENDER`,
+`RESQ_M13_RESPONDER`, `RESQ_M13_MEMBERSHIP`, and `RESQ_M13_PASSWORD`.
+See the [M09 acceptance record](docs/deployment/M09_ACCEPTANCE.md).
+
+### M10 guidance development demo
+
+Use the HTTPS setup above with a separate Compose project and synthetic
+credentials. Set `RESQ_RELEASE_PROFILE=m10` and set
+`RESQ_GUIDANCE_PUBLISHER_CODE` to the existing synthetic publisher
+organization's code before building and starting the stack.
+
+1. As an administrator of the publisher organization, open **Guidance
+   publication**. Create an article, save a synthetic English or Tamil
+   draft, and select **Approve**, then **Publish**.
+2. Open `/guidance/` and switch languages. Only published text for the
+   selected language appears. Publish a new revision to replace the old
+   one while keeping both in review history.
+3. Load the reader once online, then reload offline. The bilingual notices
+   remain available and published articles require reconnection.
+
+Run `node frontend/scripts/guidance-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M02_ADMIN` and `RESQ_M02_PASSWORD` for the isolated HTTPS demo. See
+the [M10 acceptance record](docs/deployment/M10_ACCEPTANCE.md).
 
 ## Verification
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import include, path
 
 from common import health
@@ -14,6 +15,13 @@ urlpatterns = [
     path("api/v1/health/live/", health.live),
     path("api/v1/health/ready/", health.ready),
 ]
+if settings.OUTBOX_RELEASE_PROFILE in {"m08", "stage3"}:
+    urlpatterns.append(path("api/v1/", include("apps.hazard_intelligence.urls")))
+if settings.OUTBOX_RELEASE_PROFILE in {"m09", "stage3"}:
+    urlpatterns.append(path("api/v1/", include("apps.victim_management.urls")))
+if settings.OUTBOX_RELEASE_PROFILE in {"m10", "stage3"}:
+    urlpatterns.append(path("api/v1/", include("apps.guidance.urls")))
+
 handler400 = "common.errors.bad_request"
 handler403 = "common.errors.forbidden"
 handler404 = "common.errors.not_found"

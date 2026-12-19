@@ -1558,6 +1558,37 @@
         "activeMembership",
         "sameOrganization"
       ]
+    },
+    {
+      "operation": "API-092",
+      "method": "GET",
+      "path": "/api/v1/victims/",
+      "resource": "victims",
+      "allow": [
+        "responder",
+        "dispatcher"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
+    },
+    {
+      "operation": "API-093",
+      "method": "GET",
+      "path": "/api/v1/guidance-articles/",
+      "resource": "guidance_articles",
+      "allow": [
+        "admin"
+      ],
+      "require": [
+        "environment",
+        "objectPredicate",
+        "activeMembership",
+        "sameOrganization"
+      ]
     }
   ]
 }

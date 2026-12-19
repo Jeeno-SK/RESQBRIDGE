@@ -18,17 +18,19 @@ type Options = {
   signal?: AbortSignal;
   receiptProof?: string;
   replacementProof?: string;
+  replayPrincipal?: string;
 };
 
 export async function requestIdentity<Result>(operation: keyof typeof identityPaths, options: Options = {}): Promise<Result> {
-  const { method = "GET", body, id, scope, version, cursor, signal, receiptProof, replacementProof } = options;
+  const { method = "GET", body, id, scope, version, cursor, signal, receiptProof, replacementProof, replayPrincipal } = options;
   const path = identityPaths[operation].replace("{id}", encodeURIComponent(id ?? ""));
-  if ((receiptProof || replacementProof) && window.location.protocol !== "https:") {
+  if ((receiptProof || replacementProof || replayPrincipal) && window.location.protocol !== "https:") {
     throw new IdentityError(400);
   }
   const headers = new Headers();
   if (receiptProof) headers.set("X-Receipt-Proof", receiptProof);
   if (replacementProof) headers.set("X-New-Receipt-Proof", replacementProof);
+  if (replayPrincipal) headers.set("X-Report-Replay-Principal", replayPrincipal);
   if (scope) headers.set("X-Organization-ID", scope);
   if (version !== undefined) headers.set("If-Match", `"${version}"`);
   if (body) headers.set("Content-Type", "application/json");

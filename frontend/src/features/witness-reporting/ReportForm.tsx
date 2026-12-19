@@ -1,5 +1,8 @@
 import "./report.css";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { QueueStatus, offlineCopy } from "../offline-sync/QueueStatus";
+import { enqueue, saveDraft } from "../offline-sync/storage";
+import { newProof, offlineEnabled, useOfflineReport } from "../offline-sync/useOfflineReport";
 
 import { IdentityError, requestIdentity } from "../identity/api";
 import type { API005Result, API015Request, API015Result, API016Result, API017Result, API019Request } from "../identity/contract.generated";
@@ -25,22 +28,21 @@ const imageCopy = {
   en: { file: "Synthetic image (PNG or JPEG, up to 1 MiB)", upload: "Attach image", attached: "Image attached" },
   ta: { file: "செயற்கைப் படம் (PNG அல்லது JPEG, 1 MiB வரை)", upload: "படத்தை இணை", attached: "படம் இணைக்கப்பட்டது" },
 };
+const groups = {
+  en: { incident: "Incident details", location: "Location", hazards: "Hazards and observations", evidence: "Receipt and evidence", coordinates: "Enter coordinates manually" },
+  ta: { incident: "சம்பவ விவரங்கள்", location: "இடம்", hazards: "ஆபத்துகள் மற்றும் கவனிப்புகள்", evidence: "ரசீது மற்றும் ஆதாரம்", coordinates: "ஆயத்தொலைவுகளை உள்ளிடவும்" },
+};
 
 const gpsCopy = {
   en: { use: "Use device location", pending: "Finding location…", fallback: "Device location unavailable. Enter coordinates or leave them blank." },
   ta: { use: "சாதன இருப்பிடத்தைப் பயன்படுத்து", pending: "இருப்பிடம் தேடப்படுகிறது…", fallback: "சாதன இருப்பிடம் கிடைக்கவில்லை. ஆயத்தொலைவுகளை உள்ளிடவும் அல்லது காலியாக விடவும்." },
 };
 
-function newProof() {
-  if (window.location.protocol !== "https:") throw new Error("Anonymous receipts require HTTPS.");
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-}
-
 export function ReportForm({ language }: { language: keyof typeof copy }) {
   const text = copy[language];
+  const group = groups[language];
   const form = useRef<HTMLFormElement>(null);
-  const pending = useRef<{ payload: API015Request; proof?: string }>(null);
+  const pending = useRef<{ payload?: API015Request; proof?: string; queueId?: string }>(null);
   const correctionOperation = useRef<{ text: string; id: string }>(null);
   const gpsTime = useRef<string>(undefined);
   const [gps, setGps] = useState<"finding" | "device" | "unavailable">();
@@ -50,6 +52,47 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
   const [retryable, setRetryable] = useState(false);
   const [error, setError] = useState(false);
   const [notice, setNotice] = useState<"saved" | "rotated" | "attached">();
+  const restored = useRef<{ scope?: string; draft?: string }>({});
+  const offline = useOfflineReport((confirmed, proof, id, explicit) => {
+    if (receipt && !explicit) return;
+    correctionOperation.current = null;
+    setCorrection("");
+    setNotice(undefined);
+    pending.current = { proof, queueId: id };
+    setReceipt(confirmed);
+  });
+  const offlineText = offlineCopy[language];
+
+  useEffect(() => {
+    if (!offlineEnabled || (restored.current.scope === offline.scope && restored.current.draft === offline.draft?.id)) return;
+    const changedScope = restored.current.scope !== offline.scope;
+    const oldDraft = restored.current.draft;
+    restored.current = { scope: offline.scope, draft: offline.draft?.id };
+    const fields = form.current?.elements;
+    if (changedScope || (oldDraft && !offline.draft)) form.current?.reset();
+    if (offline.draft && fields) {
+      for (const [name, value] of Object.entries(offline.draft.values)) {
+        const field = fields.namedItem(name);
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = value;
+      }
+    }
+    gpsTime.current = offline.draft?.observedAt;
+    setGps(offline.draft?.source);
+    if (changedScope) {
+      pending.current = null;
+      setReceipt(undefined);
+      setNotice(undefined);
+      setCorrection("");
+      correctionOperation.current = null;
+    }
+  }, [offline.scope, offline.draft]);
+
+  function persist(fields: HTMLFormElement, source = gps) {
+    if (!offlineEnabled || !offline.scope) return Promise.resolve();
+    const values = Object.fromEntries(Array.from(fields.elements).flatMap((field) =>
+      (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.name ? [[field.name, field.value]] : []));
+    return saveDraft(offline.scope, { values, source: source === "finding" ? undefined : source, observedAt: gpsTime.current });
+  }
 
   function deviceLocation() {
     setGps("finding");
@@ -70,6 +113,7 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
       }
       gpsTime.current = new Date(timestamp).toISOString();
       setGps("device");
+      if (form.current) void persist(form.current, "device").catch(() => setError(true));
     }, failed, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
   }
 
@@ -97,7 +141,8 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const fields = new FormData(element);
     void run(async () => {
       if (!pending.current) {
         const estimate = String(fields.get("estimate") ?? "");
@@ -109,19 +154,29 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
         if (Boolean(longitude) !== Boolean(latitude) || (accuracy && !longitude)) throw new Error();
         const point: [number, number] | undefined = longitude && latitude
           ? [Number(longitude), Number(latitude)] : undefined;
-        const session = await requestIdentity<API005Result>("API-005").catch((reason: unknown) => {
-          if (reason instanceof IdentityError && reason.status === 401) return undefined;
-          throw reason;
-        });
-        pending.current = {
-          payload: {
-            client_uuid: crypto.randomUUID(), description: String(fields.get("description")),
+        const payload: Omit<API015Request, "client_uuid"> = {
+            description: String(fields.get("description")),
             language, source: point ? (gps === "device" ? "device" : "manual") : gps === "unavailable" ? "unavailable" : "unknown",
             ...(point ? { point } : {}),
             ...(gps === "device" && gpsTime.current ? { observed_at: gpsTime.current } : {}),
             ...(accuracy ? { accuracy_m: Number(accuracy) } : {}), ...(estimate ? { victim_estimate: Number(estimate) } : {}),
             ...(place ? { location_note: place } : {}), ...(hazards ? { hazards } : {}),
-          },
+        };
+        if (offlineEnabled && offline.scope) {
+          await persist(element);
+          await enqueue(offline.scope, payload);
+          element.reset();
+          gpsTime.current = undefined;
+          setGps(undefined);
+          offline.wake.current();
+          return;
+        }
+        const session = await requestIdentity<API005Result>("API-005").catch((reason: unknown) => {
+          if (reason instanceof IdentityError && reason.status === 401) return undefined;
+          throw reason;
+        });
+        pending.current = {
+          payload: { ...payload, client_uuid: crypto.randomUUID() },
           proof: session ? undefined : newProof(),
         };
       }
@@ -154,30 +209,54 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
     setError(false);
   }
 
-  return <section className="witness-report" aria-labelledby="report-heading">
-    <h2 id="report-heading">{text.title}</h2>
-    <p>{receipt ? text.accepted : text.draft}</p>
-    <p>{text.local}</p>
+  return <section className="witness-report card" aria-labelledby="report-heading">
+    <header className="section-heading"><h2 id="report-heading">{text.title}</h2>{!receipt && <span className="state-pill">{offline.draft ? offlineText.draft : text.draft}</span>}</header>
+    {receipt && <p className="receipt-notice">{text.accepted}</p>}
     {error && <p role="alert">{text.failed}</p>}
-    <form ref={form} onSubmit={send} hidden={!!receipt}>
-      <fieldset disabled={busy || !!receipt}>
-        <label>{text.description}<textarea name="description" required maxLength={4000} readOnly={retryable} /></label>
-        <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
+    <p>{text.local}</p>
+    {offline.error && <p role="alert">{offlineText.storage}</p>}
+    {offlineEnabled && <QueueStatus entries={offline.entries} language={language} connected={offline.connected}
+      update={() => offline.wake.current()} onError={() => setError(true)} openReceipt={offline.openReceipt} canOpen={offline.canOpen}
+      onDiscard={(id) => { offline.forgetProof(id); if (pending.current?.queueId === id) reset(); }} />}
+    <form ref={form} onSubmit={send} hidden={!!receipt} onChange={(event) => {
+      const field = event.target;
+      const coordinate = field instanceof HTMLInputElement && ["longitude", "latitude", "accuracy"].includes(field.name);
+      void persist(event.currentTarget, coordinate ? "finding" : gps).catch(() => setError(true));
+    }}>
+      <fieldset disabled={busy || !!receipt || !offline.identityReady || (offlineEnabled && !offline.scope && !offline.connected)} aria-busy={busy}>
+        <div className="form-group" aria-labelledby="report-incident">
+          <h3 id="report-incident">{group.incident}</h3>
+          <label>{text.description}<textarea name="description" required maxLength={4000} readOnly={retryable} /></label>
+          <label>{text.estimate}<input name="estimate" type="number" min={0} max={2147483647} readOnly={retryable} /></label>
+        </div>
+        <div className="form-group" aria-labelledby="report-location">
+        <h3 id="report-location">{group.location}</h3>
         <label>{text.place}<textarea name="place" maxLength={4000} readOnly={retryable} /></label>
+        <button className="button-secondary" type="button" disabled={retryable || gps === "finding"} onClick={deviceLocation}>{gps === "finding" ? gpsCopy[language].pending : gpsCopy[language].use}</button>
+        {gps === "unavailable" && <p aria-live="polite">{gpsCopy[language].fallback}</p>}
+        <div className="manual-coordinates">
+        <p className="muted">{group.coordinates}</p>
         <div className="coordinate-fields">
           <label>{text.longitude}<input name="longitude" type="number" step="any" min={-180} max={180} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
           <label>{text.latitude}<input name="latitude" type="number" step="any" min={-90} max={90} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
           <label>{text.accuracy}<input name="accuracy" type="number" min={0} max={99999999} readOnly={retryable || gps === "finding"} onChange={editLocation} /></label>
         </div>
+        </div>
+        </div>
+        <div className="form-group" aria-labelledby="report-hazards">
+        <h3 id="report-hazards">{group.hazards}</h3>
         <label>{text.hazards}<textarea name="hazards" maxLength={4000} readOnly={retryable} /></label>
-        <button disabled={gps === "finding"}>{busy ? text.waiting : retryable ? text.retry : text.submit}</button>
-        <button type="button" disabled={retryable || gps === "finding"} onClick={deviceLocation}>{gps === "finding" ? gpsCopy[language].pending : gpsCopy[language].use}</button>
-        {gps === "unavailable" && <p aria-live="polite">{gpsCopy[language].fallback}</p>}
+        </div>
+        <div className="form-actions">
+        <button disabled={gps === "finding"}>{busy ? text.waiting : offlineEnabled && !offline.connected ? offlineText.queue : retryable ? text.retry : text.submit}</button>
         {retryable && <button type="button" onClick={reset}>{text.newReport}</button>}
+        </div>
       </fieldset>
     </form>
     {receipt && <fieldset disabled={busy}>
-      <p>{receipt.report_id}</p>
+      <h3>{group.evidence}</h3>
+      <p><code>{receipt.report_id}</code></p>
+      {pending.current?.proof && <p className="muted">{text.local}</p>}
       <button onClick={() => void run(async () => {
         await requestIdentity<API016Result>("API-016", {
           method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof,
@@ -189,6 +268,7 @@ export function ReportForm({ language }: { language: keyof typeof copy }) {
           method: "POST", id: receipt.report_id, receiptProof: pending.current?.proof, replacementProof: replacement,
         });
         if (pending.current) pending.current.proof = replacement;
+        offline.rotateProof(pending.current?.queueId, replacement);
         setNotice("rotated");
       })}>{text.rotate}</button>}
       <form onSubmit={(event) => {

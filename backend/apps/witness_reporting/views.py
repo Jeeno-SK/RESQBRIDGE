@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.http import JsonResponse
+from django.utils.module_loading import import_string
 
 from apps.identity.services import Rejected
 from apps.identity.sessions import current_user
@@ -32,10 +34,22 @@ def receipt_response(report, status=200):
 @endpoint(("POST",), public=("POST",))
 def reports(request, user):
     actor = current_user(request)
+    expected = request.headers.get("X-Report-Replay-Principal")
+    submit = submit_report
+    if expected is not None:
+        if settings.OUTBOX_RELEASE_PROFILE not in {"m05", "stage3"}:
+            raise Rejected(400, "offline_profile_required")
+        if not request.is_secure():
+            raise Rejected(400, "secure_transport_required")
+        if expected != (str(actor.pk) if actor else "anonymous"):
+            raise Rejected(401, "replay_authorization_required")
+        if actor and not request.headers.get("X-Organization-ID"):
+            raise Rejected(403, "scope_required")
+        submit = import_string(settings.OFFLINE_REPORT_SUBMIT)
     org = scope(request, actor, role="reporter") if actor else intake_scope()
     request.audit_scope = org
     payload = submission(request)
-    result = submit_report(org, actor, payload, proof(request), request.request_id)
+    result = submit(org, actor, payload, proof(request), request.request_id)
     return receipt_response(result, 201)
 
 
