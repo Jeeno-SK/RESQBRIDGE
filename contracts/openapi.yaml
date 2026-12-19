@@ -2730,6 +2730,25 @@
             },
             "description": "Client-generated base64url proof; required for anonymous intake.",
             "in": "header"
+          },
+          {
+            "name": "X-Report-Replay-Principal",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                { "type": "string", "format": "uuid" },
+                { "const": "anonymous" }
+              ]
+            },
+            "description": "M05 HTTPS replay only. Expected authenticated user ID or anonymous. The server checks the current session before reusing M03 intake. Signed-in replay also requires X-Organization-ID."
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" },
+            "description": "Existing authorized organization scope. Required for signed-in M05 replay."
           }
         ],
         "responses": {

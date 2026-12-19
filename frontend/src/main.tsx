@@ -3,6 +3,7 @@ import { ReportForm } from "./features/witness-reporting/ReportForm";
 import { Session } from "./features/identity/Session";
 import { createRoot } from "react-dom/client";
 import { readReadiness, type HealthStatus } from "./lib/api";
+import { offlineEnabled } from "./features/offline-sync/useOfflineReport";
 
 const messages = {
   en: { simulation: "Simulation only", lang: "தமிழ்", check: "Check readiness", ready: "Ready", unavailable: "Unavailable", checking: "Checking" },
@@ -42,3 +43,16 @@ function App() {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+if (offlineEnabled && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/offline-shell.js").catch(() => {
+    window.dispatchEvent(new Event("resqbridge-offline-storage-error"));
+  });
+} else if ("serviceWorker" in navigator) {
+  void navigator.serviceWorker.getRegistration().then(async (registration) => {
+    if (registration?.active && new URL(registration.active.scriptURL).pathname === "/offline-shell.js") {
+      await registration.unregister();
+      const names = (await caches.keys()).filter((name) => name.startsWith("resqbridge-public-shell-"));
+      await Promise.all(names.map((name) => caches.delete(name)));
+    }
+  }).catch(() => undefined);
+}

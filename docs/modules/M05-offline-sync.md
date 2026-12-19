@@ -1,6 +1,9 @@
 # M05 — Offline Synchronization
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved for the M05 development profile. Owner acceptance tracked separately.**
+
+The [approved offline policy](../security/DECISIONS.md#approved-m05-offline-policy)
+governs retention, retry limits, proof loss and the API-015 amendment.
 
 ## 1. Module identifier and name
 
@@ -106,7 +109,8 @@ Resume interrupted work with the original UUID. Pause on session loss. Surface s
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures and apply the [test plan](../TEST_PLAN.md).
+See the [M05 acceptance record](../deployment/M05_ACCEPTANCE.md) for execution evidence.
 
 - **TC-M05-001** (FR-M05-001) — Save an IndexedDB draft and reload. **AC-M05-001** — The original draft reopens with its content intact.
 - **TC-M05-002** (FR-M05-002) — Queue offline then restart the client. **AC-M05-002** — One queued item retains its original UUID.
@@ -120,7 +124,7 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D04, D05, D07.
+- [x] Approve the M05 service boundary, SC-03 and applicable D04, D05 and D07 decisions.
 - [ ] Verify prerequisites, owner access and QueueStatus workflow against approved contracts.
 - [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
 
