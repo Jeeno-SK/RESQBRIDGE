@@ -52,6 +52,7 @@
 | API-044 | M10 | POST `/api/v1/guidance-articles/` | guidance_articles | admin |
 | API-045 | M10 | POST `/api/v1/guidance-articles/{id}/versions/` | guidance_versions | admin |
 | API-046 | M10 | PATCH `/api/v1/guidance-versions/{id}/` | guidance_versions | admin |
+| API-093 | M10 | GET `/api/v1/guidance-articles/` | guidance_articles | admin |
 | API-047 | M11 | POST `/api/v1/volunteer-profiles/` | volunteer_profiles | volunteer |
 | API-048 | M11 | POST `/api/v1/volunteer-profiles/{id}/qualifications/` | volunteer_profiles | admin |
 | API-049 | M11 | PATCH `/api/v1/volunteer-profiles/{id}/verification/` | volunteer_profiles | admin |

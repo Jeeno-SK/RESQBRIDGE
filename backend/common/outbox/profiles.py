@@ -7,13 +7,13 @@ M15 = "M15"
 
 
 def consumer_obligations(name, version, profile):
-    if profile not in {"mvp", "full"}:
+    if profile not in {"mvp", "m10", "full"}:
         raise ValueError("Unsupported outbox release profile.")
     consumers = event_contract(name, version)["authorizedConsumers"]
     if name == DELIVERY:
         if M15 not in consumers:
             raise ValueError("M15 deferral is absent from the catalog.")
-        if profile == "mvp":
+        if profile in {"mvp", "m10"}:
             return [consumer for consumer in consumers if consumer != M15]
     return list(consumers)
 

@@ -329,7 +329,7 @@ NN is NOT NULL. PK includes uniqueness and required identity. Partial uniqueness
 | C0327 | guidance_articles | created_at | NN | required | FR-M10-001 | reject omission | DB-TC-022 |
 | C0328 | guidance_articles | topic | NN | required | FR-M10-001 | reject omission | DB-TC-022 |
 | C0329 | guidance_articles | topic | CHECK | topic trimmed length > 0 | FR-M10-001 | reject invalid value | DB-TC-022 |
-| C0330 | guidance_articles | topic | UNIQUE | distinct combination | FR-M10-001 | rollback conflict and compare replay | DB-TC-022 |
+| C0330 | guidance_articles | org_id, topic | UNIQUE | distinct topic within an organization | FR-M10-001 | reject duplicate article topic in scope | DB-TC-022 |
 | C0331 | guidance_versions | id | PK | unique non-null identity | FR-M10-003 | reject invalid identity | DB-TC-023 |
 | C0332 | guidance_versions | created_at | NN | required | FR-M10-003 | reject omission | DB-TC-023 |
 | C0333 | guidance_versions | article_id | FK | guidance_articles.id | FR-M10-003 | reject orphan or protected removal | DB-TC-023 |

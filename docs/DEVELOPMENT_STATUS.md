@@ -197,3 +197,12 @@ updates to the existing Vitest and pytest test runners. The updated npm
 lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
+
+## M10 first-response guidance development release
+
+M10 starts from accepted `develop` at `93189c7`. The owner approved the
+`m10` profile, tenant-owned articles, a configured synthetic publisher,
+API-093 and the additive reference and approval projections. The reader
+shows only published translations online. The fixed bilingual notices are
+available offline. Demo content is synthetic. See the
+[M10 acceptance record](deployment/M10_ACCEPTANCE.md). Owner acceptance is pending.

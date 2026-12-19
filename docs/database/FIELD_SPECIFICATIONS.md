@@ -328,7 +328,8 @@ Use WGS 84 longitude X then latitude Y in decimal degrees. Validate raw finite n
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | id | Stable row identity | uuid | UUIDField | no | uuid4 | PK | C0326 | parse UUID | IX088 | I | M10 | never | M10 |
 | created_at | UTC insertion instant | timestamptz | DateTimeField | no | UTC now | — | C0327 | UTC instant | — | I | M10 | never | M10 |
-| topic | topic for guidance articles | varchar(120) | CharField | no | explicit | — | C0328, C0329, C0330 | normalize and validate domain vocabulary | IX089 | I | M10 | never | M10 |
+| org_id | Owning organization | uuid | ForeignKey | no | explicit | organizations.id | C0330 | require active administrator membership | IX089 | I | M10 | never | M10 |
+| topic | Guidance article label | varchar(120) | CharField | no | explicit | — | C0328, C0329, C0330 | normalize and validate domain vocabulary | IX089 | I | M10 | never | M10 |
 
 ## E23 — guidance_versions
 
@@ -342,7 +343,7 @@ Use WGS 84 longitude X then latitude Y in decimal degrees. Validate raw finite n
 | content | content for guidance versions | text | TextField | no | explicit | — | C0339, C0340 | minimize and validate text | — | P | M10 | never | M10 |
 | approved_by | approved by reference to users | uuid | ForeignKey | yes | NULL | users.id | C0341, C0350 | resolve scoped parent | IX093 | I | M10 | M10 | M10 |
 | approved_at | approved at for guidance versions | timestamptz | DateTimeField | yes | NULL | — | C0350 | UTC instant | — | I | M10 | M10 | M10 |
-| cache_allowed | cache allowed for guidance versions | boolean | BooleanField | no | explicit | — | C0342 | strict boolean | — | I | M10 | M10 | M10 |
+| cache_allowed | Article cache eligibility | boolean | BooleanField | no | false | — | C0342 | false in the approved `m10` profile | — | I | M10 | never | M10 |
 | state | Current workflow node | varchar(120) | CharField | no | draft | — | C0343, C0345, C0350 | normalize and validate domain vocabulary | — | I | M10 | M10 | M10 |
 | version | Optimistic edit generation | integer | IntegerField | no | 1 | — | C0346, C0347 | > 0 | — | I | M10 | M10 | M10 |
 

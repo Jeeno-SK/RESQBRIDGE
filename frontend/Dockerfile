@@ -4,6 +4,7 @@ COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 COPY contracts/ /app/contracts/
+ARG VITE_RESQ_RELEASE_PROFILE=mvp
 RUN npm run build && install -d -o node -g node node_modules/.vite-temp
 USER node
 CMD ["npm", "run", "preview"]
