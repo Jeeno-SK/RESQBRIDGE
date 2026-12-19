@@ -30,6 +30,9 @@ uses synthetic data and mock communications.
   acceptance and completion, and closure blocked while an assignment was open.
 - The separate MVP project built with the mvp profile. The responsive shell,
   identity, witness, location, incident reconciliation, dispatcher, mock
-  communications and resource browser checks passed in both browsers.
+  communications, resource, session expiry and tenant audit browser checks
+  passed in both browsers. The synthetic browser projects used a two-second
+  rate-limit window to keep repeated scenarios isolated in time. The M02
+  PostgreSQL suite independently verified concurrent scoped limits.
 
 Owner acceptance of the cumulative release is pending.

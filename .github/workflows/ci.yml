@@ -20,9 +20,6 @@ jobs:
       - run: uv run --locked pytest
   frontend:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        profile: [mvp, stage3]
     defaults:
       run:
         working-directory: frontend
@@ -34,8 +31,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run build
+      - name: Build MVP
+        run: npm run build
         env:
-          VITE_RESQ_RELEASE_PROFILE: ${{ matrix.profile }}
+          VITE_RESQ_RELEASE_PROFILE: mvp
+      - name: Build Stage 3
+        run: npm run build
+        env:
+          VITE_RESQ_RELEASE_PROFILE: stage3
       - run: npm run lint
       - run: npm test
