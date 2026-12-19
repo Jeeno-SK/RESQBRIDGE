@@ -87,6 +87,23 @@ docker @demo up -d --build --wait web communications
 Use `docker @demo stop communications web api db` to stop the demo while
 retaining its database and attachment volumes.
 
+### M09 multi-victim development demo
+
+Use the HTTPS setup above with a separate Compose project, isolated
+synthetic credentials, and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m09` before building and starting the stack.
+
+Sign in as a synthetic dispatcher, open an incident in **Dispatcher command
+center**, and register two aliases in **Synthetic victims**. Select the
+second alias, record two non-diagnostic observations, and switch between
+victims to compare their **Handover preparation** summaries. A responder can
+open the same panel from an accepted or active simulated assignment.
+
+Run `node frontend/scripts/victim-live-smoke.mjs` with the isolated HTTPS
+URL in `RESQ_BROWSER_URL` and the M13 fixture variables `RESQ_M13_SENDER`,
+`RESQ_M13_RESPONDER`, `RESQ_M13_MEMBERSHIP`, and `RESQ_M13_PASSWORD`.
+See the [M09 acceptance record](docs/deployment/M09_ACCEPTANCE.md).
+
 ## Verification
 
 From `backend/`:

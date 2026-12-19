@@ -9,6 +9,13 @@ from apps.witness_reporting.selectors import select_review_report
 from .models import Incident
 
 
+def incident_scope(identifier):
+    """Return only the tenant reference for an owner's object authorization."""
+    return (
+        Incident.objects.filter(pk=identifier).values_list("org_id", flat=True).first()
+    )
+
+
 def reference(value):
     return None if value is None else str(value)
 

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { VictimPanel } from "../victim-management/VictimPanel";
 import { IdentityError, requestIdentity } from "../identity/api";
 import type {
   API055Result, API059Result, API061Result, API063Result, API091Result,
@@ -26,7 +27,9 @@ function History({ rows }: { rows: API061Result["items"] }) {
   </li>)}</ol>;
 }
 
-export function ResourceCoordination({ dispatcher }: { dispatcher?: Dispatcher }) {
+export function ResourceCoordination({ dispatcher, userId, language = "en" }: {
+  dispatcher?: Dispatcher; userId?: string; language?: "en" | "ta";
+}) {
   const scope = dispatcher?.scope;
   const storageKey = dispatcher ? `assignment-${dispatcher.incident}` : "assignment";
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get(storageKey) ?? "");
@@ -193,6 +196,9 @@ export function ResourceCoordination({ dispatcher }: { dispatcher?: Dispatcher }
         )}
         <h5>Assignment history</h5>
         <History rows={detail.history} />
+        {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m09" && !dispatcher && detail.incident_id &&
+          detail.accepted_by === userId && (detail.state === "accepted" || detail.state === "active") &&
+          <VictimPanel key={detail.id} incidentId={detail.incident_id} language={language} />}
       </>}
     </fieldset>
   </section>;

@@ -47,6 +47,7 @@
 | API-039 | M09 | GET `/api/v1/victims/{id}/` | victims | responder |
 | API-040 | M09 | POST `/api/v1/victims/{id}/observations/` | victim_observations | responder |
 | API-041 | M09 | GET `/api/v1/victims/{id}/observations/` | victim_observations | responder |
+| API-092 | M09 | GET `/api/v1/victims/?incident_id={id}` | victims | scoped dispatcher or assigned responder |
 | API-042 | M10 | GET `/api/v1/guidance/` | guidance_versions | public |
 | API-043 | M10 | GET `/api/v1/guidance-versions/` | guidance_versions | admin |
 | API-044 | M10 | POST `/api/v1/guidance-articles/` | guidance_articles | admin |

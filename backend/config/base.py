@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "apps.dispatch_center",
     "apps.communications",
     "apps.resource_coordination",
+    "apps.victim_management",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",

@@ -108,3 +108,13 @@ Resolved incidents cannot close until an authorized assignment check confirms
 no open assignments. M13 owns that integration. M07 does not infer assignment
 state from missing modules. Original M03 reports and M04 location evidence
 remain with their owners.
+
+## Approved M09 authorization
+
+M09 resolves an incident tenant from the owner record. An explicitly
+selected organization must match. Dispatchers need an active membership
+in that tenant. Responders need the exact active M13 membership named by
+an accepted or active assignment they accepted for that incident. Loss of
+assignment or membership removes access. A victim append requires the
+expected incident and rejects mismatches. M09 events and audit metadata
+exclude aliases and observation text.

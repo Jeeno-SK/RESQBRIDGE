@@ -197,3 +197,14 @@ updates to the existing Vitest and pytest test runners. The updated npm
 lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
+
+## M09 multi-victim management development release
+
+M09 starts from accepted `develop` at `93189c7`. The owner approved `m09`,
+the API-092 list and compatible reference amendments, and exact M13
+assignment scope for responders. M09 records synthetic aliases and
+append-only non-diagnostic observations per incident and victim. Its
+read-only preparation view combines victim details and history.
+
+See [acceptance evidence](deployment/M09_ACCEPTANCE.md) and the
+[HTTPS demo](../README.md#m09-multi-victim-development-demo). Owner acceptance is pending.

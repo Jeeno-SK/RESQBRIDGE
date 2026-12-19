@@ -47,7 +47,7 @@ services:
       RESQ_DB_PURPOSE: migration
       RESQ_DB_USER: ${RESQ_DB_NAME}_migration
       RESQ_DB_PASSWORD: ${RESQ_MIGRATION_PASSWORD}
-    command: [".venv/bin/python", "manage.py", "bootstrap_m13"]
+    command: [".venv/bin/python", "manage.py", "bootstrap_victim_release"]
     depends_on:
       db:
         condition: service_healthy
@@ -85,6 +85,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        VITE_RESQ_RELEASE_PROFILE: ${RESQ_RELEASE_PROFILE:-full}
     environment:
       RESQ_API_UPSTREAM: http://api:8000
     ports:

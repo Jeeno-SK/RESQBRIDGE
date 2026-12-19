@@ -77,3 +77,9 @@ flowchart LR
 ~~~
 
 E48 is created in M14 after hospitals and after M01 memberships and users. M15 checks grants through M14 selectors. No earlier module depends on E48.
+
+The `m09` development profile adds `victim_management.0001_initial` after
+M13. Its schema dependencies are M01 and M07. The accepted M13 service
+provides the responder access check. The migration creates both evidence
+tables, tenant-scope triggers, and append-only runtime privileges without
+rewriting existing evidence. Returning to `mvp` leaves those tables in place.
