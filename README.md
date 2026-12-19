@@ -145,6 +145,26 @@ URL in `RESQ_BROWSER_URL` and the M13 fixture variables `RESQ_M13_SENDER`,
 `RESQ_M13_RESPONDER`, `RESQ_M13_MEMBERSHIP`, and `RESQ_M13_PASSWORD`.
 See the [M09 acceptance record](docs/deployment/M09_ACCEPTANCE.md).
 
+### M10 guidance development demo
+
+Use the HTTPS setup above with a separate Compose project and synthetic
+credentials. Set `RESQ_RELEASE_PROFILE=m10` and set
+`RESQ_GUIDANCE_PUBLISHER_CODE` to the existing synthetic publisher
+organization's code before building and starting the stack.
+
+1. As an administrator of the publisher organization, open **Guidance
+   publication**. Create an article, save a synthetic English or Tamil
+   draft, and select **Approve**, then **Publish**.
+2. Open `/guidance/` and switch languages. Only published text for the
+   selected language appears. Publish a new revision to replace the old
+   one while keeping both in review history.
+3. Load the reader once online, then reload offline. The bilingual notices
+   remain available and published articles require reconnection.
+
+Run `node frontend/scripts/guidance-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M02_ADMIN` and `RESQ_M02_PASSWORD` for the isolated HTTPS demo. See
+the [M10 acceptance record](docs/deployment/M10_ACCEPTANCE.md).
+
 ## Verification
 
 From `backend/`:

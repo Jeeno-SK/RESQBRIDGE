@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "apps.resource_coordination",
     "apps.offline_sync",
     "apps.victim_management",
+    "apps.guidance",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
@@ -79,3 +80,4 @@ INCIDENT_MATCH_LIMITS = match_limits({})
 # Preserve catalog obligations unless the deployment explicitly opts into MVP.
 OUTBOX_RELEASE_PROFILE = "full"
 OFFLINE_REPORT_SUBMIT = "apps.offline_sync.services.replay"
+GUIDANCE_PUBLISHER_CODE = ""

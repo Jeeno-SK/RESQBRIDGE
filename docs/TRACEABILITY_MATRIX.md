@@ -11,6 +11,10 @@ The [M09 acceptance record](deployment/M09_ACCEPTANCE.md) maps TC-M09-001
 through TC-M09-006, API-TC-038 through API-TC-041, API-TC-092, and
 DB-TC-020/021 to API, PostgreSQL, and HTTPS verification.
 
+The [M10 acceptance record](deployment/M10_ACCEPTANCE.md) maps TC-M10-001
+through TC-M10-006, API-TC-042 through API-TC-046, API-TC-093 and
+DB-TC-022/023 to API, database and HTTPS browser verification.
+
 **DRAFT — PENDING ARCHITECTURE APPROVAL**
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.

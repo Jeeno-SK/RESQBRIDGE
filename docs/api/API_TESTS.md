@@ -212,3 +212,10 @@ the preparation summary contains only the selected victim and its history.
 API-TC-040 rejects an expected incident that differs from the victim's
 incident. API-091 returns the incident reference when the `m09` profile is
 active and the existing assignment authorization succeeds.
+
+## Approved M10 API amendment verification
+
+API-TC-093 verifies scoped article listing and pagination. API-TC-042
+verifies publication and language filtering without exposing reviewer
+metadata. API-TC-043 through API-TC-046 verify authoring, review history,
+CSRF, tenant isolation and current version checks under the `m10` profile.

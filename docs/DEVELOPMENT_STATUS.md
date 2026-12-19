@@ -234,3 +234,12 @@ read-only preparation view combines victim details and history.
 
 See [acceptance evidence](deployment/M09_ACCEPTANCE.md) and the
 [HTTPS demo](../README.md#m09-multi-victim-development-demo). Owner acceptance is pending.
+
+## M10 first-response guidance development release
+
+M10 starts from accepted `develop` at `93189c7`. The owner approved the
+`m10` profile, tenant-owned articles, a configured synthetic publisher,
+API-093 and the additive reference and approval projections. The reader
+shows only published translations online. The fixed bilingual notices are
+available offline. Demo content is synthetic. See the
+[M10 acceptance record](deployment/M10_ACCEPTANCE.md). Owner acceptance is pending.

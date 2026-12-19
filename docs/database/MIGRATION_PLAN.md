@@ -101,3 +101,9 @@ M13. Its schema dependencies are M01 and M07. The accepted M13 service
 provides the responder access check. The migration creates both evidence
 tables, tenant-scope triggers, and append-only runtime privileges without
 rewriting existing evidence. Returning to `mvp` leaves those tables in place.
+
+The `m10` profile adds `guidance.0001_initial` after the accepted M13 bootstrap.
+M01 supplies the organization and approver foreign keys. The migration adds
+article and version tables, tenant topic uniqueness, language publication
+uniqueness and protected approval provenance. Returning to `mvp` leaves
+both tables intact.

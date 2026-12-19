@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ReportForm } from "./features/witness-reporting/ReportForm";
+import { GuidanceReader, guidanceEnabled } from "./features/guidance/GuidanceReader";
 import { Session } from "./features/identity/Session";
 import { createRoot } from "react-dom/client";
 import { readReadiness, type HealthStatus } from "./lib/api";
@@ -36,13 +37,15 @@ function App() {
       <button onClick={() => setLanguage(language === "en" ? "ta" : "en")}>{text.lang}</button>
       <p role="status">{status === "ok" ? text.ready : text[status]}</p>
       <button onClick={() => { setStatus("checking"); setAttempt(attempt + 1); }}>{text.check}</button>
+      {guidanceEnabled && <p><a href="/guidance/">{language === "en" ? "First-response guidance" : "முதற்கட்ட உதவி வழிகாட்டல்"}</a></p>}
       <ReportForm language={language} />
       <Session language={language} />
     </main>
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const reader = guidanceEnabled && (location.pathname === "/guidance/" || location.pathname === "/guidance");
+createRoot(document.getElementById("root")!).render(reader ? <GuidanceReader /> : <App />);
 if (offlineEnabled && "serviceWorker" in navigator) {
   void navigator.serviceWorker.register("/offline-shell.js").catch(() => {
     window.dispatchEvent(new Event("resqbridge-offline-storage-error"));
