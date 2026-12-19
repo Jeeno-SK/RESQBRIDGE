@@ -40,3 +40,26 @@ Owner approved E48 under M14. References M14 hospitals and M01 memberships and a
 ## SC-12 ? Approved M14 administration and recipient scope
 
 Owner approved organization-admin synthetic provisioning without a prior facility grant, audited M14 grant issuance/revocation (API-089/090) and distinct handover read and acknowledgement predicates. Existing E48 and module boundaries are unchanged. API-064 and API-070/073 retain identifiers. Hospital-side reads require active coordinator membership, same organization, exact facility grant and authorized recipient scope. Return only recipient-scoped handover data. Acknowledgement also requires current handover version, intended delivered recipient and an eligible simulated delivery. Deny without effects if any predicate fails.
+
+## SC-13 M01 provisioning provenance
+
+Owner approved. M01 owns protected operator provenance adjuncts to E02 and E04.
+`identity_platform_grants` stores the recipient, issuing operator, issuance
+timestamp, version and nullable revocation actor/time. Enforce no self-grant,
+paired revocation fields and at most one active grant per recipient.
+`identity_enrollments` records one protected membership link, verifying operator,
+verification timestamp and evidence UUID. Both use protected foreign keys.
+The runtime database role has no write access. Centralized audit remains M02.
+
+## SC-14 M02 shared request counters
+
+Owner approved. M02 owns a separate ephemeral `security_rate_counters` table.
+A single digest key identifies each route and budget dimension. The table holds
+the window end and count, with an index for expiry maintenance. Atomic upserts
+share budgets across API workers. Counters contain no raw source or subject
+identifiers. Only the migration role removes expired counters. E05 and E06
+retain their approved fields and deny runtime modification and deletion.
+
+E46 expiry is enforced under the D04 M03 amendment. Stamp each new receipt using
+the validated deployment policy. Correction leaves expiry unchanged. Rotation
+preserves the existing expiry and receipt provenance.

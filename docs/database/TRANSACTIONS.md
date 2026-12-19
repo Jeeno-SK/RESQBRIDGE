@@ -37,3 +37,29 @@ M01 rechecks active organization and membership. M06 binds source attachment to 
 M14 owns issuance and revocation. Require an authorized organization administrator, validate active coordinator membership and matching hospital organization, and commit the grant change and redacted M02 audit through owner services in one transaction. Serialize concurrent changes and allow one active hospital/membership pair. Revoke once without deleting history. Hospital-side operations check current membership, coordinator role, same organization and exact active grant, then deny when any condition fails.
 
 M14 allows an active authorized organization administrator to provision a synthetic hospital in the server-resolved organization without a pre-existing facility grant. API-089 issues and API-090 revokes audited grants. Issue requires an active coordinator membership in the same organization and rejects a duplicate active pair. Revoke checks that the grant belongs to the path hospital and returns existing revocation without another mutation on authorized replay. Commit the grant mutation and redacted audit in the same transaction.
+
+SC-13 enrollment commits the initial membership, protected evidence reference
+and MembershipChanged outbox row together. Organization creation commits the
+organization, creator's active administrator membership and outbox row together.
+Membership and global account writes serialize against their organization.
+Account locks serialize against provisioning in other organizations and platform
+grant issuance or revocation.
+
+M12 implements E27 with a unique organization and operation UUID, scoped
+incident/organization history indexing, and protected incident and actor
+references. The PostgreSQL runtime role can select and insert decisions and
+has no update, delete or truncate privilege. The decision, audit record and
+outbox event commit atomically under the M07 organization and incident locks.
+This implements the M12 decision portion of SC-06.
+
+M16 resolves each approved M12 decision reference to a same-incident,
+same-organization `DispatchDecisionRecorded` event and deduplicates by that
+event and recipient membership. M00 outbox migration 0003 backfills M15
+obligations for legacy delivery events and protects the effective consumer
+snapshot from PostgreSQL updates.
+
+M13 snapshots the intended responder as a protected membership reference.
+Writes lock the organization and resource before assignment state changes.
+The M07 closure check uses the same organization lock and denies closure when
+M13 cannot prove there are no open assignments. PostgreSQL enforces one
+active reservation per resource independently of the application locks.

@@ -6,7 +6,7 @@ Use a modular monolith with clearly defined domain boundaries.
 
 Proposed technology stack:
 
-- Backend: Python 3.12, Django 5.2 LTS, Django REST Framework.
+- Backend: Python 3.12, Django 5.2 LTS.
 - Frontend: React 19, TypeScript, Vite.
 - Frontend runtime: Node.js 22 LTS.
 - Database: PostgreSQL 17 with PostGIS 3.5.

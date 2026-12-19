@@ -12,3 +12,99 @@
 | SEC-D06 | D04/D08 retention and providers | Expiry and approval-based cleanup. Default mock or disabled providers and no retained audio | Privacy and safety |
 
 Owner approved client-generated proof, strict tenant isolation and narrow handover authorization, isolated databases and mock adapters, optional human-reviewed AI, and D09/runtime D10 deferral. Detailed choices remain pending where identified. A lost creation response can be recovered using retained original proof. Session expiry pauses offline operations. Require the same scoped account to resume. Partition local stores by scope, minimize drafts, clear protected data on logout or expiry and never persist proof or privileged dashboards.
+
+
+## D04 M01 amendment
+
+The owner approved server enforcement of a 30-minute idle timeout and an 8-hour
+absolute session lifetime. Organization creation requires an explicit platform
+administrator grant. Provision the organization and its initial administrator
+membership in one transaction. Public organization registration is prohibited.
+The platform creation grant conveys no unrestricted cross-organization access.
+
+The owner approved the creating platform administrator as the initial organization
+administrator. Authorized operators explicitly provision platform grants, record
+each issuance for audit and cannot self-assign. Global account status changes
+require authority over the account's exclusive organization. A shared account
+can be managed through its scoped memberships. Prevent privilege escalation and
+reject changes that would remove or deactivate the last active administrator.
+
+The owner approved transactional first enrollment by an authorized operator
+after verifying an account's association with the organization. The enrollment
+records the actor, time and evidence reference. API-010 retains its scoped
+target requirement. Arbitrary account IDs cannot establish scope.
+
+The owner approved protected M01 platform-grant issuance and revocation
+provenance through an operator-only command. Retain recipient, issuing operator,
+issuance timestamp, revocation timestamp and revoking operator. Grant status is
+derived from the revocation fields. The runtime role can read these records for
+authorization and cannot modify them. Centralized audit remains owned by M02.
+See [SC-13](../database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance).
+
+## D04 M02 amendment
+
+The owner approved mandatory synchronous audit evidence for M01 organization
+bootstrap, membership creation and changes, account status changes, verified
+enrollment, and platform grant issuance and revocation. Evidence joins the owner
+transaction through the common audit interface. Failed mandatory persistence
+rolls back the mutation and returns a safe service error. A separately recorded
+security denial keeps its original outcome on evidence failure and emits a
+redacted operational alert. M01 retains identity and provenance ownership.
+M02 retains centralized evidence. Existing M01 outbox contracts and consumer
+authorizations remain unchanged.
+
+The owner approved shared atomic counters and validated deployment budgets by
+route, source, actor, and applicable organization. Recover the peer address
+from forwarded data only for explicit trusted proxies. Return 429 with
+Retry-After for excess and 503 when enforcement is unavailable. Independently
+verify expiry, concurrency, scope isolation and dependency failure. See
+[SC-14](../database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters).
+
+## D04 M03 amendment
+
+The owner approved API-018 corrections with valid, unexpired, non-revoked
+receipt proof for the associated report. Append corrections under a stable
+operation ID. Preserve the report, the correction's receipt or account
+provenance, and the mandatory redacted audit row. Unauthorized, expired and
+revoked proof cannot reveal or change protected state. Corrections cannot
+extend receipt validity.
+
+E46 uses a validated deployment lifetime with a 24-hour synthetic default.
+Enforce expiry and revocation on the server. Keep receipt credentials out of
+URLs, logs, audit evidence, and responses. Lost or invalid proof fails closed.
+
+### Approved M03 API-019 amendment
+
+The owner approved a required declared media type of `image/png` or
+`image/jpeg` and a 16,000,000 decoded-pixel limit. Keep the existing 1 MiB
+decoded-file cap. Check signature, decoded format and dimensions before full
+pixel decoding. Publish only successfully re-encoded pixels without source
+metadata. Keep API-019 session, CSRF, reporter ownership and organization
+checks. Pillow is approved subject to compatibility and advisory verification.
+See [API-019](../../contracts/openapi.yaml) and [controls](CONTROLS.md).
+
+### Approved M04 API amendment
+
+API-021 exposes original report location, normalized evidence and the latest
+reviewed location to active same-organization dispatchers. API-022 identifies
+the linked report, observation, reviewer and appended revision. Keep both
+projections scoped to the source report's organization. API-020 and API-022
+accept accuracy from 0 through 99,999,999.99 metres at centimetre precision.
+An unknown point has no accuracy, and an unknown accuracy remains null.
+The approved E10/E11 schema and immutable M03 source evidence are preserved.
+
+### Approved M07 reconciliation amendment
+
+Generate explainable same-organization suggestions with validated deployment
+windows of 250 metres and 30 minutes by default. A missing coordinate or
+observation time requires human review and supporting recorded evidence.
+Uncertainty is explanatory and cannot expand the distance window.
+API-029 adds report provenance, incident history and reconciliation history.
+API-030 adds scoped candidate references, measured differences, uncertainty
+and evidence conflicts. Reads remain free of domain writes. Candidate acceptance
+requires an explicit active link reviewed by a dispatcher.
+
+Resolved incidents cannot close until an authorized assignment check confirms
+no open assignments. M13 owns that integration. M07 does not infer assignment
+state from missing modules. Original M03 reports and M04 location evidence
+remain with their owners.

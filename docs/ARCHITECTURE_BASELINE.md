@@ -19,3 +19,41 @@ The [module registry](MODULE_REGISTRY.md), [schema catalog](database/schema-cata
 [D09 and runtime D10](deployment/COMPATIBILITY.md) require M00 acceptance evidence. Later-module checks run during their authorized phases. Tests are NOT EXECUTED. Record material changes in the relevant decision register with linked requirements, contracts and tests. Obtain explicit owner authorization and repeat targeted validation before including changes in the baseline. Git execution and each implementation phase require separate authorization.
 
 SC-12 approves synthetic hospital provisioning by organization administrators, audited M14 grant issuance and revocation, and separate read and acknowledgement predicates. The owner approved the corrected manifest.
+
+
+The owner approved the [D04 M01 amendment](security/DECISIONS.md#d04-m01-amendment)
+covering session limits and organization provisioning. The owner also approved [SC-13](database/SCHEMA_CHANGE_REGISTER.md#sc-13-m01-provisioning-provenance)
+for verified enrollment and local grant provenance. The v1.0.0 manifest records
+the original approved snapshot.
+
+The owner approved the [D04 M02 amendment](security/DECISIONS.md#d04-m02-amendment)
+and [SC-14](database/SCHEMA_CHANGE_REGISTER.md#sc-14-m02-shared-request-counters)
+for transactional identity audit and shared request protection.
+
+
+## Approved hackathon MVP release profile
+
+The owner approved the [nine-module profile](HACKATHON_MVP_PROPOSAL.md) and
+its implementation order. A deferred migration phase may be skipped only
+after dependency closure, migration integrity and future upgrade compatibility
+are verified. The full 20-module baseline remains authoritative for the full
+profile.
+
+The owner approved release-profile-aware outbox consumption for M16. Declare
+enabled and deferred consumers explicitly in validated release configuration.
+M15 is deferred in the MVP profile and mandatory in the full profile.
+Preserve `MessageDeliveryChanged`, its history, retries and idempotency.
+Require real receipts for all mandatory consumers enabled in an event's release
+profile. Invalid configurations and missing enabled consumers must fail safely.
+See the [M16 profile requirements](modules/M16-communications.md#release-profile-consumption).
+
+The owner approved the [D04 M03 amendment](security/DECISIONS.md#d04-m03-amendment)
+for receipt-bound append-only correction and a validated receipt lifetime.
+The [API-019 amendment](security/DECISIONS.md#approved-m03-api-019-amendment)
+governs declared image types and the decoded pixel limit.
+
+The owner approved the [M04 API amendment](security/DECISIONS.md#approved-m04-api-amendment)
+for the scoped location projection and database-sized accuracy limit.
+
+The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
+for matching windows, protected reviewer projections and the closure guard.

@@ -1,28 +1,128 @@
 # RESQBRIDGE
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+RESQBRIDGE is a research prototype for road incident reporting and simulated
+emergency coordination. The nine-module MVP uses synthetic data and mock
+delivery. A witness receipt confirms that the report was saved. It does not
+indicate that emergency services were contacted.
 
-RESQBRIDGE is an road accident reporting and emergency coordination research prototype.
+## Implemented modules
 
-Its central concept is a Unified Incident Record (UIR), which connects witness reports, location observations, incident reconciliation, simulated emergency coordination, hospital readiness, structured handovers and workflow analytics.
+| Module | Capability |
+| --- | --- |
+| M00 | Isolated Compose environments, readiness checks, PostgreSQL/PostGIS and a transactional outbox |
+| M01 | Session authentication, organization membership and scoped roles |
+| M02 | Request protection, correlation IDs and transactional audit evidence |
+| M03 | English and Tamil witness intake, receipt access, corrections and private attachments |
+| M04 | Original, normalized and human-reviewed location evidence with provenance and uncertainty |
+| M07 | Potential duplicate matching, explicit report links and the Unified Incident Record lifecycle |
+| M12 | Dispatcher queue, scoped search, evidence comparison, timelines and reviewed decisions |
+| M16 | Mock messages, durable delivery attempts, capped retries and exact-recipient acknowledgement |
+| M13 | Synthetic resource inventory, atomic reservation, responder acceptance and attributed status history |
 
-The initial implementation targets a responsive web application with Progressive Web App capabilities, supporting English and Tamil.
+M07 closure requires an authorized check that no open M13 assignment remains.
+M16 acknowledgement and M13 assignment acceptance are independent actions.
 
-Use synthetic data and simulated emergency workflows. No real emergency service integration is currently authorized.
+## Architecture
 
-## Documentation
+The React and TypeScript frontend uses Vite and talks to the Django API through
+a same-origin proxy. PostgreSQL/PostGIS stores spatial evidence and workflow
+records. The migration and runtime database roles have separate privileges.
+Business changes, required audit records and outbox events commit together
+where the domain operation requires them. The mock worker runs on the internal
+network alongside the API and database.
 
-Start with the [blueprint](docs/MASTER_BLUEPRINT.md), [module registry](docs/MODULE_REGISTRY.md) and [development status and decision history](docs/DEVELOPMENT_STATUS.md). The [engineering instructions](AGENTS.md) govern implementation.
+See the [approved MVP profile](docs/HACKATHON_MVP_PROPOSAL.md), [API contract](contracts/openapi.yaml),
+[event catalog](contracts/events/event-catalog.json) and [security model](docs/SECURITY_MODEL.md).
 
-Step 4-B is pending. M00 has not started and requires separate authorization. Setup, exact dependency locks and runtime verification await M00. Runtime tests are NOT EXECUTED.
+## Install and run locally
 
-## Repository layout
+Use Docker Desktop in Linux-container mode, PowerShell and Python for the
+local environment helper. Run the following from the repository root.
+The helper creates ignored synthetic configuration files and preserves existing
+files. Use a separate disposable project for test runs.
 
-- [Approved baseline](docs/ARCHITECTURE_BASELINE.md), [owner record](docs/ARCHITECTURE_APPROVAL.md) and [implementation readiness](docs/IMPLEMENTATION_READINESS.md)
-- [Development status and decision history](docs/DEVELOPMENT_STATUS.md), [module registry](docs/MODULE_REGISTRY.md) and accepted ADRs in `docs/adr/`
-- [API](docs/API_CONTRACTS.md), [database](docs/DATABASE_SCHEMA.md), [security](docs/SECURITY_MODEL.md), [test plan](docs/TEST_PLAN.md) and [deployment](docs/DEPLOYMENT.md)
-- `contracts/` contains OpenAPI, versioned events and synthetic examples. Root engineering guidance is in [AGENTS.md](AGENTS.md).
+```powershell
+python -B scripts/m00_test_environment.py
+docker compose --env-file .venv/m00-test.env -p resqbridge-mvp -f compose.yaml -f compose.test.yaml up -d --build --wait web
+```
 
-The workspace contains documentation and contracts. Backend, frontend, infrastructure, tests and CI are planned. AI is optional and human-reviewed. Real dispatch, real emergency contact and autonomous diagnosis are excluded. A receipt confirms server persistence only. See [mandatory M00 gates](docs/deployment/COMPATIBILITY.md).
+Open [the local smoke environment](http://127.0.0.1:5173). Compose applies the
+MVP migrations through `bootstrap_m13`. If port 5173 is occupied, set
+`RESQ_WEB_PORT` to an unused loopback port before starting Compose. Use the
+HTTPS setup below for browser location, private receipt handling, and the
+authenticated end-to-end demo.
 
-Only a reviewed, credential-free root project .npmrc may be committed. Keep authentication in local or CI secret configuration.
+### HTTPS demo
+
+Prepare a trusted loopback certificate and matching key using the
+[M12 TLS setup](docs/deployment/M12_ACCEPTANCE.md#start-the-stack). Save the
+M13 overlay at `.venv/m13-tls/compose.yaml` and adjust the volume mount to point
+to your certificate directory. Use unused private subnets and keep the proxy
+address and trusted proxy setting aligned. Keep all local certificates,
+credentials and environment files outside Git.
+
+```powershell
+$env:RESQ_RELEASE_PROFILE = 'mvp'
+$env:RESQ_WEB_PORT = '5213'
+$demo = @('compose', '--env-file', '.venv/m00-test.env', '-p', 'resq-m13-live', '-f', 'compose.yaml', '-f', '.venv/m13-tls/compose.yaml')
+docker @demo up -d --build --wait web communications
+```
+
+1. Open [the HTTPS demo](https://127.0.0.1:5213). Provision an isolated intake
+   organization and synthetic dispatcher and responder accounts using the
+   [M13 runbook](docs/deployment/M13_ACCEPTANCE.md#start-and-exercise-m13).
+2. Submit nearby synthetic witness reports. Normalize and review the location
+   in M04. Open the incident in M07, compare match candidates, and link the
+   reports explicitly. Verify the incident.
+3. Open the M12 dispatcher queue, inspect provenance, and save a reviewed
+   coordination decision. Register and reserve a synthetic resource against
+   that decision and the intended responder membership.
+4. In a separate responder session, open the assignment ID, accept it, start
+   it and complete it. Optionally send and acknowledge a mock M16 message
+   against the same decision. Its acknowledgement has no effect on the
+   assignment lifecycle.
+5. Confirm resource release and actor-attributed history after reload.
+   Resolve and close the incident once all open assignments are cleared.
+
+Use `docker @demo stop communications web api db` to stop the demo while
+retaining its database and attachment volumes.
+
+## Verification
+
+From `backend/`:
+
+```powershell
+uv sync --locked --python 3.12
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked python manage.py makemigrations --check --dry-run --settings=config.test_settings
+uv run --locked pytest
+```
+
+From `frontend/` with Node 22.12 or later in the Node 22 series:
+
+```powershell
+npm ci
+npm test
+npm run lint
+npm run build
+npx playwright install chromium firefox
+```
+
+See the [M00 runbook](docs/deployment/M00_RUNBOOK.md) for isolation, recovery and
+rollback checks, the [M13 acceptance record](docs/deployment/M13_ACCEPTANCE.md)
+for PostGIS and HTTPS workflows, and the [development status](docs/DEVELOPMENT_STATUS.md)
+for module acceptance evidence. See the [changelog](CHANGELOG.md) for release notes.
+
+## Limitations and roadmap
+
+This MVP supports local synthetic workflows. It does not provide live dispatch,
+real outbound communication, medical advice, hospital coordination, offline
+intake, AI triage or workflow analytics. Witness intake supports English and
+Tamil. Later dispatcher and coordination panels predominantly use English.
+
+M15 is explicitly deferred in the MVP release profile. The full-profile mock
+worker requires a registered M15 consumer and fails closed while that handler
+is unavailable. Deferred features and any real-world deployment require their
+own approval and verification. See the [module registry](docs/MODULE_REGISTRY.md)
+for the roadmap.

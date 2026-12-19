@@ -1,0 +1,219 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+import { AuditHistory } from "../security-audit/AuditHistory";
+import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
+import { Communications } from "../communications/Communications";
+import { DispatchCenter } from "../dispatch-center/DispatchCenter";
+import { IncidentReview } from "../incident-reconciliation/IncidentReview";
+import { clearLocationReview, LocationReview } from "../location-resolution/LocationReview";
+import { IdentityError, readAll, requestIdentity } from "./api";
+import type { API005Result, API007Result, API009Result } from "./contract.generated";
+
+const messages = {
+  en: {
+    heading: "Account access", login: "Login", password: "Password", signIn: "Sign in",
+    signOut: "Sign out", expired: "Sign in again to continue.", failed: "The request failed.",
+    stale: "The record changed. Reload and review it before trying again.", reload: "Reload",
+    org: "Organization", code: "Organization code", name: "Display name", create: "Create organization",
+    members: "Memberships", account: "Account ID", role: "Role", add: "Add membership", save: "Save",
+    activate: "Activate account", deactivate: "Deactivate account", state: "Membership state",
+  },
+  ta: {
+    heading: "கணக்கு அணுகல்", login: "உள்நுழைவுப் பெயர்", password: "கடவுச்சொல்", signIn: "உள்நுழை",
+    signOut: "வெளியேறு", expired: "தொடர மீண்டும் உள்நுழையவும்.", failed: "கோரிக்கை தோல்வியடைந்தது.",
+    stale: "பதிவு மாறிவிட்டது. மீண்டும் ஏற்றி சரிபார்க்கவும்.", reload: "மீண்டும் ஏற்று",
+    org: "நிறுவனம்", code: "நிறுவனக் குறியீடு", name: "காட்சிப் பெயர்", create: "நிறுவனத்தை உருவாக்கு",
+    members: "உறுப்பினர்கள்", account: "கணக்கு அடையாளம்", role: "பங்கு", add: "உறுப்பினர் சேர்", save: "சேமி",
+    activate: "கணக்கைச் செயல்படுத்து", deactivate: "கணக்கை முடக்கு", state: "உறுப்பினர் நிலை",
+  },
+};
+
+const roles = ["reporter", "dispatcher", "responder", "hospital", "volunteer", "admin", "auditor", "operator"];
+const states = ["pending", "active", "suspended", "revoked"];
+type Organization = API007Result["items"][number];
+type Membership = API009Result["items"][number];
+
+export function Session({ language }: { language: keyof typeof messages }) {
+  const text = messages[language];
+  const [session, setSession] = useState<API005Result>();
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [scope, setScope] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState<"expired" | "failed" | "stale">();
+  const scopeRef = useRef("");
+
+  function clear() {
+    if (session) clearLocationReview(session.user_id);
+    setSession(undefined);
+    setOrganizations([]);
+    setMemberships([]);
+    setScope("");
+    scopeRef.current = "";
+  }
+
+  async function refresh(preferred: string, signal?: AbortSignal) {
+    const orgs = await readAll<Organization>("API-007", { signal }).catch((reason: unknown) => {
+      if (reason instanceof IdentityError && reason.status === 403) return [];
+      throw reason;
+    });
+    const next = orgs.some((org) => org.id === preferred) ? preferred : orgs[0]?.id ?? "";
+    const members = next ? await readAll<Membership>("API-009", { scope: next, signal }) : [];
+    if (!signal?.aborted) {
+      setOrganizations(orgs);
+      setMemberships(members);
+      scopeRef.current = next;
+      setScope(next);
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void requestIdentity<API005Result>("API-005", { signal }).then(async (value) => {
+      await refresh(value.organization_id ?? "", signal);
+      if (!signal.aborted) setSession(value);
+    }).catch((reason: unknown) => {
+      if (!signal.aborted && !(reason instanceof IdentityError && reason.status === 401)) {
+        setError("failed");
+      }
+    }).finally(() => { if (!signal.aborted) setBusy(false); });
+    return () => controller.abort();
+  }, []);
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await action();
+    } catch (reason) {
+      if (reason instanceof IdentityError && reason.status === 401) {
+        clear();
+        setError("expired");
+      } else {
+        if (reason instanceof IdentityError && reason.status === 403) setMemberships([]);
+        setError(reason instanceof IdentityError && reason.status === 412 ? "stale" : "failed");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>, action: (fields: FormData) => Promise<void>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void run(() => action(fields));
+  }
+
+  return (
+    <section aria-labelledby="identity-heading">
+      <h2 id="identity-heading">{text.heading}</h2>
+      {error && <p role="alert">{text[error]}</p>}
+      <fieldset disabled={busy}>
+        {!session ? (
+          <form onSubmit={(event) => submit(event, async (fields) => {
+            const value = await requestIdentity<API005Result>("API-004", {
+              method: "POST", body: { login: fields.get("login"), password: fields.get("password") },
+            });
+            await refresh(value.organization_id ?? "");
+            setSession(value);
+          })}>
+            <label>{text.login} <input name="login" autoComplete="username" required maxLength={120} /></label>
+            <label>{text.password} <input name="password" type="password" autoComplete="current-password" required maxLength={120} /></label>
+            <button>{text.signIn}</button>
+          </form>
+        ) : (
+          <>
+            <button onClick={() => void run(async () => {
+              await requestIdentity("API-006", { method: "DELETE" });
+              clear();
+            })}>{text.signOut}</button>
+            {!!session.audit_organizations?.length && (
+              <AuditHistory key={session.user_id + session.audit_organizations.join(",")}
+                organizations={session.audit_organizations} language={language}
+                onExpired={() => { clear(); setError("expired"); }} />
+            )}
+            <ResourceCoordination key={`assignments:${session.user_id}`} />
+            <Communications key={`communications:${session.user_id}`} />
+            <p><a href="#dispatch-center">Dispatcher command center</a></p>
+            <LocationReview key={session.user_id} userId={session.user_id} language={language} />
+            <DispatchCenter key={`dispatch:${session.user_id}`} organization={session.organization_id ?? ""} language={language} />
+            <IncidentReview key={`incidents:${session.user_id}`} language={language} />
+            {session.can_create_organization && (
+              <form onSubmit={(event) => submit(event, async (fields) => {
+                const result = await requestIdentity<Organization>("API-008", {
+                  method: "POST", body: { code: fields.get("code"), display_name: fields.get("name") },
+                });
+                await refresh(result.id);
+              })}>
+                <label>{text.code} <input name="code" required maxLength={120} /></label>
+                <label>{text.name} <input name="name" required maxLength={120} /></label>
+                <button>{text.create}</button>
+              </form>
+            )}
+            {scope && (
+              <>
+                <label>{text.org} <select value={scope} onChange={(event) => {
+                  const selected = event.target.value;
+                  setMemberships([]);
+                  void run(() => refresh(selected));
+                }}>
+                  {organizations.map((org) => <option key={org.id} value={org.id}>{org.code ?? org.id}</option>)}
+                </select></label>
+                <button onClick={() => void run(() => refresh(scopeRef.current))}>{text.reload}</button>
+                <h3>{text.members}</h3>
+                <form onSubmit={(event) => submit(event, async (fields) => {
+                  await requestIdentity("API-010", {
+                    method: "POST", scope, body: { user_id: fields.get("user"), role: fields.get("role") },
+                  });
+                  await refresh(scope);
+                })}>
+                  <label>{text.account} <select name="user" required>
+                    {[...new Set(memberships.filter((member) => member.state !== "revoked").map((member) => member.user_id))].map((id) =>
+                      <option key={id} value={id}>{id}</option>)}
+                  </select></label>
+                  <label>{text.role} <select name="role">{roles.map((role) => <option key={role}>{role}</option>)}</select></label>
+                  <button>{text.add}</button>
+                </form>
+                <ul>
+                  {memberships.map((member) => (
+                    <li key={`${member.id}-${member.version}-${member.account_version}`}>
+                      <p>{member.user_id} · {member.role} · {member.state}</p>
+                      {member.state !== "revoked" && (
+                        <form onSubmit={(event) => submit(event, async (fields) => {
+                          await requestIdentity("API-011", {
+                            method: "PATCH", id: member.id, scope, version: member.version ?? undefined,
+                            body: { state: fields.get("state"), role: fields.get("role") },
+                          });
+                          await refresh(scope);
+                        })}>
+                          <label>{text.role} <select name="role" defaultValue={member.role ?? undefined}>
+                            {roles.map((role) => <option key={role}>{role}</option>)}
+                          </select></label>
+                          <label>{text.state} <select name="state" defaultValue={member.state ?? undefined}>
+                            {states.map((state) => <option key={state}>{state}</option>)}
+                          </select></label>
+                          <button>{text.save}</button>
+                        </form>
+                      )}
+                      {member.account_version !== undefined && (
+                        <button onClick={() => void run(async () => {
+                          await requestIdentity("API-012", {
+                            method: "PATCH", id: member.user_id, scope, version: member.account_version,
+                            body: { is_active: !member.account_active },
+                          });
+                          if (member.user_id === session.user_id && member.account_active) clear();
+                          else await refresh(scope);
+                        })}>{member.account_active ? text.deactivate : text.activate}</button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+      </fieldset>
+    </section>
+  );
+}

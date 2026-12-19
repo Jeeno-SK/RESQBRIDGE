@@ -4,6 +4,12 @@
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.
 
+The [M04 acceptance record](deployment/M04_ACCEPTANCE.md) links FR-M04-001–007
+to the executed API, browser and PostGIS checks, including DB-TC-010/011.
+
+See the [M07 acceptance record](deployment/M07_ACCEPTANCE.md) for FR-M07-001–008,
+API-TC-027–034 and DB-TC-015–018 evidence.
+
 | Requirement | Relevant modules | Proposed check |
 |---|---|---|
 | R1 | M03, M04, M07, M12–M16, M18 | T1 |
@@ -264,3 +270,40 @@ The [operation acceptance assertions](api/API_TESTS.md#operation-acceptance-asse
 DB-TC-073 extends FR-M14-005 / AC-M14-005 / TC-M14-005 and API-TC-070 / API-TC-073 with grant issuance, concurrency, revocation and fail-closed cases. NOT EXECUTED.
 
 API-064/API-TC-064 verify organization-admin provisioning against FR-M14-001 / AC-M14-001. API-089/API-TC-089 and API-090/API-TC-090 map to FR-M14-005 / AC-M14-005 and complement DB-TC-073. API-TC-070 verifies facility and recipient-scoped reads. API-TC-073 additionally verifies current version and intended delivered recipient. All NOT EXECUTED.
+
+## M00 execution evidence
+
+[Observed M00 results](deployment/M00_ACCEPTANCE.md) map TC-M00-001 through TC-M00-010 to their existing FR and AC identifiers. TC-M00-006 has passing clean and restored hosted CI runs and a hosted Ruff failure for the isolated lint violation. TC-M00-007 verifies client-triggered validation and redacted request correlation. TC-M00-008 verifies durable visibility after commit and absence after rollback from a fresh database connection.
+
+### D04 M01 amendment
+
+| Decision | Requirements | Acceptance cases | Evidence |
+|---|---|---|---|
+| Idle and absolute session limits | FR-M01-002, FR-M01-007 | TC-M01-002, TC-M01-007 | Backend expiry and browser fixture passed |
+| Audited platform grants and atomic bootstrap | FR-M01-003, FR-M01-004 | TC-M01-003, TC-M01-004 | API, PostgreSQL operator and live browser checks passed. |
+| Exclusive account status and last administrator protection | FR-M01-004, FR-M01-005 | TC-M01-004, TC-M01-005 | API and PostgreSQL concurrency checks passed. |
+
+| SC-13 protected grant and enrollment provenance | FR-M01-003, FR-M01-004 | TC-M01-003, TC-M01-004, DB-TC-004 | PostgreSQL privilege, provenance and rollback checks passed |
+
+### M02 runtime verification
+
+| Requirements | Evidence |
+|---|---|
+| FR-M02-001, FR-M02-006 | TC-M02-001/006, DB-TC-006 and redacted denial response and outage checks |
+| FR-M02-002, FR-M02-003 | TC-M02-002/003, DB-TC-005/060 and transactional M01 evidence and replay checks |
+| FR-M02-004, FR-M02-005, FR-M02-008 | TC-M02-004/005/008 and SC-14 body, shared counter, proxy and configuration checks |
+| FR-M02-007 | TC-M02-007, API-TC-013/014 and live auditor history checks |
+
+See the [M02 acceptance report](deployment/M02_ACCEPTANCE.md).
+
+The [M12 verification record](deployment/M12_ACCEPTANCE.md#traceability) maps
+TC-M12-001 through TC-M12-008, API-TC-054 through API-TC-057, and DB-TC-027
+to executable API, PostGIS and HTTPS browser checks.
+
+The [M16 verification record](deployment/M16_ACCEPTANCE.md#acceptance-evidence)
+maps TC-M16-001 through TC-M16-007, API-TC-075 through API-TC-078, and
+DB-TC-037 through DB-TC-039 to API, outbox, PostGIS and browser checks.
+
+The [M13 verification record](deployment/M13_ACCEPTANCE.md#acceptance-evidence)
+maps TC-M13-001 through TC-M13-007, API-TC-058 through API-TC-063,
+API-TC-091, and DB-TC-028 through DB-TC-030 to executable evidence.

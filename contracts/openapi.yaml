@@ -1257,7 +1257,7 @@
       "post": {
         "operationId": "API-008",
         "x-owner": "M01",
-        "x-role": "admin",
+        "x-role": "platform_admin",
         "x-tables": [
           "organizations"
         ],
@@ -1472,6 +1472,16 @@
               "maximum": 100,
               "default": 25
             }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1654,6 +1664,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -1859,6 +1879,16 @@
             "schema": {
               "type": "string",
               "pattern": "^\"[0-9]+\"$"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -2073,6 +2103,16 @@
               "type": "string",
               "pattern": "^\"[0-9]+\"$"
             }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active administrator organization. Required when multiple administrator scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -2278,6 +2318,16 @@
               "maximum": 100,
               "default": 25
             }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active auditor organization. Required when multiple auditor scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -2472,6 +2522,16 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "description": "Active auditor organization. Required when multiple auditor scopes exist.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -10337,7 +10397,7 @@
         "x-owner": "M12",
         "x-role": "dispatcher",
         "x-tables": [
-          "dispatch_decisions"
+          "incidents"
         ],
         "x-test": "API-TC-054",
         "security": [
@@ -10378,6 +10438,27 @@
                 "dismissed",
                 "cancelled"
               ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Case-insensitive incident ID search."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "default": "newest"
             }
           }
         ],
@@ -10981,6 +11062,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Current M07 incident ETag for new decisions. Identical operation replays return the original decision."
           }
         ],
         "responses": {
@@ -12336,6 +12426,191 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/API-063Request"
+              }
+            }
+          }
+        },
+        "description": "M13 owner service. Apply the operation grant and object predicates in docs/security/PERMISSIONS.md."
+      },
+      "get": {
+        "operationId": "API-091",
+        "x-owner": "M13",
+        "x-role": "session",
+        "x-tables": [
+          "assignments",
+          "resource_status_events"
+        ],
+        "x-test": "API-TC-091",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful authorized operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/API-091Result"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted current resource version where applicable"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or receipt proof required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden action or failed CSRF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or concealed scoped object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or invalid transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Stale version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid field values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Version required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds before retry"
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds before retry"
               }
             }
           }
@@ -17683,7 +17958,9 @@
             "type": "string"
           }
         },
-        "required": []
+        "required": [
+          "csrf_token"
+        ]
       },
       "API-004Request": {
         "type": "object",
@@ -17717,9 +17994,22 @@
           "organization_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "can_create_organization": {
+            "type": "boolean"
+          },
+          "audit_organizations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
-        "required": []
+        "required": [
+          "user_id",
+          "can_create_organization"
+        ]
       },
       "API-005Result": {
         "type": "object",
@@ -17732,9 +18022,22 @@
           "organization_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "can_create_organization": {
+            "type": "boolean"
+          },
+          "audit_organizations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
-        "required": []
+        "required": [
+          "user_id",
+          "can_create_organization"
+        ]
       },
       "API-006Result": {
         "type": "object",
@@ -17895,10 +18198,22 @@
                     "number",
                     "null"
                   ]
+                },
+                "user_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "account_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "account_active": {
+                  "type": "boolean"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "user_id"
               ]
             }
           },
@@ -17962,10 +18277,22 @@
               "number",
               "null"
             ]
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "account_active": {
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "user_id"
         ]
       },
       "API-011Request": {
@@ -18018,10 +18345,22 @@
               "number",
               "null"
             ]
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "account_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "account_active": {
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "user_id"
         ]
       },
       "API-012Request": {
@@ -18330,14 +18669,25 @@
       "API-019Request": {
         "type": "object",
         "additionalProperties": false,
+        "description": "Single-frame PNG or JPEG. The declared type, signature and decoded format must agree. Maximum 1 MiB of base64-decoded bytes and 16,000,000 pixels.",
         "properties": {
           "artifact": {
             "type": "string",
             "contentEncoding": "base64",
             "maxLength": 1398104
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg"
+            ]
           }
         },
-        "required": []
+        "required": [
+          "artifact",
+          "media_type"
+        ]
       },
       "API-019Result": {
         "type": "object",
@@ -18384,12 +18734,14 @@
           "accuracy_m": {
             "type": "number",
             "minimum": 0,
-            "maximum": 2147483647
+            "maximum": 99999999.99,
+            "multipleOf": 0.01
           },
           "source": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120
+            "maxLength": 120,
+            "description": "Use report to normalize the original M03 evidence, manual or device for a supplied point, or unknown or unavailable for an incomplete location."
           },
           "note": {
             "type": "string",
@@ -18462,10 +18814,45 @@
           "observed_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "original": {
+            "$ref": "#/components/schemas/ReviewLocation"
+          },
+          "normalized": {
+            "$ref": "#/components/schemas/ReviewLocation"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/API-022Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "accuracy_m",
+          "source",
+          "report_id",
+          "recorded_by",
+          "original",
+          "normalized",
+          "reviewed"
         ]
       },
       "API-022Request": {
@@ -18492,7 +18879,8 @@
           "accuracy_m": {
             "type": "number",
             "minimum": 0,
-            "maximum": 2147483647
+            "maximum": 99999999.99,
+            "multipleOf": 0.01
           },
           "rationale": {
             "type": "string",
@@ -18533,10 +18921,54 @@
               "string",
               "null"
             ]
+          },
+          "observation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "point": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source": {
+            "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "accuracy_m",
+          "revision",
+          "rationale",
+          "observation_id",
+          "report_id",
+          "reviewer_id",
+          "point",
+          "source"
         ]
       },
       "API-023Request": {
@@ -18870,10 +19302,50 @@
               "number",
               "null"
             ]
+          },
+          "opened_by": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/API-022Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentReportLink"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentHistoryEvent"
+            }
+          },
+          "reconciliation_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentMatchCandidate"
+            }
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "state",
+          "version",
+          "opened_by",
+          "resolution",
+          "report_links",
+          "history",
+          "reconciliation_history"
         ]
       },
       "API-030Result": {
@@ -18883,33 +19355,7 @@
           "items": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "state": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "version": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "id"
-              ]
+              "$ref": "#/components/schemas/IncidentMatchCandidate"
             }
           },
           "next_cursor": {
@@ -20145,24 +20591,24 @@
                   "type": "string",
                   "format": "date-time"
                 },
-                "decision": {
+                "version": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "state": {
                   "type": [
                     "string",
                     "null"
                   ]
-                },
-                "rationale": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
                 }
               },
               "required": [
-                "id"
+                "id",
+                "created_at",
+                "version",
+                "state"
               ]
             }
           },
@@ -20171,113 +20617,76 @@
               "string",
               "null"
             ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "counts"
         ]
       },
       "API-055Result": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "items": {
+          "history": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "state": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "version": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
-                }
-              },
-              "required": [
-                "id"
-              ]
+              "$ref": "#/components/schemas/IncidentHistoryEvent"
             }
           },
-          "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/API-057Result"
+            }
           }
         },
         "required": [
-          "items",
-          "next_cursor"
+          "history",
+          "decisions"
         ]
       },
       "API-056Result": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "items": {
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/API-022Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_links": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "state": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "version": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "simulated": {
-                  "const": true
-                }
-              },
-              "required": [
-                "id"
-              ]
+              "$ref": "#/components/schemas/IncidentReportLink"
             }
           },
-          "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "reconciliation_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentMatchCandidate"
+            }
           }
         },
         "required": [
-          "items",
-          "next_cursor"
+          "resolution",
+          "report_links",
+          "reconciliation_history"
         ]
       },
       "API-057Request": {
@@ -20331,10 +20740,19 @@
           },
           "simulated": {
             "const": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "created_at",
+          "decision",
+          "rationale",
+          "simulated",
+          "actor_id"
         ]
       },
       "API-058Request": {
@@ -20395,10 +20813,22 @@
           },
           "simulated": {
             "const": true
+          },
+          "available_for_reservation": {
+            "type": "boolean"
+          },
+          "active_assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "available_for_reservation",
+          "active_assignment_id"
         ]
       },
       "API-059Result": {
@@ -20445,10 +20875,22 @@
                 },
                 "simulated": {
                   "const": true
+                },
+                "available_for_reservation": {
+                  "type": "boolean"
+                },
+                "active_assignment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "available_for_reservation",
+                "active_assignment_id"
               ]
             }
           },
@@ -20518,10 +20960,22 @@
           },
           "simulated": {
             "const": true
+          },
+          "available_for_reservation": {
+            "type": "boolean"
+          },
+          "active_assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
-          "id"
+          "id",
+          "available_for_reservation",
+          "active_assignment_id"
         ]
       },
       "API-061Result": {
@@ -20568,10 +21022,34 @@
                 },
                 "simulated": {
                   "const": true
+                },
+                "actor_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "prior_state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "assignment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               },
               "required": [
-                "id"
+                "id",
+                "actor_id",
+                "prior_state",
+                "reason",
+                "assignment_id"
               ]
             }
           },
@@ -20598,11 +21076,16 @@
           "decision_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "responder_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "resource_id",
-          "decision_id"
+          "decision_id",
+          "responder_id"
         ]
       },
       "API-062Result": {
@@ -21175,12 +21658,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "decision_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "incident_id",
           "recipient_id",
-          "template"
+          "template",
+          "decision_id"
         ]
       },
       "API-075Result": {
@@ -21265,11 +21753,34 @@
               "string",
               "null"
             ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sent",
+              "delivered",
+              "acknowledged",
+              "failed"
+            ]
+          },
+          "retry_available": {
+            "type": "boolean"
+          },
+          "acknowledged_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         },
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "state",
+          "retry_available",
+          "acknowledged_at"
         ]
       },
       "API-077Result": {
@@ -21722,6 +22233,522 @@
             "format": "date-time"
           }
         }
+      },
+      "ReviewLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "point",
+          "accuracy_m",
+          "source",
+          "note"
+        ]
+      },
+      "IncidentReportProvenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "location_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hazards": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "victim_estimate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "point",
+          "accuracy_m",
+          "source",
+          "observed_at",
+          "location_note",
+          "hazards",
+          "victim_estimate"
+        ]
+      },
+      "IncidentReportLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "linked_by": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unlinked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "unlinked_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unlink_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/IncidentReportProvenance"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "version",
+          "report_id",
+          "reason",
+          "linked_by",
+          "unlinked_at",
+          "unlinked_by",
+          "unlink_reason",
+          "provenance"
+        ]
+      },
+      "IncidentHistoryEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "link_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "prior_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "sequence",
+          "event_type",
+          "actor_id",
+          "link_id",
+          "prior_state",
+          "next_state",
+          "rationale"
+        ]
+      },
+      "IncidentMatchCandidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "method_version": {
+            "type": "string"
+          },
+          "report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "anchor_report_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewer_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reviewed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "time_difference_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "anchor_accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "report_accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "uncertainty_overlap": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "agreements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "manual_review": {
+            "const": true
+          },
+          "anchor_resolution_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "distance_limit_m": {
+            "type": "integer"
+          },
+          "time_limit_s": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "state",
+          "version",
+          "method_version",
+          "report_id",
+          "anchor_report_id",
+          "reviewer_id",
+          "reviewed_at",
+          "distance_m",
+          "time_difference_s",
+          "anchor_accuracy_m",
+          "report_accuracy_m",
+          "uncertainty_overlap",
+          "agreements",
+          "conflicts",
+          "missing",
+          "manual_review",
+          "anchor_resolution_id",
+          "distance_limit_m",
+          "time_limit_s"
+        ]
+      },
+      "ResourceStatusHistoryRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "simulated": {
+            "const": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prior_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "assignment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "actor_id",
+          "prior_state",
+          "reason",
+          "assignment_id"
+        ]
+      },
+      "API-091Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "simulated": {
+            "const": true
+          },
+          "resource_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accepted_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "accepted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "allowed_states": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceStatusHistoryRow"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "state",
+          "version",
+          "simulated",
+          "resource_id",
+          "decision_id",
+          "accepted_by",
+          "accepted_at",
+          "allowed_states",
+          "history"
+        ]
       }
     },
     "securitySchemes": {

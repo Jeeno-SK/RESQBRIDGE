@@ -1,6 +1,6 @@
 # M03 — Smart Witness Reporting
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved baseline and D04 M03 amendment.**
 
 ## 1. Module identifier and name
 
@@ -107,7 +107,8 @@ Retry with the same UUID. Enforce original uniqueness within M03 before M05 exis
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md) and record
+results in the [M03 acceptance evidence](../deployment/M03_ACCEPTANCE.md).
 
 - **TC-M03-001** (FR-M03-001) — Complete a valid form using only the keyboard with AI disabled. **AC-M03-001** — One report is accepted and its receipt is reachable.
 - **TC-M03-002** (FR-M03-002) — Switch a populated form between English and Tamil. **AC-M03-002** — Labels change and entered values remain intact.

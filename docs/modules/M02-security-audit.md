@@ -1,6 +1,6 @@
 # M02 — Emergency Cybersecurity and Auditing
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved baseline and D04 M02 amendment.**
 
 ## 1. Module identifier and name
 
@@ -97,11 +97,12 @@ Use synthetic data and server-side checks for protected operations. Redact sensi
 
 ## 18. Failure handling and recovery behavior
 
-Surface audit persistence failure without logging raw input. Decide blocking policy under D04.
+Apply the [D04 M02 amendment](../security/DECISIONS.md#d04-m02-amendment) for
+transaction rollback and denial evidence failures.
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). See the [M02 acceptance report](../deployment/M02_ACCEPTANCE.md).
 
 - **TC-M02-001** (FR-M02-001) — Attempt an unauthorized change. **AC-M02-001** — A security event records the denial without sensitive input.
 - **TC-M02-002** (FR-M02-002) — Record an approved business action then try an ordinary-user edit. **AC-M02-002** — The original audit event remains unchanged.
@@ -112,10 +113,10 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 - **TC-M02-007** (FR-M02-007) — Query audit history as an auditor and an ordinary user. **AC-M02-007** — Only the scoped auditor receives matching rows.
 - **TC-M02-008** (FR-M02-008) — Load an invalid security policy fixture. **AC-M02-008** — Configuration validation reports the invalid policy before use.
 
-## 20. Completion checklist and unresolved decisions
+## 20. Completion checklist
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D04, D06.
-- [ ] Verify prerequisites, owner access and AuditHistory workflow against approved contracts.
-- [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
+- [x] Approve the service boundary and relevant D04 and D06 decisions.
+- [x] Verify prerequisites, scoped owner access and history against approved contracts.
+- [x] Pass the mapped acceptance and regression checks and verify post-merge CI.
 
 Baseline [REST operations](../api/OPERATIONS.md) API-013, API-014 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).

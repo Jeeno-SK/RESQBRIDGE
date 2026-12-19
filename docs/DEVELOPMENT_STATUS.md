@@ -83,3 +83,117 @@ Current status remains owner-approved v1.0.0-architecture. SC-12 resolves provis
 ## Corrected baseline approval
 
 The owner approved the SC-12 corrections and manifest. Step 4-B is pending. D09 and runtime D10 remain mandatory M00 acceptance gates.
+
+## M00 complete
+
+All ten M00 acceptance cases and the mandatory D09 and runtime D10 gates passed. The acceptance rerun verified structured validation errors and durable outbox visibility after commit. Hosted GitHub Actions passed on the clean tree, failed at Ruff for the isolated unused import, and passed again after removal. See the [acceptance report](deployment/M00_ACCEPTANCE.md) and [runbook](deployment/M00_RUNBOOK.md). M01 remains unstarted.
+
+
+## M01 complete
+
+The owner approved the [D04 M01 amendment](security/DECISIONS.md#d04-m01-amendment).
+Local develop advanced to the fetched M00 baseline 6271ff0. The M01 branch starts
+at that revision. The preserved M00 integration branch has the same tree.
+The owner approved the remaining provisioning and provenance decisions. See the
+[M01 acceptance report](deployment/M01_ACCEPTANCE.md) for implementation evidence.
+
+M01 models, migrations, operator workflows, HTTP endpoints and browser
+integration are implemented on `m01/identity-access`. PostgreSQL, browser and M00 runtime acceptance passed. Hosted backend and frontend CI passed on the implementation.
+Integration and its checks are tracked in [PR #2](https://github.com/Jeeno-SK/RESQBRIDGE/pull/2).
+
+## M02 COMPLETE
+
+The M02 feature branch starts at develop commit `da91a0d`. M00 and M01
+acceptance records are present, M01 post-merge CI passed on that commit, and
+Docker Desktop reported engine 29.8.1. The approved architecture baseline
+governs the M02 module, API-013/API-014 and E05/E06 despite historical draft
+labels.
+
+The owner approved the D04 M02 amendment and shared counter support. All M02
+local acceptance and M00/M01 regressions passed. [PR #3](https://github.com/Jeeno-SK/RESQBRIDGE/pull/3)
+integrated M02 at `4f114d0`. Backend and frontend checks passed on the
+[merge commit](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50023701763).
+See the [acceptance report](deployment/M02_ACCEPTANCE.md).
+
+
+## M03 local acceptance passed
+
+The owner approved the nine-module MVP profile and M16 consumer rules.
+The M03 feature branch starts from accepted M02 develop revision `4bcbc88`.
+GitHub's post-merge CI passed and Docker Engine 29.8.1 is available.
+
+The owner approved D04 receipt authorization and expiry and amended API-019
+to require declared PNG or JPEG with a decoded pixel limit. Intake, protected
+receipt access and rotation, corrections and private attachments passed local
+acceptance. The [M03 acceptance report](deployment/M03_ACCEPTANCE.md) records
+PostgreSQL clean and upgrade runs, repeated HTTPS browser verification and the
+M00–M02 regressions. Hosted verification and integration are tracked with the
+M03 pull request.
+
+## M04 local acceptance passed
+
+M04 starts from `develop` at accepted M03 merge `743d8bd`. The approved
+API-021/022 location projection and API-020/022 accuracy limits are implemented.
+The [acceptance record](deployment/M04_ACCEPTANCE.md) records PostGIS clean
+and upgrade checks, repeated HTTPS browser runs, and the M00–M03 regressions.
+Hosted verification and integration are tracked on the M04 pull request.
+
+## M07 local acceptance passed
+
+M07 starts from accepted M04 merge `8b0e1ff`. The UIR, deterministic
+suggestions, dispatcher reconciliation, reversible associations and
+protected history are implemented. The [acceptance record](deployment/M07_ACCEPTANCE.md)
+covers PostGIS clean and upgrade checks, repeated HTTPS verification and
+M00–M04 regressions. Closure requires the authorized M13 assignment check.
+Hosted verification and integration are tracked on the M07 pull request.
+
+## M12 dispatcher command center
+
+M12 starts from the M07 merge at `7a38167`. The approved M12 contract update
+makes API-054 an incident queue, reuses scoped M07 projections in API-055 and
+API-056, and makes new API-057 decisions conditional on the current incident
+ETag. M12 owns append-only decision records and emits
+`DispatchDecisionRecorded` in the same transaction as the audit evidence.
+See the [M12 verification record and demo](deployment/M12_ACCEPTANCE.md).
+The owner verified the live demonstration and approved M12 for acceptance
+and integration. [PR #8](https://github.com/Jeeno-SK/RESQBRIDGE/pull/8)
+records the merge revision and hosted checks.
+
+## M16 simulated communications
+
+M16 starts from the accepted M12 merge at `cc74afc`. It records synthetic
+delivery attempts and recipient acknowledgements using scoped M12
+decisions and durable M00 events. API-075 and API-076 reflect the owner-approved
+changes described in the [M16 verification record](deployment/M16_ACCEPTANCE.md).
+The owner accepted M16 for the nine-module MVP. [PR #9](https://github.com/Jeeno-SK/RESQBRIDGE/pull/9) merged into
+`develop` at `eb04f93e7dd789520e2856afc514729424769b8a`. [Post-merge CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50329023929) records backend and frontend verification.
+
+## M13 synthetic resource coordination
+
+M13 starts from accepted develop revision `8df8456`. It uses scoped reviewed
+M12 decisions, exact responder membership and M00/M02 transactional events
+and audit. The [M13 verification record](deployment/M13_ACCEPTANCE.md)
+documents the approved read projections, closure check and demo.
+The owner accepted M13 for the nine-module MVP. [PR #11](https://github.com/Jeeno-SK/RESQBRIDGE/pull/11) merged into
+`develop` at `393e57130ffb17c2d4f787d1b57027c2d85480f1`. [Post-merge CI](https://github.com/Jeeno-SK/RESQBRIDGE/actions/runs/50366935855) records backend and frontend verification.
+
+## First stable MVP release v0.1.0
+
+The release contains the accepted M00–M04, M07, M12, M16 and M13 modules.
+The pinned builds, 76 backend tests, seven frontend tests, Ruff, ESLint,
+TypeScript, and the migration drift check passed. The M00-only PostGIS
+fixture passed after its cleanup was made independent of downstream tables.
+Separate PostGIS projects passed clean and upgrade verification for M01,
+M02, M03, M04, M07, M12, M16 and M13, including the applicable concurrency
+and database privilege checks.
+Chromium 160.0.8195.19 and Firefox 162.0 passed the local smoke and signed-in
+workflows, including HTTPS attachments, evidence review, simulated delivery,
+exact-responder assignment, resource release and incident closure.
+The four-environment isolation, dependency recovery, snapshot restore and
+release rollback checks passed with unchanged environment sentinels.
+
+The dependency audit led to removal of unused Django REST Framework and
+updates to the existing Vitest and pytest test runners. The updated npm
+lockfile preserves frontend production dependencies. The updated Python
+and npm audits reported no known vulnerabilities in the resolved packages.
+See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).

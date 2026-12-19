@@ -1,6 +1,6 @@
 # M07 — Incident Intelligence and Reconciliation
 
-**DRAFT — PENDING ARCHITECTURE APPROVAL**
+**Approved MVP scope**
 
 ## 1. Module identifier and name
 
@@ -33,7 +33,7 @@ Do not own resource assignments, hospital records or victim observations.
 
 ## 6. Actors and authorized users
 
-Authorized simulated incident reviewers. These are candidate actors. D04 governs authorization and organization scope.
+Active dispatchers review incident evidence and write reconciliations within their organization.
 
 ## 7. Functional requirements with unique identifiers
 
@@ -82,6 +82,22 @@ Event boundary — ReportLinked, ReportUnlinked, IncidentChanged. Use M00 for du
 
 Suggest candidate → human review → link or decline → reverse by reviewed unlink. Record lifecycle history.
 
+Apply both matching windows when observations are complete. With one missing
+dimension, require agreement in a recorded location note or hazard observation
+and require the available dimension to meet its window. If both dimensions
+are absent, use explicit manual review and linking. Compare recorded location
+notes, hazard wording and victim estimates without rewriting them. M03 has no
+separate incident-type field. Type is left unknown, and road information is
+available only through the recorded location note. The chosen M04 resolution
+can anchor matching while its original M03 report remains traceable.
+
+Generate and retain suggestions when opening an incident, entering review or
+linking a report. For arrivals after those actions, an operator can invoke
+`refresh_incident_candidates ACTOR_ID ORGANIZATION_ID INCIDENT_ID` with an
+active dispatcher scoped to the incident. Reading API-030 does not generate
+rows. Acceptance follows explicit report linking. Closure is blocked until
+the authorized M13 assignment check is available.
+
 ## 16. Input validation and error handling
 
 Reject invalid references, stale associations and unauthorized lifecycle changes. Follow the shared structured error convention for API failures.
@@ -102,7 +118,8 @@ Roll back failed association and history changes together. Retain candidate evid
 
 ## 19. Test cases and measurable acceptance criteria
 
-Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case has run.
+Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md) and
+record observed results in the [M07 acceptance evidence](../deployment/M07_ACCEPTANCE.md).
 
 - **TC-M07-001** (FR-M07-001) — Create an incident from a reviewed report. **AC-M07-001** — A single incident identity anchors the UIR.
 - **TC-M07-002** (FR-M07-002) — Generate a likely match between two reports. **AC-M07-002** — A candidate appears without an automatic merge.
@@ -115,8 +132,8 @@ Use isolated synthetic fixtures. Apply the [test plan](../TEST_PLAN.md). No case
 
 ## 20. Completion checklist and unresolved decisions
 
-- [ ] Approve the service boundary and relevant [decisions](../DEVELOPMENT_STATUS.md) — D01, D02, D05, D06.
-- [ ] Verify prerequisites, owner access and LinkReview workflow against approved contracts.
-- [ ] Run all mapped cases and required regression checks. Record evidence and resolve failures before completion.
+- [x] Approve the service boundary and the [reconciliation amendment](../security/DECISIONS.md#approved-m07-reconciliation-amendment).
+- [x] Verify prerequisites, owner access and the reconciliation workflow against approved contracts.
+- [x] Run mapped local cases and regression checks. See the [acceptance evidence](../deployment/M07_ACCEPTANCE.md).
 
 Baseline [REST operations](../api/OPERATIONS.md) API-027, API-028, API-029, API-030, API-031, API-032, API-033, API-034 and [service contracts](../api/INTEGRATION.md) use the [permission matrix](../security/PERMISSIONS.md) and [quality gates](../testing/INVENTORY.md).

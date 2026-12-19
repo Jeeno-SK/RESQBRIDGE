@@ -13,7 +13,7 @@
 | API-005 | M01 | GET `/api/v1/auth/session/` | users | session |
 | API-006 | M01 | DELETE `/api/v1/auth/session/` | users | session |
 | API-007 | M01 | GET `/api/v1/organizations/` | organizations | admin |
-| API-008 | M01 | POST `/api/v1/organizations/` | organizations | admin |
+| API-008 | M01 | POST `/api/v1/organizations/` | organizations | platform administrator |
 | API-009 | M01 | GET `/api/v1/memberships/` | memberships | admin |
 | API-010 | M01 | POST `/api/v1/memberships/` | memberships | admin |
 | API-011 | M01 | PATCH `/api/v1/memberships/{id}/` | memberships | admin |
@@ -59,7 +59,7 @@
 | API-051 | M11 | POST `/api/v1/volunteer-tasks/` | volunteer_tasks | dispatcher |
 | API-052 | M11 | POST `/api/v1/volunteer-tasks/{id}/acknowledge/` | volunteer_tasks | volunteer |
 | API-053 | M11 | POST `/api/v1/volunteer-tasks/{id}/cancel/` | volunteer_tasks | dispatcher |
-| API-054 | M12 | GET `/api/v1/dispatch/queue/` | dispatch_decisions | dispatcher |
+| API-054 | M12 | GET `/api/v1/dispatch/queue/` | incidents | dispatcher |
 | API-055 | M12 | GET `/api/v1/incidents/{id}/timeline/` | incidents | dispatcher |
 | API-056 | M12 | GET `/api/v1/incidents/{id}/provenance/` | incidents | dispatcher |
 | API-057 | M12 | POST `/api/v1/incidents/{id}/decisions/` | dispatch_decisions | dispatcher |
@@ -101,3 +101,25 @@
 |---|---|---|---|---|
 | API-089 | M14 | POST `/api/v1/hospitals/{id}/access-grants/` | hospital_access_grants | admin |
 | API-090 | M14 | POST `/api/v1/hospitals/{id}/access-grants/{grant_id}/revoke/` | hospital_access_grants | admin |
+
+## M12 implementation contract
+
+API-054 pages incident rows within one dispatcher organization. The `q`
+parameter searches case-insensitive incident IDs (hyphens are optional),
+`state` filters the lifecycle state and `sort` accepts `newest` or `oldest`.
+The response includes organization-wide counts by state. Cursors are bound
+to the actor, organization and filters.
+
+API-055 returns ordered incident history and attributed simulated decisions.
+API-056 publishes the scoped M07 location and report provenance projections.
+API-057 requires the incident ETag in `If-Match`, plus a decision, rationale,
+and operation UUID. A retry with the same organization, actor, incident,
+operation UUID and content returns the existing result. Changed content or
+identity under a reused operation UUID returns 409. A stale new decision
+returns 412. Decisions preserve the submitted rationale and leave the UIR
+lifecycle to M07.
+
+API-091 is GET `/api/v1/assignments/{id}/`. A scoped dispatcher or the exact
+active intended responder can read state, the current ETag, permitted actions
+and actor-attributed history. API-062 requires the intended responder
+membership reference. See the [approved M13 contract changes](../deployment/M13_ACCEPTANCE.md#approved-contract-changes).
