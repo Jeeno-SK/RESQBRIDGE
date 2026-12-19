@@ -58,8 +58,9 @@ const transitions: Record<Transition, Transition[]> = {
   resolved: ["closed"], closed: [], dismissed: [], cancelled: [],
 };
 
-export function IncidentReview({ language, initialId = "", initialScope = "", onIncidentLoaded }: {
-  language: keyof typeof copy; initialId?: string; initialScope?: string; onIncidentLoaded?: (incident: API029Result) => void;
+export function IncidentReview({ language, initialId = "", initialScope = "", initialResolution, onIncidentLoaded }: {
+  language: keyof typeof copy; initialId?: string; initialScope?: string; initialResolution?: string;
+  onIncidentLoaded?: (incident: API029Result) => void;
 }) {
   const text = copy[language];
   const [scope, setScope] = useState(initialScope);
@@ -137,7 +138,7 @@ export function IncidentReview({ language, initialId = "", initialScope = "", on
         });
         await load(opened.id);
       })}>
-        <label>{text.resolution}<input name="resolution" /></label><button>{text.create}</button>
+        <label>{text.resolution}<input name="resolution" defaultValue={initialResolution} /></label><button>{text.create}</button>
       </form>
       <form onSubmit={(event) => submit(event, () => load(id.trim()))}>
         <label>{text.id}<input value={id} onChange={(event) => setId(event.target.value)} required /></label>

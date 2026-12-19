@@ -60,6 +60,7 @@ for (const engine of [chromium, firefox]) {
     await page.getByLabel("Login", { exact: true }).fill(reviewer);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "Location review", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Location review" })).toBeVisible();
     await page.getByLabel("Report ID", { exact: true }).fill(device.id);
     await page.getByRole("button", { name: "Normalize report location" }).click();
@@ -69,9 +70,15 @@ for (const engine of [chromium, firefox]) {
     await page.getByLabel("Latitude", { exact: true }).fill("13.09");
     await page.getByLabel("Accuracy (metres)", { exact: true }).fill("21.25");
     await page.getByLabel("Review rationale").fill("Synthetic reviewed position");
+    const saved = page.waitForResponse((response) =>
+      response.url().endsWith("/resolutions/") && response.request().method() === "POST");
     await page.getByRole("button", { name: "Save reviewed location" }).click();
     await expect(page.getByText("Revision 1 · Synthetic reviewed position")).toBeVisible();
+    const resolution = await (await saved).json();
+    await page.getByRole("button", { name: "Use reviewed location in an incident" }).click();
+    await expect(page.getByLabel("Reviewed location ID", { exact: true })).toHaveValue(resolution.id);
     await page.reload();
+    await page.getByRole("button", { name: "Location review", exact: true }).click();
     await expect(page.getByText("Revision 1 · Synthetic reviewed position")).toBeVisible();
     await expect(page.getByText("Manual · 21.25 m", { exact: true })).toBeVisible();
     await expect(page.getByText(device.id, { exact: true })).toBeVisible();

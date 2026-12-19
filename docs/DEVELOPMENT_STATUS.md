@@ -197,3 +197,28 @@ updates to the existing Vitest and pytest test runners. The updated npm
 lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
+
+## Nine-module MVP interface redesign
+
+The redesign uses the existing readiness, session, audit and dispatcher
+permissions. It keeps witness drafts in memory when switching views.
+Authorized report and reviewed-location selections can be passed between
+the dispatcher, location review and incident review screens without
+re-entering their IDs. Membership choices appear only when the existing
+administration response exposes them for the current organization.
+Recipient-only messages and assignments require an exact reference and
+server authorization. The UI uses the approved API, schema and dependency locks.
+
+The pinned frontend production build, ESLint, seven frontend tests, 76
+backend regression tests, Ruff and migration drift checks passed. The Windows
+Compose regression exposed a CRLF checkout of the PostgreSQL initializer.
+The repository now preserves LF for that script and the fresh Compose
+projects verified startup through M13.
+
+Chromium 160.0.8195.19 and Firefox 162.0 passed the nine-module browser
+suite. The tests covered readiness, keyboard focus, English/Tamil draft
+retention, scoped identity and audit, HTTPS receipts and attachments,
+location and incident handoffs, dispatch decisions, mock delivery and
+resource assignment through incident closure. Landing and dispatcher
+layouts passed horizontal-overflow checks at 360, 768 and 1440 pixels.
+The responder browser also verified dispatcher access denial.
