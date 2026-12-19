@@ -58,12 +58,15 @@ for the scoped location projection and database-sized accuracy limit.
 The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
 for matching windows, protected reviewer projections and the closure guard.
 
-## M05 development profile
 
-The owner approved a distinct `m05` development release profile and the M05
-replay ledger under SC-03. The `m05` profile adds M05 after the accepted M13
-bootstrap and uses the same M16 consumer obligations as `mvp`. The original
-nine-module release remains available as `mvp`. Existing outbox obligations
-stay immutable, and `full` continues to require M15 for delivery changes.
-See the [M05 specification](modules/M05-offline-sync.md) and
-[offline policy amendment](security/DECISIONS.md#approved-m05-offline-policy).
+
+## M08 development profile
+
+The owner approved the `m08` profile on the accepted nine-module baseline.
+It adds M08 after M13 and uses the MVP mock M16 consumer obligations. The
+stable `mvp` path continues through M13, and `full` still requires M15 for
+delivery change events. The owner also approved returning incident, report
+and correction references from API-035 through API-037 and adding the
+incident filter to API-036. Dispatcher access and same-tenant checks apply
+to each reference. M08 records human review and defers the optional M06
+integration until M06 exists.

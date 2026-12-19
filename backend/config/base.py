@@ -12,6 +12,7 @@ INSTALLED_APPS = [
     "apps.witness_reporting",
     "apps.location_resolution",
     "apps.incident_reconciliation",
+    "apps.hazard_intelligence",
     "apps.dispatch_center",
     "apps.communications",
     "apps.resource_coordination",

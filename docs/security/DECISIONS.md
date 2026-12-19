@@ -109,20 +109,16 @@ no open assignments. M13 owns that integration. M07 does not infer assignment
 state from missing modules. Original M03 reports and M04 location evidence
 remain with their owners.
 
-## Approved M05 offline policy
 
-The owner approved D04/D05/D07 for M05. Drafts and queued payloads expire 24
-hours after draft creation. The queue permits five automatic attempts with
-bounded backoff before asking for a manual retry within that window. Replay
-requires the original account and organization, or the original anonymous
-proof held in page memory. If the anonymous request may have reached the
-server and the original proof is lost, the queue fails closed. Explicit
-logout clears the account's protected local data. Expired sessions pause
-replay until the original account and organization are authorized again.
 
-API-015 accepts the approved optional `X-Report-Replay-Principal` header in
-the `m05` profile over HTTPS. The expected account UUID or `anonymous` must
-match the live identity on the same intake request. An authenticated replay
-also supplies the existing `X-Organization-ID` scope. M03 applies its
-existing membership, receipt, evidence, audit, and deduplication rules.
-Dexie 4.2.1 is approved and locked for the IndexedDB stores.
+## Approved M08 authorization and provenance
+
+API-035 through API-037 require an active dispatcher membership in the
+selected organization. The API-036 incident filter and all hazard references
+are scoped to that organization. A referenced witness report requires an
+active M07 link to the incident at capture time. Later unlinking preserves
+historical attribution. A correction references an observation in the same
+incident and creates a new reported observation. Human review changes only
+the review state and attribution with an ETag precondition. Audit and outbox
+records commit with the hazard write and carry identifiers. M06 integration
+remains deferred.

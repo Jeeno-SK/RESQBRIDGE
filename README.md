@@ -87,63 +87,24 @@ docker @demo up -d --build --wait web communications
 Use `docker @demo stop communications web api db` to stop the demo while
 retaining its database and attachment volumes.
 
-### M05 offline development demo
 
-Reuse the HTTPS setup above with a separate Compose project, isolated test
-credentials, unused subnets and a free loopback port. Set
-`RESQ_RELEASE_PROFILE=m05` before building and starting the stack. Compose
-builds the matching frontend and runs the additive M05 bootstrap after M13.
 
-1. Open the HTTPS loopback URL while online so the browser can install the
-   public app shell. For signed-in replay, sign in as the synthetic reporter
-   with one active organization scope.
-2. Enter a synthetic witness draft, set the browser offline, and reload.
-   Queue the draft and reload again. The offline reports section shows the
-   original queued item and a pending server receipt.
-3. Restore connectivity. Wait for **Server received**, then use **Open
-   receipt** for the existing M03 workflow. Anonymous receipt access depends
-   on the original proof held in page memory.
+### M08 scene hazard development demo
 
-Run `node frontend/scripts/offline-live-smoke.mjs` with `RESQ_BROWSER_URL`,
-`RESQ_M03_REPORTER` and `RESQ_M03_PASSWORD` set for the isolated HTTPS stack.
-See the [M05 acceptance record](docs/deployment/M05_ACCEPTANCE.md).
+Use the HTTPS setup above with a separate Compose project, synthetic test
+credentials, unused subnets, and a free loopback port. Set
+`RESQ_RELEASE_PROFILE=m08` before building and starting the stack. Compose
+builds the M08 frontend and adds the hazard table after the M13 bootstrap.
 
-## Verification
+1. Sign in as a synthetic dispatcher. Create an incident under **Incident
+   reconciliation**, then select it in the **Dispatcher command center**.
+2. In **Scene hazards**, record two conflicting synthetic observations with
+   their own evidence sources and observation times. Use a linked witness
+   report when the observation refers to one.
+3. Mark one observation reviewed and the other disputed. Add a correction
+   to one observation, then reload the incident to see the original and its
+   linked correction. Manual review works without AI.
 
-From `backend/`:
-
-```powershell
-uv sync --locked --python 3.12
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked python manage.py makemigrations --check --dry-run --settings=config.test_settings
-uv run --locked pytest
-```
-
-From `frontend/` with Node 22.12 or later in the Node 22 series:
-
-```powershell
-npm ci
-npm test
-npm run lint
-npm run build
-npx playwright install chromium firefox
-```
-
-See the [M00 runbook](docs/deployment/M00_RUNBOOK.md) for isolation, recovery and
-rollback checks, the [M13 acceptance record](docs/deployment/M13_ACCEPTANCE.md)
-for PostGIS and HTTPS workflows, and the [development status](docs/DEVELOPMENT_STATUS.md)
-for module acceptance evidence. See the [changelog](CHANGELOG.md) for release notes.
-
-## Limitations and roadmap
-
-This MVP supports local synthetic workflows. It does not provide live dispatch,
-real outbound communication, medical advice, hospital coordination, offline
-intake, AI triage or workflow analytics. Witness intake supports English and
-Tamil. Later dispatcher and coordination panels predominantly use English.
-
-M15 is explicitly deferred in the MVP release profile. The full-profile mock
-worker requires a registered M15 consumer and fails closed while that handler
-is unavailable. Deferred features and any real-world deployment require their
-own approval and verification. See the [module registry](docs/MODULE_REGISTRY.md)
-for the roadmap.
+Run `node frontend/scripts/hazard-live-smoke.mjs` with `RESQ_BROWSER_URL`,
+`RESQ_M08_DISPATCHER`, `RESQ_M08_REPORTER` and `RESQ_M08_PASSWORD` set for
+the isolated HTTPS stack. See the [M08 acceptance record](docs/deployment/M08_ACCEPTANCE.md).

@@ -198,15 +198,17 @@ lockfile preserves frontend production dependencies. The updated Python
 and npm audits reported no known vulnerabilities in the resolved packages.
 See the [release notes](../CHANGELOG.md) and [startup and demo instructions](../README.md).
 
-## M05 offline synchronization development release
 
-M05 starts from accepted `develop` at `93189c7`. The owner approved SC-03,
-the D04/D05/D07 offline policy, the optional API-015 replay principal header,
-and Dexie 4.2.1. The `m05` profile adds scoped IndexedDB drafts and queued
-report replay, the M05 ledger migration, and an HTTPS public shell. M03
-retains intake, receipts, audit and report deduplication. The stable MVP
-profile and its event obligations are preserved.
 
-See the [M05 acceptance record](deployment/M05_ACCEPTANCE.md) for verification
-and the [README](../README.md#m05-offline-development-demo) for the demo.
-Owner acceptance is pending. M08 remains unstarted.
+## M08 scene hazard intelligence development release
+
+M08 starts from accepted `develop` at `93189c7`. The owner approved the
+`m08` release profile and an additive API-035/036/037 reference projection
+with the API-036 incident filter. M08 owns attributed hazard observations,
+human review and append-only corrections. M03 retains raw witness evidence
+and M07 retains incident and report-link ownership. Mock communications
+retain the accepted MVP obligations. Optional M06 integration is deferred.
+
+See the [M08 acceptance record](deployment/M08_ACCEPTANCE.md) and the
+[HTTPS demo instructions](../README.md#m08-scene-hazard-development-demo).
+Owner acceptance is pending.

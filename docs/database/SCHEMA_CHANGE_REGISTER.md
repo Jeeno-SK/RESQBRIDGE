@@ -63,3 +63,10 @@ retain their approved fields and deny runtime modification and deletion.
 E46 expiry is enforced under the D04 M03 amendment. Stamp each new receipt using
 the validated deployment policy. Correction leaves expiry unchanged. Rotation
 preserves the existing expiry and receipt provenance.
+## SC-04 M08 amendment
+
+The owner approved M08 on the `m08` development profile. M08 adds its own
+observation and correction records after the accepted MVP migration chain.
+The M03 report and M07 incident remain the sources of original evidence and
+incident association. The M08 table references those owners and enforces
+same-incident correction history. M06 remains deferred under SC-09.
