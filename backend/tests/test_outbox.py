@@ -93,11 +93,12 @@ def test_failed_effect_rolls_back_then_replay_preserves_identity():
     assert not apply_consumer(event.id, claimed.version, "M15", lambda _: None)
 
 
-def test_profile_transitions_keep_event_obligations(settings):
+@pytest.mark.parametrize("profile", ["mvp", "stage3"])
+def test_profile_transitions_keep_event_obligations(settings, profile):
     from common.outbox.dispatcher import dispatch_one
 
     full = create()
-    settings.OUTBOX_RELEASE_PROFILE = "mvp"
+    settings.OUTBOX_RELEASE_PROFILE = profile
     deferred = create()
     assert full.required_consumers == ["M15"]
     assert deferred.required_consumers == []

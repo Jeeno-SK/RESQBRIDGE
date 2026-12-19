@@ -23,7 +23,9 @@ async function login(page, actor) {
 
 async function send(page, endpoint, body, { method = "POST", version, proof, status } = {}) {
   const result = await page.evaluate(async ({ endpoint, body, method, version, proof }) => {
-    const { csrf_token } = await (await fetch("/api/v1/auth/csrf/")).json();
+    const csrf = await fetch("/api/v1/auth/csrf/");
+    if (!csrf.ok) throw new Error(`CSRF preparation returned ${csrf.status}`);
+    const { csrf_token } = await csrf.json();
     const headers = { "Content-Type": "application/json", "X-CSRFToken": csrf_token };
     if (version) headers["If-Match"] = '"' + version + '"';
     if (proof) headers["X-Receipt-Proof"] = proof;
@@ -104,14 +106,24 @@ for (const engine of [chromium, firefox]) {
       await editor.getByLabel("Article topic").fill(topic);
       await editor.getByRole("button", { name: "Create article", exact: true }).click();
       await editor.getByRole("combobox", { name: "Article", exact: true }).selectOption({ label: topic });
-      await editor.getByLabel("Draft content").fill("Synthetic catalogue display fixture");
+      const content = `Synthetic display fixture for ${topic}`;
+      await editor.getByLabel("Draft content").fill(content);
       await editor.getByRole("button", { name: "Save draft", exact: true }).click();
-      const draft = editor.locator("article").filter({ hasText: "Synthetic catalogue display fixture" });
+      const draft = editor.locator("article").filter({ has: editor.getByText(content, { exact: true }) });
       await draft.getByRole("button", { name: "Approve", exact: true }).click();
+      const publishing = admin.waitForResponse((response) => response.url().includes("/api/v1/guidance-versions/")
+        && response.request().method() === "PATCH");
       await draft.getByRole("button", { name: "Publish", exact: true }).click();
+      assert.equal((await publishing).status(), 200);
       await expect(draft.getByText("published", { exact: true })).toBeVisible();
       await admin.goto("/guidance/");
-      await expect(admin.getByRole("heading", { name: topic })).toBeVisible();
+      const published = admin.getByRole("heading", { name: topic, exact: true });
+      await expect(async () => {
+        const more = admin.getByRole("button", { name: "Load more", exact: true });
+        if (await more.isVisible()) await more.click();
+        else await admin.getByRole("button", { name: "Refresh guidance" }).click();
+        await expect(published).toBeVisible({ timeout: 5000 });
+      }).toPass({ timeout: 30000 });
       await admin.close();
     }
     const verified = await send(dispatcher, incidentURL, { state: "verified" }, { method: "PATCH", version: review.version + (stage3 ? 2 : 1) });
@@ -161,7 +173,10 @@ for (const engine of [chromium, firefox]) {
     await communications.getByLabel("Simulated message ID").fill(message.id);
     await communications.getByRole("button", { name: "Open simulated message" }).click();
     await expect.poll(async () => (await (await receiver.request.get(`/api/v1/messages/${message.id}/attempts/`)).json()).state).toBe("delivered");
-    await communications.getByRole("button", { name: "Refresh message" }).click();
+    await expect(async () => {
+      await communications.getByRole("button", { name: "Refresh message" }).click();
+      await expect(communications.locator(".communication-state")).toHaveText("delivered", { timeout: 5000 });
+    }).toPass({ timeout: 30000 });
     await communications.getByRole("button", { name: "Acknowledge simulated message" }).click();
     await expect(communications.locator(".communication-state")).toHaveText("acknowledged");
 
@@ -191,7 +206,9 @@ for (const engine of [chromium, firefox]) {
     await expect(inventory).toContainText("Available to reserve");
     await expect(board.getByText("closed", { exact: true }).last()).toBeVisible();
     assert.deepEqual(errors, []);
-    console.log("PASS M13 HTTPS", engine.name(), browser.version(), "resource, conflict, exact responder, separate message, release, closure and reload");
+    console.log(stage3 ? "PASS Stage 3 HTTPS" : "PASS M13 HTTPS", engine.name(), browser.version(),
+      stage3 ? "offline, location, duplicates, hazard, victims, guidance, decision, mock delivery, assignment and guarded closure"
+        : "resource, conflict, exact responder, separate message, release, closure and reload");
   } finally {
     await browser.close();
   }
