@@ -77,3 +77,9 @@ flowchart LR
 ~~~
 
 E48 is created in M14 after hospitals and after M01 memberships and users. M15 checks grants through M14 selectors. No earlier module depends on E48.
+
+The `m10` profile adds `guidance.0001_initial` after the accepted M13 bootstrap.
+M01 supplies the organization and approver foreign keys. The migration adds
+article and version tables, tenant topic uniqueness, language publication
+uniqueness and protected approval provenance. Returning to `mvp` leaves
+both tables intact.

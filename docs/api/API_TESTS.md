@@ -204,3 +204,9 @@ Synthetic anonymous report example: use the JSON body in [report.json](../../con
 API-TC-091 verifies the authenticated assignment detail response, exact intended
 responder and dispatcher scope, cross-organization denial, and persisted
 state and history. [Local pass](../deployment/M13_ACCEPTANCE.md#results).
+## Approved M10 API amendment verification
+
+API-TC-093 verifies scoped article listing and pagination. API-TC-042
+verifies publication and language filtering without exposing reviewer
+metadata. API-TC-043 through API-TC-046 verify authoring, review history,
+CSRF, tenant isolation and current version checks under the `m10` profile.

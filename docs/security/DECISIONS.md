@@ -108,3 +108,12 @@ Resolved incidents cannot close until an authorized assignment check confirms
 no open assignments. M13 owns that integration. M07 does not infer assignment
 state from missing modules. Original M03 reports and M04 location evidence
 remain with their owners.
+
+## Approved M10 publishing and offline policy
+
+The owner approved same-tenant administration, with a server-selected
+synthetic organization as the public publisher. Public responses omit the
+reviewer's identity. An administrator must approve each translation before
+publication, and changing the current publication keeps older approval
+records. Published content is served online so withdrawals take effect on
+the next read. Only the fixed bilingual notices are cached for offline use.

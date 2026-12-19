@@ -57,3 +57,16 @@ for the scoped location projection and database-sized accuracy limit.
 
 The owner approved the [M07 reconciliation amendment](security/DECISIONS.md#approved-m07-reconciliation-amendment)
 for matching windows, protected reviewer projections and the closure guard.
+
+## M10 development profile
+
+The owner approved `m10` on the accepted MVP. Articles belong to an
+organization and versions inherit that scope. Active administrators use
+the existing organization access rule for authoring and review. Public reads
+use one server-configured synthetic publisher. API-093 lists articles for
+authorized editors. Public responses exclude private approval metadata.
+
+Offline access is limited to the fixed bilingual prototype and official
+services notices. Published articles stay online-only to preserve withdrawal.
+Demo articles contain non-operational synthetic text. Real guidance requires
+approved source text and translations before publication.

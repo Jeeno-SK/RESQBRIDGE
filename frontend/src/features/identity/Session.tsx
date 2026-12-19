@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { GuidanceAdmin } from "../guidance/GuidanceAdmin";
 
 import { AuditHistory } from "../security-audit/AuditHistory";
 import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
@@ -134,6 +135,8 @@ export function Session({ language }: { language: keyof typeof messages }) {
                 onExpired={() => { clear(); setError("expired"); }} />
             )}
             <ResourceCoordination key={`assignments:${session.user_id}`} />
+            {import.meta.env.VITE_RESQ_RELEASE_PROFILE === "m10" && organizations.length > 0 &&
+              <GuidanceAdmin key={`${session.user_id}:${scope}`} scope={scope} />}
             <Communications key={`communications:${session.user_id}`} />
             <p><a href="#dispatch-center">Dispatcher command center</a></p>
             <LocationReview key={session.user_id} userId={session.user_id} language={language} />
