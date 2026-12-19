@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { offlineSessionChanged } from "../offline-sync/useOfflineReport";
 
 import { AuditHistory } from "../security-audit/AuditHistory";
 import { ResourceCoordination } from "../resource-coordination/ResourceCoordination";
@@ -117,6 +118,7 @@ export function Session({ language }: { language: keyof typeof messages }) {
             });
             await refresh(value.organization_id ?? "");
             setSession(value);
+            offlineSessionChanged();
           })}>
             <label>{text.login} <input name="login" autoComplete="username" required maxLength={120} /></label>
             <label>{text.password} <input name="password" type="password" autoComplete="current-password" required maxLength={120} /></label>
@@ -126,6 +128,7 @@ export function Session({ language }: { language: keyof typeof messages }) {
           <>
             <button onClick={() => void run(async () => {
               await requestIdentity("API-006", { method: "DELETE" });
+              offlineSessionChanged(session.user_id);
               clear();
             })}>{text.signOut}</button>
             {!!session.audit_organizations?.length && (

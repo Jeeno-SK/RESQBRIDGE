@@ -25,4 +25,15 @@ const proxy = {
     },
   },
 } satisfies Record<string, ProxyOptions>;
-export default defineConfig({ plugins: [react()], server: { proxy, https }, preview: { proxy, https } });
+export default defineConfig({
+  plugins: [react(), {
+    name: "m05-public-shell",
+    generateBundle(_options, bundle) {
+      if (process.env.VITE_RESQ_RELEASE_PROFILE !== "m05") return;
+      const version = JSON.stringify(Object.keys(bundle));
+      const worker = readFileSync(new URL("./src/features/offline-sync/offline-shell.js", import.meta.url), "utf8");
+      this.emitFile({ type: "asset", fileName: "offline-shell.js", source: `// ${version}\n${worker}` });
+    },
+  }],
+  server: { proxy, https }, preview: { proxy, https },
+});

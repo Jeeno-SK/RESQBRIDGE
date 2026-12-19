@@ -1,5 +1,8 @@
 # Traceability matrix
 
+The [M05 acceptance record](deployment/M05_ACCEPTANCE.md) maps TC-M05-001
+through TC-M05-009 to the HTTPS browser, API and PostGIS verification.
+
 **DRAFT — PENDING ARCHITECTURE APPROVAL**
 
 Draft links from [requirements](REQUIREMENTS.md) to [checks](TEST_PLAN.md). Module references indicate scope only. Entity ownership and test completion cannot be inferred.
